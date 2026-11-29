@@ -467,7 +467,7 @@ function fazer(tipo, alvo, dados, msg) {
   const solta = () => { fim(); ocupado = false; document.body.classList.remove('ocupado'); };
   rodar('acao', [S.token, loja, tipo, alvo, dados || {}], (e) => { solta(); desenhar(e); if (tipo === 'atender') { document.body.classList.add('recem'); setTimeout(() => document.body.classList.remove('recem'), 3000); if (alvo === S.usuario && !(e && e.repetido) && !telaLoja()) setTimeout(() => conhecerCliente(false), 700); }
     if (e && e.repetido) { regAviso_('✅ Já estava registrado', true); return; } regAviso_('✅ Pronto!', true);
-    if (msg && alvo === S.usuario) { const t = typeof msg === 'function' ? msg(e) : msg; if (t) toast(t); } }, (er) => { solta(); regFim_(); if (typeof er !== 'undefined') {} });
+    if (msg && alvo === S.usuario) { const t = typeof msg === 'function' ? msg(e) : msg; if (t) toast(t); } }, (er) => { solta(); regFim_(); if (semRede_(er)) { filaOff_('acao', [loja, tipo, alvo, dados || {}], ({ entrar: 'entrada na fila', atender: 'início do atendimento', encerrar: 'fim do atendimento', pausa: 'saída da fila', mais: 'mais uma cliente', retirar: 'retirada da fila', cancelar: 'desfazer', mover: 'mudança de ordem' })[tipo] || 'ação da fila'); } });
 }
 // ---------- mensagens, dicas e guia ----------
 const DICAS = [
@@ -3142,7 +3142,7 @@ function pvPecasUI(b) {
     const desPg = () => { pg.replaceChildren(); opPg.forEach(([k, t]) => { const bt = el('button', 'chip' + (k === modo ? ' on' : ''), t); bt.addEventListener('click', () => { modo = PVD.modo = k; try { localStorage.setItem('amorata_pv_modo', k); } catch (e) {} desPg(); }); pg.append(bt); });
       dica.textContent = modo === 'comigo' ? 'Depois de gerar, você cobra no seu celular: cartão por aproximação, link de pagamento (Pix ou cartão) ou confirma o Pix recebido.' : 'No caixa: dinheiro, cartão ou Pix.'; rv.classList.toggle('hide', modo === 'comigo'); g.textContent = ed ? '✓ Salvar alterações da ' + PVD.editP.num : modo === 'comigo' ? 'Gerar pré-venda e cobrar' : 'Gerar pré-venda e levar ao caixa'; };
     desPg(); c.append(pg, dica, rv); g.addEventListener('click', () => { g.disabled = true; g.textContent = 'Gerando…';
-      rodar('pvSalvar', [S.token, PVD.loja, { itens: PVD.itens.map((i) => ({ ref: i.ref, cor: i.cor, tam: i.tam, qt: i.qt })), cliente: PVD.cliente, reservar: modo === 'caixa' && ck.checked, modo: modo, canal: PVD.canal, entrega: PVD.entrega || 0, usarCash: !!PVD.usarCash, editId: PVD.editId || '' }], (p) => { if (PVD.editId) toast('Pré-venda alterada ✓' + (p.modo === 'comigo' ? ' · gere o link de novo se for usar' : '')); PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; PVD.editId = ''; PVD.editP = null; PVD.modo = 'caixa'; PVD.canal = 'loja'; PVD.entrega = 0; pvCaixaUI(b, p); }, () => { g.disabled = false; desPg(); }); });
+      const pvArgs_ = [PVD.loja, { itens: PVD.itens.map((i) => ({ ref: i.ref, cor: i.cor, tam: i.tam, qt: i.qt })), cliente: PVD.cliente, reservar: modo === 'caixa' && ck.checked, modo: modo, canal: PVD.canal, entrega: PVD.entrega || 0, usarCash: !!PVD.usarCash, editId: PVD.editId || '' }]; rodar('pvSalvar', [S.token].concat(pvArgs_), (p) => { if (PVD.editId) toast('Pré-venda alterada ✓' + (p.modo === 'comigo' ? ' · gere o link de novo se for usar' : '')); PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; PVD.editId = ''; PVD.editP = null; PVD.modo = 'caixa'; PVD.canal = 'loja'; PVD.entrega = 0; pvCaixaUI(b, p); }, (er) => { g.disabled = false; desPg(); if (semRede_(er) && !PVD.editId) { filaOff_('pvSalvar', pvArgs_, 'Pré-venda de ' + (PVD.cliente ? primeiroNome(PVD.cliente.nome) : 'cliente sem cadastro')); PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; pvListaUI(b); } }); });
     c.append(g); if (ed) { const cx = el('button', 'btn big', 'Cancelar alteração'); cx.addEventListener('click', () => { const p0 = PVD.editP; PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; PVD.editId = ''; PVD.editP = null; pvCaixaUI(b, p0); }); c.append(cx); } car.append(c); try { pvCombina(car, PVD.loja, PVD.itens); } catch (e) {} };
   const escolherTam = (m) => { const cores = Object.keys(m.cores); let cor = cores[0]; const c = el('div', 'card'), ch = el('div', 'pv-chips'), tz = el('div', 'pv-chips'); c.append(el('b', '', m.nome), el('div', 'sub', 'ref ' + m.ref + ' · ' + rs(m.preco)), el('div', 'pv-lb2', 'Cor'), ch, el('div', 'pv-lb2', 'Tamanho'), tz);
     const des = () => { ch.replaceChildren(); cores.forEach((k) => { const bt = el('button', 'chip' + (k === cor ? ' on' : ''), k); bt.addEventListener('click', () => { cor = k; des(); }); ch.append(bt); });
@@ -4038,6 +4038,20 @@ function abrirTransferencias() {
       const sh = el('button', 'btn pri big', 'Mandar a lista para as lojas'); sh.type = 'button'; sh.style.cssText = 'width:100%;margin-top:12px'; sh.addEventListener('click', () => compartilharTexto_('Transferências sugeridas', txt)); b.append(sh);
     }, (e) => b.replaceChildren(el('div', 'aviso-meta', String((e && e.message) || e)))); });
 }
+// 📶 sem internet: ações da fila e pré-vendas ficam guardadas no aparelho e são enviadas sozinhas quando a conexão volta
+const semRede_ = (m) => /Sem conex|Failed to fetch|Load failed|NetworkError|network/i.test(String((m && m.message) || m || '')) || (typeof navigator !== 'undefined' && navigator.onLine === false);
+function offLer_() { try { return JSON.parse(localStorage.getItem('amorata_offq') || '[]'); } catch (e) { return []; } }
+function offGravar_(q) { try { localStorage.setItem('amorata_offq', JSON.stringify(q)); } catch (e) {} offBarra_(); }
+function filaOff_(fn, args, nome) { if (!S) return; const q = offLer_(); q.push({ fn: fn, args: args, nome: nome, u: S.usuario, t: Date.now() }); offGravar_(q); regAviso_('Sem internet: guardado. Envio sozinho quando voltar.', true); }
+function offBarra_() { let b = $('off-bar'); const q = offLer_().filter((x) => S && x.u === S.usuario), off = navigator.onLine === false;
+  if (!q.length && !off) { if (b) b.remove(); return; } if (!b) { b = el('div'); b.id = 'off-bar'; document.body.append(b); }
+  b.textContent = off ? 'Sem internet · ' + (q.length ? q.length + (q.length === 1 ? ' ação guardada' : ' ações guardadas') + ' para enviar' : 'mostrando os últimos dados') : 'Enviando ' + q.length + (q.length === 1 ? ' ação guardada…' : ' ações guardadas…'); }
+let OFF_ENV = false;
+function offEnviar_() { if (OFF_ENV || !S || navigator.onLine === false) { offBarra_(); return; } const q = offLer_(), i = q.findIndex((x) => x.u === S.usuario); if (i < 0) { offBarra_(); return; } OFF_ENV = true; const x = q[i]; offBarra_();
+  google.script.run.withSuccessHandler((r) => { OFF_ENV = false; const q2 = offLer_(); q2.splice(q2.findIndex((y) => y.t === x.t), 1); offGravar_(q2); toast('Enviado: ' + x.nome); if (x.fn === 'acao') { try { desenhar(r); } catch (e) {} } setTimeout(offEnviar_, 300); })
+    .withFailureHandler((e) => { OFF_ENV = false; if (semRede_(e)) { offBarra_(); return; } const q2 = offLer_(); q2.splice(q2.findIndex((y) => y.t === x.t), 1); offGravar_(q2); toast('Não deu para enviar "' + x.nome + '": ' + amigavel(String((e && e.message) || e))); setTimeout(offEnviar_, 300); })[x.fn].apply(null, [S.token].concat(x.args)); }
+window.addEventListener('online', () => { offBarra_(); setTimeout(offEnviar_, 800); }); window.addEventListener('offline', offBarra_);
+setInterval(() => { if (offLer_().length) offEnviar_(); }, 20000); setTimeout(() => { offBarra_(); offEnviar_(); }, 4000);
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
   q = String(q || '').trim(); if (!q) return; const H = hubsDoCargo_(), n = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = n(q);
