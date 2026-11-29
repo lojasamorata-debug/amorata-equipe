@@ -73,15 +73,16 @@ function dia_(loja) { return fd_(new Date(), TZ[loja] || 'America/Rio_Branco', '
 function hora_(loja, ms) { return fd_(new Date(ms), TZ[loja] || 'America/Rio_Branco', 'dd/MM/yyyy HH:mm:ss'); }
 
 function usuarios_() {
+  if (usuarios_.m && Date.now() - usuarios_.t < 3000) return usuarios_.m; // a mesma execução pede a lista várias vezes
   const c = CacheService.getScriptCache();
   const hit = c.get('usuarios');
-  if (hit) return JSON.parse(hit);
+  if (hit) { usuarios_.m = JSON.parse(hit); usuarios_.t = Date.now(); return usuarios_.m; }
   const v = SpreadsheetApp.openById(ACESSOS_ID).getSheetByName('Acessos').getDataRange().getDisplayValues().slice(1);
   const lista = v.filter((r) => String(r[0]).trim()).map((r) => ({
     usuario: String(r[0]).trim().toLowerCase(), senha: String(r[1]), nome: String(r[2] || r[0]).trim(),
     ativo: !/^n/i.test(norm_(r[3] || 'sim')), loja: lojaCanon_(r[4]), cargo: (String(r[5] || 'VENDEDORA').trim().toUpperCase() || 'VENDEDORA'), trocar: /^s/i.test(norm_(r[7] || '')),
   }));
-  c.put('usuarios', JSON.stringify(lista), 60);
+  c.put('usuarios', JSON.stringify(lista), 300); // mudanças pelo app limpam na hora; direto na planilha valem em até 5 min
   return lista;
 }
 
