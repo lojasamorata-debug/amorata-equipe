@@ -1857,13 +1857,14 @@ function slidesGuia() {
     ['👋', 'Bem-vinda ao Amorata Equipe', 'Aqui você entra na <b>fila da vez</b>, acompanha sua <b>meta</b>, fala com a <b>equipe</b> e aprende a vender mais.'],
     ['🙋‍♀️', 'Fila da vez', 'Chegou na loja? <b>Entrar na fila</b>. O celular vibra quando é <b>a sua vez</b>: toque em <b>Atender cliente</b>. Está com mais de uma cliente? Use <b>+ Outra cliente</b>.'],
     ['✅', 'Encerrar e aprender', 'Terminou? <b>Encerrar</b> e diga se vendeu. Se não vendeu, escolha o motivo: o app te dá <b>dicas para a próxima</b>. Vai sair um pouco? <b>Pausa</b>.'],
-    ['🎯', 'Metas, medalhas e equipe', 'Em <b>Metas</b> você vê quanto falta e suas <b>medalhas</b>. No topo, conte seu <b>mood do dia</b> e mande <b>recados</b> para a equipe. Em <b>Aprender</b> tem dicas e quiz.'],
+    ['🎯', 'Metas, medalhas e equipe', 'Em <b>Resultados</b> você vê o <b>meu mês</b>: a meta na loja, a <b>meta online</b> e como você está. Em <b>Eu</b> ficam o <b>mural</b>, a sua <b>escala</b>, o seu <b>plano</b>, o <b>Aprender</b> (dicas e quiz) e o <b>RH</b>.'],
+    ['🧭', 'Onde fica cada coisa', 'Nas abas de baixo: <b>Hoje</b> (o que fazer agora e atalhos), <b>Fila</b>, <b>Vender</b> (cliente, pré-venda, estoque), <b>Resultados</b> e ' + (chefe() ? '<b>Equipe</b>' : '<b>Eu</b>') + '. Em cada aba, os <b>botões do topo</b> mostram a parte que você quer. Toque na sua <b>foto</b> para senha e notificações.'],
   ];
-  if (chefe()) sl.push(['🧭', 'Para a gerência', 'Em <b>Início</b>: o ritmo do mês e quem precisa de você. Em <b>Gestão</b>: vendas do USE, metas, escala, checklist e <b>Equipe</b> (cadastro e senhas). Em <b>Relatórios</b>: raio-x da equipe, horários de pico e avaliações.']);
+  if (chefe()) sl.push(['📊', 'Para a gerência', 'Em <b>Resultados</b>: visão geral da loja e <b>cada vendedora</b> (toque no nome para ver a análise e o plano de evolução), perdas e horários, produtos e PDF. Em <b>Equipe</b>: escala, metas, tarefas, planos, fechamento do dia, mural e pessoas.']);
   return sl;
 }
 function mostrarGuia(forcar) {
-  const k = 'amorata_guia2_' + (S.cargo || '');
+  const k = 'amorata_guia3_' + (S.cargo || '');
   try { if (!forcar && localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { if (!forcar) return; }
   const sl = slidesGuia(); let i = 0;
   const pinta = () => {
@@ -4967,6 +4968,7 @@ const novoNav_ = () => !!S && ['VENDEDORA', 'GERENTE', 'ADMIN'].indexOf(S.cargo)
 const HUB_X = { looks: ['Looks prontos 🧪', 'monte e mande looks para a cliente', 'cb', () => abrirLooks()], chegou: ['Chegou mercadoria 🧪', 'novidades e clientes para avisar', 'cb', () => abrirChegou()], pdesc: ['Promoções e defeitos', 'peças liberadas para desconto', 'cb', () => abrirDescontos()], anotar: ['Anotar cliente', 'lista de desejos e retorno', 'mural', () => anotarCliente('', '', 3)], estq: ['Estoque', 'tem na loja? e nas outras?', 'est', () => abrirEstoqueFila()], filas: ['Filas ao vivo', 'todas as lojas', 'fila', () => irAba_('fila')],
   gesc: ['Escala e folgas', 'dias de trabalho, folgas e feriados', 'dia', () => gSub_('sg-esc')], gmet: ['Lançar metas', 'meta do mês de cada consultora', 'meta', () => gSub_('sg-met')], gck: ['Tarefas da loja', 'checklist do dia', 'gest', () => gSub_('sg-ck')], gimp: ['Vendas e fechamento', 'importar do USE e fechar o dia', 'rel', () => gSub_('sg-imp')],
   gpla: ['Planos de evolução', 'objetivos e conversas com cada uma', 'pde', () => gSub_('sg-pla')], geq: ['Cadastro da equipe', 'pessoas, banco de horas e treinos', 'avat', () => gSub_('sg-eq')], gtudo: ['Mais da gestão', 'comunicados, conquistas, prêmios', 'gest', () => irAba_('gest')],
+  rgeral: ['Resultados da loja', 'visão geral e cada vendedora', 'rel', () => { RSV.sec = 'geral'; abrirHub('resultados'); }], rperdas: ['Perdas e horários de pico', 'motivos, horários, o que procuravam', 'res', () => { RSV.sec = 'perdas'; abrirHub('resultados'); }], rprod: ['Produtos', 'mais vendidos, acabando e parados', 'prod', () => { RSV.sec = 'prod'; abrirHub('resultados'); }], rpdf: ['Relatório em PDF', 'para a reunião', 'rel', () => { RSV.sec = 'pdf'; abrirHub('resultados'); }],
   mesc: ['Minha escala', 'meus dias de trabalho e folgas', 'dia', () => abrirNoDia_('me')], mpla: ['Meu plano de evolução', 'o que combinei com a gerente', 'pde', () => abrirNoDia_('plano-card')] };
 function gSub_(id) { if (novoNav_() && S.cargo !== 'VENDEDORA') { EQS.sec = id.replace('sg-', ''); abrirHub('equipe'); return; } HUB.k = ''; mudarAba('gest'); document.body.classList.add('g-foco'); setTimeout(() => { const b = $(id); if (b) b.click(); const gl = $('g-loja'); if (gl && gl.parentElement) gl.parentElement.classList.toggle('g-um', gl.options.length <= 1); }, 60); }
 let VOLTA = null;
@@ -4981,11 +4983,11 @@ function hubsDoCargo_() {
       eu: { t: 'Eu', s: 'minha rotina e meu crescimento', g: [['Minha rotina', ['mesc', 'mpla', 'mural']], ['Crescer', ['apr']], ['Meu RH', ['rh']]] } } };
   if (S.cargo === 'GERENTE') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest']],
     hubs: { vender: { t: 'Vender', s: 'igual ao das consultoras', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq', 'chegou', 'looks']]] },
-      resultados: { t: 'Resultados', s: 'todos os números da loja', g: [['Números', ['res', 'meta', 'rel', 'prod']], ['Fechamento', ['gimp']]] },
+      resultados: { t: 'Resultados', s: 'todos os números da loja', g: [['Números', ['rgeral', 'rperdas', 'rprod', 'rpdf', 'meta']], ['Fechamento', ['gimp']]] },
       equipe: { t: 'Equipe', s: 'organizar e acompanhar', g: [['Organizar', ['gesc', 'gmet', 'gck', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde', 'aud', 'sac', 'rh']], ['Mais', ['geq', 'gtudo']]] } } };
   return { nav: [['casa', 'Hoje', 'ini'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest'], ['controle', 'Controle', 'ctl']],
     hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'cb']], ['Venda', ['pv']], ['Peças', ['estq']]] },
-      resultados: { t: 'Resultados', s: 'rede e lojas', g: [['Números', ['res', 'meta', 'rel', 'prod']], ['Ao vivo', ['filas']], ['Fechamento', ['gimp']]] },
+      resultados: { t: 'Resultados', s: 'rede e lojas', g: [['Números', ['rgeral', 'rperdas', 'rprod', 'rpdf', 'meta']], ['Ao vivo', ['filas']], ['Fechamento', ['gimp']]] },
       equipe: { t: 'Equipe', s: 'pessoas e comunicação', g: [['Organizar', ['gesc', 'gmet', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde']], ['Mais', ['geq', 'gtudo']]] },
       controle: { t: 'Controle', s: 'só a administração vê', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv']], ['Compras', ['forn']], ['Sistema', ['sd']]] } } };
 }
@@ -5664,6 +5666,9 @@ function telaGerenteFim(c, r, fim, o) {
 }
 // ---------- tour guiado: destaca cada parte do app com uma explicação ----------
 function passosTour() {
+  if (novoNav_()) { const nb = (i) => () => document.querySelectorAll('#bnav button')[i]; const H = hubsDoCargo_(), v = S.cargo === 'VENDEDORA', a = S.cargo === 'ADMIN';
+    const txt = { casa: '🏠 Hoje: o que pede ação agora (a fila, o que falta fazer, a meta de hoje) e os atalhos.', fila: '👥 Fila da vez: entrar na fila, atender, encerrar e dizer se vendeu.', vender: '🛍️ Vender: cliente, pré-venda, cashback, estoque e promoções.', resultados: v ? '📊 Meu mês: a meta na loja, a meta online e como você está.' : '📊 Resultados: visão geral, cada vendedora (toque no nome), perdas e horários, produtos e PDF.', equipe: '🎚️ Equipe: escala, metas, tarefas, planos de evolução, fechamento do dia, mural e pessoas.', eu: '👤 Eu: mural, minha escala, meu plano, aprender e meu RH.', controle: '🛡️ Controle: auditoria, dinheiro, compras e check-up do app.' };
+    return [{ el: 't-av', t: '📷 Sua foto', x: 'Toque na sua foto para senha, notificações, aparência, ajuda e sair.' }, { el: 'busca-g', t: '🔎 Busca', x: 'Digite o nome de uma cliente, uma peça ou uma tela e o app leva você direto.' }, { el: () => document.querySelector('.atalhos'), t: '🔘 Atalhos', x: 'O que você mais usa, a um toque.' }].concat(H.nav.map(([k, t], i) => ({ el: nb(i), t: t, x: txt[k] || t }))).concat([{ el: 'bnav', t: '✨ Pronto!', x: 'Em cada aba, os botões do topo mostram a parte que você quer. Quer ver de novo? Foto › Ajuda, tour e guia.' }]); }
   const topo = () => $('t-loja').parentElement.parentElement;
   const comum1 = [
     { el: topo, t: '👋 Bem-vinda ao Amorata Equipe', x: 'Aqui ficam o seu nome, a sua loja e quantas medalhas você já tem. Toque na sua foto para trocar.' },
@@ -5693,9 +5698,10 @@ function passosTour() {
 }
 function iniciarTour(lista) { if (S && S.cargo === 'AUXILIAR') { toast('Use a fila: toque em Entrar na fila e, quando chegar a sua vez, atenda a cliente.'); return; }
   if (!S) return; fechar(); const ant = $('tour'); if (ant) ant.remove();
+  if (!Array.isArray(lista) && novoNav_()) { try { mudarAba(casaAba_()); desenharAgora(); } catch (e) {} }
   const cel = window.matchMedia('(max-width:1099px)').matches, casa = casaAba_();
   const mapa = (p) => { if (!cel || typeof p.el !== 'string') return p; const m = p.el.match(/^tab-(\w+)$/); if (m) return m[1] === casa ? Object.assign({}, p, { el: 'bnav', aba: casa }) : Object.assign({}, p, { el: 'mt-' + m[1], aba: casa }); if (p.el === 'b-rh') return Object.assign({}, p, { el: 'mt-rh', aba: casa }); if (p.el === 'b-ajuda') return Object.assign({}, p, { el: 'mt-aj', aba: casa, x: 'Quer ver este tour de novo, o guia ou trocar a senha? É neste botão. Bom trabalho! 💪' }); return p; };
-  let base = Array.isArray(lista) ? lista : passosTour().map(mapa);
+  let base = Array.isArray(lista) ? lista : novoNav_() ? passosTour() : passosTour().map(mapa);
   if (S.cargo === 'ESTOQUISTA') base = base.filter((p) => ['fila', 'meta'].indexOf(p.aba) < 0 && !/^(tab|mt)-(fila|meta)$/.test(String(p.el)));
   const vis = (p) => { const e = typeof p.el === 'function' ? p.el() : $(p.el); return !!e && (Array.isArray(lista) ? e.offsetParent !== null : true); };
   const passos = base.filter(vis); let i = 0;
