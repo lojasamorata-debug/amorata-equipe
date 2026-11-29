@@ -499,6 +499,9 @@ body.tab-on .wrap { max-width:none; padding:14px 18px 30px; }
 #splash i::after { content:''; position:absolute; inset:0; width:40%; background:var(--accent); border-radius:3px; animation:spl 1s ease-in-out infinite; }
 @keyframes spl { 0% { transform:translateX(-100%); } 100% { transform:translateX(250%); } }
 #splash.sai { opacity:0; pointer-events:none; }
+#sync { position:fixed; top:calc(env(safe-area-inset-top,0px) + 8px); left:50%; transform:translate(-50%,-30px); z-index:9998; background:var(--panel); color:var(--fg); border:1px solid var(--line); box-shadow:0 2px 10px rgba(0,0,0,.12); border-radius:999px; padding:6px 14px 6px 32px; font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
+#sync.on { opacity:1; transform:translate(-50%,0); } #sync::before { content:''; position:absolute; left:12px; top:50%; width:12px; height:12px; margin-top:-7px; border:2px solid var(--accent); border-right-color:transparent; border-radius:50%; animation:sgira .8s linear infinite; } #sync.ok::before { display:none; } #sync.ok { padding-left:14px; color:var(--ok); }
+@keyframes sgira { to { transform:rotate(360deg); } }
 #prog { position:fixed; top:0; left:0; height:3px; width:0; background:var(--accent); z-index:9999; opacity:0; border-radius:0 3px 3px 0; }
 #prog.on { opacity:1; width:75%; transition:width 6s cubic-bezier(.08,.6,.2,1); } #prog.fim { opacity:0; width:100%; transition:width .2s, opacity .4s .2s; }
 .ic { width:18px; height:18px; display:inline-block; vertical-align:-4px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -876,20 +879,22 @@ html.dark .ct-pg { background:var(--panel) !important }
 .al-bt { display:flex; align-items:center; gap:8px; width:100%; border:0; border-bottom:1px solid var(--line); background:none; font:inherit; color:var(--fg); text-align:left; cursor:pointer; } .al-bt > div { flex:1; min-width:0; } .al-de { display:block; } .al-ver { color:var(--accent); font-weight:700; font-size:13px; flex:none; }
 .a-pill { flex:none; font-size:11px; font-weight:700; border-radius:999px; padding:3px 8px; background:var(--accentbg); color:var(--accent); white-space:nowrap; } .a-ab { background:#fde2e1; color:#b3261e; } .a-ag { background:var(--warnbg); color:var(--warn); } .a-an { background:#e3eefc; color:#2357a4; } .a-ok { background:var(--okbg); color:var(--ok); } .a-pr { background:#fde2e1 !important; color:#b3261e !important; } .a-resp { background:var(--bg); border-radius:12px; padding:8px 10px; margin:6px 0; } .a-resp p { margin:4px 0; }
 #busca-g { margin:10px 0 4px; } #busca-g input { width:100%; box-sizing:border-box; height:44px; border:1px solid var(--line); border-radius:14px; padding:0 14px; font:inherit; font-size:14px; background:var(--panel); color:var(--fg); }
-#v-hub .hub-hd { display:flex; align-items:baseline; justify-content:space-between; margin:8px 2px 6px; } #v-hub .hub-hd h2 { margin:0; font-size:22px; font-weight:800; color:var(--fg); text-transform:none; letter-spacing:0; display:block; }
-#v-hub .hub-lb { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 2px 8px; }
-#v-hub .hub-g { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } @media (min-width:720px) { #v-hub .hub-g { grid-template-columns:repeat(3, minmax(0,1fr)); } }
-#v-hub .hub-c { position:relative; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; min-height:104px; cursor:pointer; display:flex; flex-direction:column; gap:5px; font:inherit; color:var(--fg); }
-#v-hub .hub-c .mi { width:36px; height:36px; border-radius:11px; background:var(--accentbg); color:var(--accent); display:flex; align-items:center; justify-content:center; } #v-hub .hub-c .mi svg { width:20px; height:20px; }
-#v-hub .hub-c b { font-size:14px; } #v-hub .hub-c small { font-size:12px; color:var(--muted); line-height:1.3; } #v-hub .hub-c small.ok { color:var(--ok); } #v-hub .hub-c small.al { color:var(--bad); }
-#v-hub .hub-c .mn { position:absolute; top:10px; right:10px; }
+#v-hub .hub-hd { display:block; margin:10px 2px 4px; } #v-hub .hub-hd h2 { margin:0; font-family:'Source Serif 4',Georgia,serif; font-size:30px; font-weight:400; color:var(--fg); text-transform:none; letter-spacing:0; display:block; } #v-hub .hub-hd .sub { display:block; margin-top:2px; font-size:13.5px; }
+#v-hub .hub-lb { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:20px 2px 8px; }
+#v-hub .hub-g { display:block; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:0 14px; }
+#v-hub .hub-c { position:relative; width:100%; text-align:left; background:transparent; border:0; border-top:1px solid var(--line); border-radius:0; padding:12px 0; min-height:60px; cursor:pointer; display:grid; grid-template-columns:38px minmax(0,1fr) auto; grid-template-areas:'ic t ch' 'ic s ch'; column-gap:12px; row-gap:1px; align-items:center; font:inherit; color:var(--fg); -webkit-tap-highlight-color:transparent; }
+#v-hub .hub-c:first-child { border-top:0; } #v-hub .hub-c:active { background:var(--accentbg); }
+#v-hub .hub-c::after { content:'›'; grid-area:ch; font-size:22px; line-height:1; color:var(--muted); padding-left:6px; }
+#v-hub .hub-c .mi { grid-area:ic; width:38px; height:38px; border-radius:11px; background:var(--accentbg); color:var(--accent); display:flex; align-items:center; justify-content:center; } #v-hub .hub-c .mi svg { width:20px; height:20px; }
+#v-hub .hub-c b { grid-area:t; font-size:15.5px; font-weight:600; align-self:end; } #v-hub .hub-c small { grid-area:s; font-size:12.5px; color:var(--muted); line-height:1.3; align-self:start; } #v-hub .hub-c small:empty { display:none; } #v-hub .hub-c small.ok { color:var(--ok); } #v-hub .hub-c small.al { color:var(--bad); }
+#v-hub .hub-c .mn { position:absolute; top:50%; right:22px; transform:translateY(-50%); }
 @media (max-width:1099px) { #menu.menu-novo { display:none !important; } body.logado #bnav.cinco { grid-template-columns:repeat(5,minmax(0,1fr)); } }
 .aud-dia { display:flex; align-items:center; gap:6px; flex-wrap:nowrap; margin:4px 0 10px; } .aud-dia .btn { flex:none; margin:0 !important; } .aud-dia input[type=date] { width:auto !important; flex:1; min-width:0; max-width:170px; margin:0 !important; height:36px; border:1px solid var(--line); border-radius:10px; padding:0 8px; font:inherit; font-size:14px; background:var(--panel); color:var(--fg); }
 </style>
 </head>
 <body>
 <div id="splash"><img id="sp-logo" alt=""><b>Amorata Equipe</b><i></i></div>
-<div id="prog"></div>
+<div id="prog"></div><div id="sync" role="status" aria-live="polite"></div>
 <div class="wrap">
 
   <div id="v-login" class="login card">
@@ -1286,15 +1291,31 @@ if (HOSPEDADO) {
   };
   // abertura mais rápida: telas de leitura mostram na hora o último resultado de hoje guardado no aparelho
   // e logo em seguida trocam pelo dado novo do servidor (nada é gravado a partir dessa cópia)
-  const LEVE = /^(minhaMetaHoje|comunicados|minhaEscala|meuPlano|inicio|metas)$/; let ABRINDO_ = true; setTimeout(() => { ABRINDO_ = false; }, 15000);
-  const LEITURA = /^(estado|minha|comunicados|minhaEscala|meus|meuPlano|checklist|inicio|metas|pendencias|avisos|rh|estoque|relatorio|rel|produtos|mural|cashback|equipe|desafios|filasRede|reposicao|entradas|perfil|status|campeas|planos|bh|zs|ds|link|tablet|quiz|aprender|statusVendas|metasDoMes|distribuicao|premios|feriados|escala|supervisao|conf)/;
+  // ⚡ rapidez: (1) telas de leitura mostram na hora a última cópia de hoje guardada no aparelho e trocam pelo dado novo quando chega;
+  // (2) a mesma consulta pedida duas vezes ao mesmo tempo vai ao servidor uma vez só; (3) resposta de menos de 20 s é reaproveitada.
+  const LEVE = /^(minhaMetaHoje|comunicados|minhaEscala|meuPlano|inicio|metas|pendencias|ritmoDia|desafios|reuniaoStatus|reunioesRede|statusLista|planosLoja|relatorio|meusRetornos|checklist)$/;
+  let ABRINDO_ = true; setTimeout(() => { ABRINDO_ = false; }, 15000);
+  const LEITURA = /^(estado|minha|comunicados|minhaEscala|meus|meuPlano|checklist|inicio|metas|pendencias|avisos|rh|estoque|relatorio|rel|produtos|mural|cashback|equipe|desafios|filasRede|reposicao|entradas|perfil|status|campeas|planos|bh|zs|ds|link|tablet|quiz|aprender|statusVendas|metasDoMes|distribuicao|premios|feriados|escala|supervisao|conf|ritmoDia|medalhas|reuniaoStatus|reunioesRede|pde|treino)/;
   const chave = (fn, args) => { try { const tk = S && S.token; if (!tk) return ''; return 'amc_' + fn + '_' + JSON.stringify(args.map((a) => (a === tk ? (S.usuario || '') : a))); } catch (e) { return ''; } };
   const hoje = () => new Date().toDateString();
-  const chamar0 = chamar;
+  const VOO = {}, MEM = {};
+  // indicador "Atualizando…" / "Atualizado": a pessoa sempre sabe se ainda está carregando
+  let NLEIT = 0, SYNC_T = null; const sync = (d) => { NLEIT = Math.max(0, NLEIT + d); const x = document.getElementById('sync'); if (!x) return; clearTimeout(SYNC_T);
+    if (NLEIT > 0) SYNC_T = setTimeout(() => { x.className = 'on'; x.textContent = 'Atualizando…'; }, 350);
+    else if (x.className === 'on') { x.className = 'on ok'; x.textContent = '✓ Atualizado'; SYNC_T = setTimeout(() => { x.className = ''; }, 1400); } };
+  window.__syncReset = () => { NLEIT = 0; sync(0); };
+  const chamar0 = (fn, args, ok, falha) => {
+    if (!LEITURA.test(fn) || !ok) return chamar(fn, args, ok, falha);
+    const k = chave(fn, args) || ''; if (k && MEM[k] && !/^(estado|tablet|filasRede)/.test(fn) && Date.now() - MEM[k].t < 20000) { const r = MEM[k].r; setTimeout(() => ok(r), 0); return; }
+    if (k && VOO[k]) { VOO[k].push([ok, falha]); return; } if (k) VOO[k] = [[ok, falha]]; sync(1);
+    const fim = (i, x) => { sync(-1); const l = k ? VOO[k] || [] : [[ok, falha]]; if (k) delete VOO[k]; l.forEach((c) => { if (c[i]) try { c[i](x); } catch (e) { console.error(e); } }); };
+    chamar(fn, args, (r) => { if (k) MEM[k] = { t: Date.now(), r: r }; fim(0, r); }, (e) => fim(1, e));
+  };
   const chamarC = (fn, args, ok, falha) => {
-    if (!LEITURA.test(fn)) { ABRINDO_ = false; try { Object.keys(localStorage).filter((k) => k.indexOf('amc_') === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) {} } // gravou algo: a cópia deixa de valer
-    if (!LEVE.test(fn) || !ok || !ABRINDO_) return chamar0(fn, args, ok, falha);
-    const k = chave(fn, args); let chegou = false;
+    if (!LEITURA.test(fn)) { ABRINDO_ = false; for (const x in MEM) delete MEM[x]; try { Object.keys(localStorage).filter((k) => k.indexOf('amc_') === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) {} } // gravou algo: a cópia deixa de valer
+    const leve = LEVE.test(fn) || (fn === 'estado' && ABRINDO_);
+    if (!leve || !ok) return chamar0(fn, args, ok, falha);
+    const k = chave(fn, args); let chegou = false; if (k && MEM[k] && Date.now() - MEM[k].t < 20000) return chamar0(fn, args, ok, falha);
     if (k) { try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && c.d === hoje()) setTimeout(() => { if (chegou) return; window.__DO_CACHE = true; try { ok(c.r); } catch (e) {} window.__DO_CACHE = false; }, 0); } catch (e) {} }
     chamar0(fn, args, (r) => { chegou = true; if (k) { try { const t = JSON.stringify({ d: hoje(), r: r }); if (t.length < 300000) localStorage.setItem(k, t); } catch (e) {} } ok(r); }, falha);
   };
@@ -1358,7 +1379,7 @@ function rodar(fn, args, ok, erro) {
   })[fn].apply(null, args);
 }
 // o app abre na hora com a cópia guardada; quando sai uma versão nova, ela é baixada por trás e aparece um aviso para atualizar
-function versaoNova() { if ($('v-nova')) return; const b = el('button', 'btn pri', '✨ Saiu uma versão nova do app — toque para atualizar'); b.id = 'v-nova'; b.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9950;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:92%;white-space:normal'; b.addEventListener('click', () => location.reload()); document.body.append(b); }
+function versaoNova() { if ($('v-nova')) return; try { if (performance.now() < 15000 && !$('det') && $('sheet').classList.contains('hide') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) { location.reload(); return; } } catch (e) {} /* acabou de abrir: já entra na versão nova */ const b = el('button', 'btn pri', '✨ Saiu uma versão nova do app — toque para atualizar'); b.id = 'v-nova'; b.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9950;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:92%;white-space:normal'; b.addEventListener('click', () => location.reload()); document.body.append(b); }
 function tirarSplash() { const sp = $('splash'); if (sp && !sp.classList.contains('sai')) { sp.classList.add('sai'); setTimeout(() => sp.remove(), 450); } }
 
 // ---------- login ----------
