@@ -2131,7 +2131,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) atua
 let aba = 'fila', aba0_ = '';
 function mudarAba(a) {
   if (S && S.cargo === 'AUXILIAR') a = 'fila'; // auxiliar de vendas: só a fila
-  VOLTA = null; { const vb = $('volta'); if (vb) vb.remove(); } document.body.classList.remove('g-foco');
+  VOLTA = null; { const vb = $('volta'); if (vb) vb.remove(); } document.body.classList.remove('g-foco'); devolverRes_();
   document.body.classList.remove('ini-res');
   aba = a; document.body.dataset.aba = a; document.body.classList.toggle('fila-v', a === 'fila' && !!S && !chefe()); ['hub', 'ini', 'dia', 'fila', 'meta', 'mural', 'est', 'apr', 'gest', 'prod', 'rel'].forEach((x) => { $('tab-' + x).classList.toggle('on', a === x); $('v-' + x).classList.toggle('hide', a !== x); }); if (a !== 'hub') HUB.k = '';
   $('sel-loja-box').classList.toggle('hide', a !== 'fila' || S.lojas.length < 2 || S.cargo === 'ADMIN');
@@ -2695,7 +2695,7 @@ function abrirContrato(rh) {
 }
 // ---------- menu em botões (tela inicial) e barra de atalhos ----------
 // gerente/admin: "Meus resultados" abre os cards do Início (fora dele, o Início mostra só o menu)
-function verResultados() { mudarAba('ini'); document.body.classList.add('ini-res'); rolarTopo_(); }
+function verResultados() { if (novoNav_()) { abrirHub('resultados'); return; } mudarAba('ini'); document.body.classList.add('ini-res'); rolarTopo_(); }
 $('i-res-v').addEventListener('click', () => mudarAba('ini'));
 const MENU_TXT = { aud: 'Auditoria', alr: 'Alertas', forn: 'Fornecedores', cv: 'Custo × venda', sac: 'Sacolas', cli: 'Conhecer a cliente', apar: 'Aparência', avat: 'Meu avatar e recados', pv: 'Pré-venda', pde: 'PDE · premiação', fin: 'Financeiro', sd: 'Check-up do app', aj: 'Ajuda e conta', cb: 'Cashback', res: 'Resultados e relatórios', dia: 'Meu dia', fila: 'Fila da vez', meta: 'Metas', mural: 'Mural', est: 'Estoque', apr: 'Aprender', gest: 'Gestão', prod: 'Produtos', rel: 'Relatórios', rh: 'Meu RH', ini: 'Início' };
 const NAV_TXT = { ini: 'Agora', dia: 'Agora', fila: 'Fila', meta: 'Metas', mural: 'Mural', est: 'Estoque', gest: 'Gestão', rh: 'Meu RH' };
@@ -4984,7 +4984,7 @@ function hubsDoCargo_() {
 function abrirHub(k) {
   const H = hubsDoCargo_(); if (!H) return;
   if (k === 'casa') { HUB.k = ''; irAba_(casaAba_()); return; } if (k === 'fila' || k === 'mural') { HUB.k = ''; irAba_(k); return; }
-  const h = H.hubs[k]; if (!h) return; HUB.k = k; mudarAba('hub'); const v = $('v-hub'); v.replaceChildren();
+  const h = H.hubs[k]; if (!h) return; devolverRes_(); HUB.k = k; mudarAba('hub'); const v = $('v-hub'); v.replaceChildren();
   if (k === 'resultados') { telaResultados_(v); return; }
   const hd = el('div', 'hub-hd'); hd.append(el('h2', '', h.t), el('span', 'sub', h.s)); v.append(hd);
   h.g.forEach(([rot, ks]) => { const it = ks.filter((x) => x === 'estq' ? !$('tab-est').classList.contains('hide') : HUB_X[x] ? true : abaVisivel_(x)); if (!it.length) return; v.append(el('div', 'hub-lb', rot)); const g = el('div', 'hub-g');
@@ -5089,7 +5089,9 @@ function abrirPessoa_(c0, per0) {
   });
 }
 // 📊 aba Resultados: painel da prévia — Hoje/Mês/Período, loja com online, cada uma (toque no nome) e aprofundar; vendedora vê "Meu mês"
-const RSV = { per: 'mes', de: '', ate: '', loja: '' };
+const RSV = { per: 'mes', de: '', ate: '', loja: '', sec: 'geral' }, RSM = [];
+function devolverRes_() { RSM.splice(0).reverse().forEach(([n, p, nx]) => { try { if (nx && nx.parentNode === p) p.insertBefore(n, nx); else p.append(n); } catch (e) {} }); }
+function emprestar_(box, nodes) { nodes.forEach((n) => { if (!n) return; RSM.push([n, n.parentNode, n.nextSibling]); box.append(n); }); }
 function telaResultados_(v) {
   const vend = !chefe(), hd = el('div', 'hub-hd'); hd.append(el('h2', '', vend ? 'Meu mês' : 'Resultados'), el('span', 'sub', vend ? 'minhas metas e como estou' : 'todos os números da loja num lugar')); v.append(hd);
   const seg = el('div', 'rs-seg'); [['hoje', 'Hoje'], ['mes', 'Mês'], ['custom', 'Período']].forEach(([k, t]) => { const b = el('button', RSV.per === k ? 'on' : '', k === 'custom' && RSV.per === 'custom' && RSV.de ? isoBR(RSV.de).slice(0, 5) + '–' + isoBR(RSV.ate).slice(0, 5) : t); b.type = 'button';
@@ -5097,6 +5099,8 @@ function telaResultados_(v) {
       const ok = el('button', 'btn pri big', 'Ver'); ok.addEventListener('click', () => { if (!a.value || !z.value) return; RSV.per = 'custom'; RSV.de = a.value; RSV.ate = z.value; fechar(); abrirHub('resultados'); }); const cc = el('button', 'btn big', 'Cancelar'); cc.addEventListener('click', fechar); o.append(a, z, ok, cc); $('sheet').classList.remove('hide'); }); seg.append(b); }); v.append(seg);
   const lojas = (S.lojas && S.lojas.length ? S.lojas : []), multi = S.cargo === 'ADMIN' || lojas.length > 1;
   if (multi && !vend) { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat((S.cargo === 'ADMIN' ? LOJAS_TODAS : lojas).map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', RSV.loja === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.loja = k; abrirHub('resultados'); }); ch.append(b); }); v.append(ch); }
+  if (!vend) { const sc = el('div', 'rs-chips'); [['geral', 'Visão geral'], ['perdas', 'Perdas e horários'], ['prod', 'Produtos'], ['pdf', 'Relatório PDF']].filter(([k]) => k !== 'prod' || abaVisivel_('prod')).forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc);
+    if (RSV.sec !== 'geral') { secResultados_(v, RSV.sec, multi, lojas); return; } }
   const corpo = el('div'); corpo.append(el('div', 'hub-lb', 'Carregando…')); v.append(corpo);
   const per = RSV.per, de = per === 'custom' ? RSV.de : '', ate = per === 'custom' ? RSV.ate : '', lj = vend ? 'TODAS' : RSV.loja || (multi ? 'TODAS' : lojas[0] || 'TODAS');
   const rs0 = (x) => rs(x || 0).replace(/,\d\d$/, ''), cor = (p) => p == null ? 'var(--muted)' : p >= 1 ? 'var(--ok)' : p >= 0.85 ? 'var(--warn)' : 'var(--bad)';
@@ -5124,7 +5128,7 @@ function telaResultados_(v) {
         eq.forEach((x) => { const b = el('button', 'rs-p'); b.type = 'button'; const br = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, Math.round((x.pct || 0) * 100)) + '%'; i.style.background = cor(x.pct); br.append(i); b.append(el('span', 'nm', primeiroNome(x.nome) + (lj === 'TODAS' && ls.length > 1 ? ' · ' + String(x.loja).slice(0, 3) : '')), br, el('b', '', x.meta ? pc(x.pct) : '—'), el('b', 'o', x.metaOnline ? pc(x.pctOnline) : '—')); b.addEventListener('click', () => abrirPessoa_(x, per === 'custom' ? 'mes' : per)); c.append(b); }); corpo.append(c); }
     }
     // aprofundar
-    const it = vend ? [['meta', 'Metas, medalhas e prêmios', 'cards do mês, medalhas e o que falta'], ['pde', 'PDE · premiação', 'meus pontos e quanto falta para o prêmio']] : [['res', 'Indicadores e por que não vendemos', 'ticket, peças por venda, conversão, motivos'], ['meta', 'Metas detalhadas', 'tabela da equipe, ritmo e medalhas'], ['prod', 'Produtos', 'o que mais vende e o que está parado'], ['rel', 'Relatórios e PDF', 'fila, horários de pico, conferência USE'], ['gimp', 'Vendas e fechamento', 'importar do USE e fechar o dia']].concat(S.cargo === 'ADMIN' ? [['filas', 'Filas ao vivo', 'todas as lojas agora']] : []);
+    const it = vend ? [['meta', 'Metas, medalhas e prêmios', 'cards do mês, medalhas e o que falta'], ['pde', 'PDE · premiação', 'meus pontos e quanto falta para o prêmio']] : [['meta', 'Desafios, prêmios e medalhas', 'da loja e de cada uma'], ['gimp', 'Vendas e fechamento', 'importar do USE e fechar o dia']].concat(S.cargo === 'ADMIN' ? [['filas', 'Filas ao vivo', 'todas as lojas agora']] : []);
     const vis = it.filter(([x]) => HUB_X[x] || abaVisivel_(x)); if (vis.length) { corpo.append(el('div', 'hub-lb', 'APROFUNDAR')); const g = el('div', 'hub-g');
       vis.forEach(([x, nm, sb]) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); ic.append(icoSvg(HUB_X[x] ? HUB_X[x][2] : x)); b.append(ic, el('b', '', nm), el('small', '', sb)); b.addEventListener('click', () => { if (HUB_X[x]) HUB_X[x][3](); else irAba_(x); }); g.append(b); }); corpo.append(g); }
   }).withFailureHandler((e) => { if (corpo.isConnected) corpo.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + amigavel(String((e && e.message) || e)))); }).metas(S.token, lj, per, de, ate);
@@ -5148,6 +5152,18 @@ function atalhosHoje_(box, tit) {
     : [['res', 'Cada uma', 'rel', () => abrirHub('resultados')], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['gesc', 'Escala', 'dia', () => HUB_X.gesc[3]()], ['gck', 'Tarefas', 'gest', () => HUB_X.gck[3]()], ['gpla', 'Planos', 'pde', () => HUB_X.gpla[3]()], ['mural', 'Mural', 'mural', () => irAba_('mural')]];
   const g = el('div', 'atalhos'); L.filter(([k]) => k === 'res' || HUB_X[k] || abaVisivel_(k)).slice(0, 6).forEach(([k, t, ic, fn]) => { const b = el('button'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('span', '', t)); b.addEventListener('click', fn); g.append(b); });
   if (g.childElementCount) { box.append(tit('ATALHOS'), g); }
+}
+// seções de Resultados: o conteúdo das telas antigas (Relatórios, Produtos) entra aqui, sem abrir outra tela por cima
+function secResultados_(v, sec, multi, lojas) {
+  const box = el('div'); v.append(box); const lj = RSV.loja || (multi ? 'TODAS' : lojas[0] || 'TODAS');
+  if (sec === 'perdas') {
+    const fp = $('f-per'), fl = $('f-loja'); if (fp) { fp.value = RSV.per === 'custom' ? 'custom' : RSV.per; if (RSV.per === 'custom') { $('f-de').value = RSV.de; $('f-ate').value = RSV.ate; } } if (fl && [...fl.options].some((o) => o.value === lj)) fl.value = lj;
+    const vr = $('v-rel'), ini = $('r-tit'), ns = []; let ok = false; [...vr.children].forEach((n) => { if (n === ini) ok = true; if (ok) ns.push(n); }); emprestar_(box, ns);
+    try { carregarRel(); } catch (e) {} ['r-res-box', 'r-mot-box'].forEach((id) => { const x = $(id); if (x) x.classList.remove('hide'); }); { const x = $('r-lojas-box'); if (x) x.classList.toggle('hide', !multi || lj !== 'TODAS'); }
+  } else if (sec === 'prod') {
+    const pl = $('p-loja'); if (pl && [...pl.options].some((o) => o.value === lj)) pl.value = lj;
+    emprestar_(box, [...$('v-prod').children].filter((n) => n.id !== 'p-filtro-box')); try { carregarProdutos(); } catch (e) {}
+  } else if (sec === 'pdf') { emprestar_(box, [$('rr-card')]); try { carregarRelPessoas(); } catch (e) {} }
 }
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
