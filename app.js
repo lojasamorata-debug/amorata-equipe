@@ -2824,7 +2824,7 @@ function desenharEstoque(r, q, pg) {
   r.itens.forEach((m) => {
     const c = el('div', 'card es-m'), h = el('div', 'es-h'), hh = el('div', 'pc-top');
     h.append(el('b', '', m.nome || ('Ref. ' + m.ref)), el('span', 'es-pr', rs(m.preco)));
-    const hx = el('div'); hx.style.flex = '1'; hx.append(h); hh.append(fotoPeca_(m.ref, true, 'g'), hx); c.append(hh); hx.append(el('div', 'sub', 'Ref. ' + m.ref + ' · ' + m.total + (m.total === 1 ? ' peça' : ' peças') + (r.verCusto && m.custo ? ' · custo ' + rs(m.custo) : '')));
+    const hx = el('div'); hx.style.flex = '1'; hx.append(h); hh.append(fotoPeca_(m.ref, true, 'g'), hx); c.append(hh); hx.append(el('div', 'sub', 'Ref. ' + m.ref + ' · ' + m.total + (m.total === 1 ? ' peça' : ' peças') + (r.verCusto && m.custo ? ' · custo ' + rs(m.custo) : ''))); localPecaLinha_(c, r.loja, m.ref);
     Object.keys(m.cores).sort().forEach((cor) => {
       const ln = el('div', 'es-cor'); ln.append(el('span', 'es-cn', cor));
       const tz = el('div', 'es-tz'); const ord = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'EG', 'G1', 'G2', 'G3', 'UN', 'U'];
@@ -7465,3 +7465,96 @@ function cardMinhaAvaliacao_(box) {
     box.append(c);
   }, () => {});
 }
+
+// ========== 🔈 (13) resumo do dia em voz ==========
+let RVOZ = null, RVOZ_ON = false;
+function cardResumoVoz_(box, tit) {
+  if (!chefe() || !('speechSynthesis' in window)) return;
+  const c = el('div', 'rvoz'); const topo = el('div', 'rvoz-top');
+  const play = el('button', 'rvoz-play', '▶'); play.type = 'button'; const info = el('div'); info.append(el('b', '', '🔈 Resumo de hoje'), el('div', 'rvoz-sub', 'toque pra ouvir'));
+  topo.append(play, info); c.append(topo); const txt = el('div', 'rvoz-txt'); c.append(txt);
+  if (box.firstChild) box.insertBefore(c, box.firstChild); else box.append(c);
+  const falar = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = 1.02; const vs = speechSynthesis.getVoices().filter((v) => /pt-BR|pt_BR|português|portugues/i.test(v.lang + ' ' + v.name)); if (vs[0]) u.voice = vs[0];
+      u.onstart = () => { RVOZ_ON = true; play.textContent = '⏸'; c.classList.add('on'); }; u.onend = u.onerror = () => { RVOZ_ON = false; play.textContent = '▶'; c.classList.remove('on'); };
+      speechSynthesis.speak(u); } catch (e) { toast('Seu aparelho não conseguiu falar o resumo.'); } };
+  const toca = () => { if (RVOZ_ON) { speechSynthesis.cancel(); RVOZ_ON = false; play.textContent = '▶'; c.classList.remove('on'); return; }
+    if (RVOZ) { falar(RVOZ.texto); return; } play.textContent = '…'; rodar('resumoVoz', [S.token], (r) => { RVOZ = r; play.textContent = '▶'; txt.textContent = r.texto; falar(r.texto); }, () => { play.textContent = '▶'; }); };
+  play.addEventListener('click', toca);
+  if (!RVOZ) rodar('resumoVoz', [S.token], (r) => { RVOZ = r; if (txt.isConnected) txt.textContent = r.texto; }, () => {});
+  else txt.textContent = RVOZ.texto;
+}
+
+// ========== 🗺️ (16) local da peça no estoque ==========
+const LOCS = { m: {}, loja: '', pend: {}, q: [], els: {} };
+function localPecaLinha_(card, loja, ref) {
+  ref = String(ref || ''); if (LOCS.loja !== loja) { LOCS.loja = loja; LOCS.m = {}; LOCS.pend = {}; LOCS.els = {}; }
+  const ln = el('div', 'es-loc'); card.append(ln); (LOCS.els[ref] = LOCS.els[ref] || []).push(ln);
+  const pode = ['ADMIN', 'GERENTE', 'ESTOQUISTA'].indexOf(S.cargo) >= 0;
+  const pinta = () => { const v = LOCS.m[ref]; ln.replaceChildren(); if (v) { ln.append(el('span', '', '📍 ' + v)); if (pode) { const e = el('button', 'es-loc-b', 'mudar'); e.type = 'button'; e.addEventListener('click', () => defLocal_(loja, ref)); ln.append(e); } }
+    else if (pode) { const b = el('button', 'es-loc-b vz', '📍 marcar onde fica'); b.type = 'button'; b.addEventListener('click', () => defLocal_(loja, ref)); ln.append(b); } };
+  ln._pinta = pinta; pinta();
+  if (!(ref in LOCS.m) && !LOCS.pend[ref]) { LOCS.pend[ref] = 1; LOCS.q.push(ref); clearTimeout(LOCS.t); LOCS.t = setTimeout(locsBuscar_, 60); }
+}
+function locsBuscar_() { const q = LOCS.q.splice(0, 200); if (!q.length) return; const loja = LOCS.loja;
+  google.script.run.withSuccessHandler((r) => { q.forEach((ref) => { LOCS.m[ref] = (r && r[ref]) || ''; delete LOCS.pend[ref]; (LOCS.els[ref] || []).forEach((n) => n._pinta && n._pinta()); }); }).withFailureHandler(() => q.forEach((ref) => { delete LOCS.pend[ref]; })).locaisPeca(S.token, loja, q); }
+function defLocal_(loja, ref) {
+  $('sh-t').textContent = '📍 Onde fica a peça'; $('sh-s').textContent = 'Ref. ' + ref + ' · ' + loja; const o = $('sh-o'); o.replaceChildren();
+  const i = el('input'); i.placeholder = 'Ex.: Arara 3, parede do fundo'; i.value = LOCS.m[ref] || ''; i.maxLength = 60; i.style.cssText = 'width:100%;margin-bottom:8px'; o.append(i);
+  rodar('locaisUsados', [S.token, loja], (us) => { if (!us || !us.length || !o.isConnected) return; const ch = el('div', 'chips'); us.slice(0, 8).forEach((x) => { const b = el('button', '', x); b.type = 'button'; b.addEventListener('click', () => { i.value = x; }); ch.append(b); }); o.insertBefore(ch, i.nextSibling); });
+  const ok = el('button', 'btn pri big', 'Salvar'); ok.type = 'button'; ok.addEventListener('click', () => { ok.disabled = true; rodar('localPecaSalvar', [S.token, loja, ref, i.value], (r) => { LOCS.m[ref] = r.local; (LOCS.els[ref] || []).forEach((n) => n._pinta && n._pinta()); fechar(); toast(r.local ? 'Local salvo 📍' : 'Local removido'); }, () => { ok.disabled = false; }); });
+  const ap = el('button', 'btn big', LOCS.m[ref] ? 'Tirar o local' : 'Cancelar'); ap.type = 'button'; ap.addEventListener('click', () => { if (LOCS.m[ref]) { i.value = ''; ok.click(); } else fechar(); });
+  o.append(ok, ap); $('sheet').classList.remove('hide'); setTimeout(() => i.focus(), 60);
+}
+
+// ========== 🏅 (17) meu nível ==========
+function cardMeuNivel_(box) {
+  rodar('meuNivel', [S.token], (r) => { if (!box.isConnected || !r || r.oculto) return; box.replaceChildren();
+    box.append(el('div', 'hub-lb', 'Meu nível'));
+    const c = el('div', 'card nivel-c'); const total = Math.max(1, (r.proximo || r.amoras) - r.base), feito = Math.max(0, r.amoras - r.base), pr = r.proximo ? Math.min(1, feito / total) : 1;
+    const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ring.setAttribute('viewBox', '0 0 120 120'); ring.setAttribute('class', 'nivel-ring');
+    const off = 314 - 314 * pr;
+    ring.innerHTML = '<circle cx="60" cy="60" r="50" fill="none" stroke="#efe6ec" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="' + r.cor + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="' + off + '" transform="rotate(-90 60 60)"/><circle cx="60" cy="58" r="34" fill="' + r.cor + '22"/><text x="60" y="55" font-size="24" text-anchor="middle" font-weight="800" fill="' + r.cor + '" font-family="Nunito">N' + r.nivel + '</text><text x="60" y="74" font-size="11" text-anchor="middle" fill="#8a6e7c" font-family="Nunito" font-weight="700">' + amoras_(r.amoras) + '</text>';
+    const info = el('div'); info.append(el('b', '', primeiroNome(S.nome) + ' · ' + r.titulo), el('div', 'sub', r.proximo ? 'faltam ' + amoras_(r.falta) + ' pro Nível ' + (r.nivel + 1) : 'nível máximo 👑'));
+    const kp = el('div', 'nivel-kp'); kp.append(selo_('🔥', r.ofensiva, r.ofensiva === 1 ? 'dia seguido' : 'dias seguidos'), selo_('🏅', r.recorde, 'recorde'), selo_('📈', r.pos ? r.pos + 'º' : '—', 'na liga'));
+    info.append(kp); const top = el('div', 'nivel-top'); top.append(ring, info); c.append(top); box.append(c);
+  }, () => {});
+}
+function selo_(ic, v, t) { const d = el('div', 'nivel-s'); d.append(el('span', '', ic), el('b', '', String(v)), el('small', '', t)); return d; }
+
+// ========== 🌡️ (18) termômetro ==========
+function secTermometro_(box, lj) {
+  box.append(el('div', 'hub-lb', 'Medindo a saúde da loja…'));
+  rodar('termometro', [S.token, lj], (r) => { if (!box.isConnected) return; box.replaceChildren();
+    (r.lojas || []).forEach((L) => {
+      box.append(el('div', 'hub-lb', L.loja + ' · agora ' + r.quando));
+      const c = el('div', 'card'); const cor = L.score == null ? '#8a6e7c' : L.score >= 75 ? 'var(--ok)' : L.score >= 55 ? 'var(--warn)' : 'var(--bad)';
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.setAttribute('viewBox', '0 0 140 86'); g.setAttribute('class', 'termo-g');
+      const frac = (L.score || 0) / 100, ang = Math.PI * (1 - frac), x = 70 + 50 * Math.cos(ang), y = 80 - 50 * Math.sin(ang), big = frac > 0.5 ? 1 : 0;
+      g.innerHTML = '<path d="M20 80 A50 50 0 0 1 120 80" fill="none" stroke="#efe6ec" stroke-width="14" stroke-linecap="round"/>' + (L.score == null ? '' : '<path d="M20 80 A50 50 0 ' + big + ' 1 ' + x.toFixed(1) + ' ' + y.toFixed(1) + '" fill="none" stroke="' + cor + '" stroke-width="14" stroke-linecap="round"/>') + '<text x="70" y="64" font-size="30" font-weight="900" text-anchor="middle" fill="var(--ink)" font-family="Nunito">' + (L.score == null ? '—' : L.score) + '</text><text x="70" y="80" font-size="11" text-anchor="middle" fill="' + cor + '" font-weight="800" font-family="Nunito">' + (L.score == null ? 'loja fechada' : 'loja ' + L.nivel) + '</text>';
+      const w = el('div'); w.style.textAlign = 'center'; w.append(g); c.append(w);
+      const tb = el('div'); L.partes.forEach((p) => { const row = el('div', 'kv2'); const b = el('b', '', p.txt); if (p.cor) b.style.color = p.cor; row.append(el('span', '', p.nome), b); tb.append(row); }); c.append(tb);
+      if (L.dica) c.append(el('div', 'aviso-meta', '⚠️ ' + L.dica)); box.append(c);
+    });
+    box.append(el('div', 'jg-nota', 'A nota junta fila, conversão, ritmo da meta e energia da equipe. Atualiza sozinha quando você abre.'));
+  }, (e) => { if (box.isConnected) box.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + ((e && e.message) || e))); });
+}
+
+// ========== 🪞 (19) loja-espelho ==========
+function secEspelho_(box, lj) {
+  box.append(el('div', 'hub-lb', 'Comparando com a melhor da rede…'));
+  rodar('lojaEspelho', [S.token, lj], (r) => { if (!box.isConnected) return; box.replaceChildren();
+    if (r.poucas) { box.append(el('div', 'card', 'Precisa de pelo menos duas lojas com números no mês pra comparar.')); return; }
+    const M = r.minha, mel = r.melhor, pct = (x) => Math.round((x || 0) * 100) + '%', t = (x) => rs(x).replace(/,\d\d$/, '');
+    box.append(el('div', 'hub-lb', M.loja + ' comparada com a melhor da rede'));
+    const c = el('div', 'card'); const linha = (nome, val, best, fmt) => { if (val == null || !best) return; const row = el('div'); row.style.margin = '0 0 10px';
+      const h = el('div', 'esp-h'); h.append(el('b', '', nome), el('span', '', fmt(val) + '  →  ')); const bb = el('b', '', fmt(best[Object.keys(best).find((k) => k !== 'loja')]) || ''); bb.style.color = 'var(--amora)'; h.lastChild.append(bb); row.append(h);
+      const bar = el('div', 'rs-bar'), i = el('i'); const alvo = best[['conv', 'pa', 'ticket'].find((k) => best[k] != null)]; i.style.width = Math.min(100, Math.round((val / (alvo || val)) * 100)) + '%'; i.style.background = 'var(--amora-l)'; bar.append(i); row.append(bar); c.append(row); };
+    const key = (o) => o ? (o.conv != null ? 'conv' : o.pa != null ? 'pa' : 'ticket') : '';
+    if (M.conv != null && mel.conv) { const row = el('div'); row.style.margin = '0 0 10px'; const h = el('div', 'esp-h'); const sp = el('span'); sp.append(pct(M.conv) + '  →  '); const b = el('b', '', pct(mel.conv.conv)); b.style.color = 'var(--amora)'; sp.append(b); h.append(el('b', '', 'Conversão'), sp); row.append(h); const bar = el('div', 'rs-bar'), i = el('i'); i.style.width = Math.min(100, Math.round(M.conv / mel.conv.conv * 100)) + '%'; i.style.background = 'var(--amora-l)'; bar.append(i); row.append(bar); c.append(row); }
+    if (M.pa != null && mel.pa) { const row = el('div'); row.style.margin = '0 0 10px'; const h = el('div', 'esp-h'); const sp = el('span'); sp.append(dec1cli_(M.pa) + '  →  '); const b = el('b', '', dec1cli_(mel.pa.pa)); b.style.color = 'var(--amora)'; sp.append(b); h.append(el('b', '', 'Peças por venda'), sp); row.append(h); const bar = el('div', 'rs-bar'), i = el('i'); i.style.width = Math.min(100, Math.round(M.pa / mel.pa.pa * 100)) + '%'; i.style.background = 'var(--amora-l)'; bar.append(i); row.append(bar); c.append(row); }
+    if (M.ticket != null && mel.ticket) { const row = el('div'); const h = el('div', 'esp-h'); const sp = el('span'); sp.append(t(M.ticket) + '  →  '); const b = el('b', '', t(mel.ticket.ticket)); b.style.color = 'var(--amora)'; sp.append(b); h.append(el('b', '', 'Ticket médio'), sp); row.append(h); const bar = el('div', 'rs-bar'), i = el('i'); i.style.width = Math.min(100, Math.round(M.ticket / mel.ticket.ticket * 100)) + '%'; i.style.background = 'var(--amora-l)'; bar.append(i); row.append(bar); c.append(row); }
+    box.append(c);
+    box.append(el('div', 'hub-lb', 'O que a líder faz diferente')); const d = el('div', 'card'); r.dicas.forEach(([ic, tx]) => { const li = el('div', 'ps-li'); li.append(el('span', '', ic), el('span', '', tx)); d.append(li); }); box.append(d);
+  }, (e) => { if (box.isConnected) box.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + ((e && e.message) || e))); });
+}
+function dec1cli_(x) { return (Math.round((x || 0) * 10) / 10).toFixed(1).replace('.', ','); }
