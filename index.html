@@ -261,6 +261,9 @@ html, body, .wrap, #det { overscroll-behavior-y: contain; }
 .ag-it > div { min-width:0; flex:1; } .ag-it b { font-weight:600; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ag-it small { display:block; color:var(--muted); font-size:12px; } .ag-it .e { font-size:20px; width:26px; text-align:center; flex:none; } .ag-it .a { margin-left:auto; color:var(--accent); font-weight:700; font-size:13px; white-space:nowrap; flex:none; }
 .ag-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; cursor:pointer; } .ag-chips { display:flex; gap:6px; } .ag-chips .chip { flex:1; text-align:center; border-radius:12px; padding:8px 2px; background:var(--bg); } .ag-chips b { display:block; font-size:20px; } .ag-chips span { font-size:12px; color:var(--muted); }
 .ag-warn { margin-top:10px; background:var(--warnbg); color:var(--warn); border-radius:10px; padding:8px 10px; font-size:13px; font-weight:600; }
+#volta { margin:6px 2px 10px; } #volta .vb { border:0; background:transparent; color:var(--accent); font:inherit; font-size:15px; font-weight:600; padding:6px 0; cursor:pointer; } #volta h2 { margin:2px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:28px; font-weight:400; color:var(--fg); text-transform:none; letter-spacing:0; }
+body.g-foco #v-gest .seg.grade { display:none !important; } body.g-foco #v-gest .g-um { display:none !important; }
+.atalhos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:4px 0 6px; } .atalhos button { border:1px solid var(--line); background:var(--panel); border-radius:16px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:6px; font:inherit; font-size:12.5px; font-weight:600; color:var(--fg); cursor:pointer; min-height:78px; -webkit-tap-highlight-color:transparent; } .atalhos button:active { background:var(--accentbg); } .atalhos .mi { width:38px; height:38px; border-radius:12px; background:var(--accentbg); color:var(--accent); display:flex; align-items:center; justify-content:center; } .atalhos .mi svg { width:21px; height:21px; }
 .rs-seg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:var(--accentbg); border-radius:12px; padding:3px; margin-top:12px; } .rs-seg button { border:0; background:transparent; padding:9px 0; border-radius:10px; font:inherit; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; } .rs-seg button.on { background:var(--panel); color:var(--fg); box-shadow:0 1px 3px rgba(0,0,0,.08); }
 .rs-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; } .rs-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .rs-top b { font-size:26px; } .rs-top span { font-weight:700; }
 .rs-bar { height:8px; border-radius:99px; background:var(--accentbg); margin:10px 0 8px; overflow:hidden; } .rs-bar i { display:block; height:100%; border-radius:99px; } .rs-on .rs-bar, .rs-bar.on { background:#e3eef6; } .rs-bar.on i { background:#1d5f8a; }
@@ -2128,6 +2131,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) atua
 let aba = 'fila', aba0_ = '';
 function mudarAba(a) {
   if (S && S.cargo === 'AUXILIAR') a = 'fila'; // auxiliar de vendas: só a fila
+  VOLTA = null; { const vb = $('volta'); if (vb) vb.remove(); } document.body.classList.remove('g-foco');
   document.body.classList.remove('ini-res');
   aba = a; document.body.dataset.aba = a; document.body.classList.toggle('fila-v', a === 'fila' && !!S && !chefe()); ['hub', 'ini', 'dia', 'fila', 'meta', 'mural', 'est', 'apr', 'gest', 'prod', 'rel'].forEach((x) => { $('tab-' + x).classList.toggle('on', a === x); $('v-' + x).classList.toggle('hide', a !== x); }); if (a !== 'hub') HUB.k = '';
   $('sel-loja-box').classList.toggle('hide', a !== 'fila' || S.lojas.length < 2 || S.cargo === 'ADMIN');
@@ -3566,7 +3570,7 @@ function desenharAgora() {
     else if (fg && fg.motivo === 'folga na escala') { t = 'Hoje é sua folga 🌴'; sub = 'bom descanso!'; bt = ''; }
     else if (fo && fo.motivo) { t = 'Você está em pausa'; sub = fo.motivo; bt = '👥 Voltar para a fila'; }
     else { t = 'Você ainda não entrou na fila'; sub = 'chegou na loja? entre na fila para receber clientes'; bt = '👥 Entrar na fila'; }
-    h.append(k, el('div', 't', t), el('div', 's', sub)); if (bt) { const g = el('button', 'go', bt); g.addEventListener('click', () => mudarAba('fila')); h.append(g); } box.append(h);
+    h.append(k, el('div', 't', t), el('div', 's', sub)); if (bt) { const g = el('button', 'go', bt); g.addEventListener('click', () => mudarAba('fila')); h.append(g); } box.append(h); atalhosHoje_(box, tit);
     // HOJE: três números grandes
     // vendido: USE de hoje (oficial); se o USE ainda não trouxe nada hoje, vale o valor marcado na fila
     const mh = (e.hoje && e.hoje.meu) || {}, use = VH && VH.dia === diaISO(0) ? VH.venda || 0 : 0, vend = use > 0 ? use : mh.rs || 0;
@@ -3608,6 +3612,7 @@ function desenharAgora() {
       if (R.meta) { const bar = el('div', 'ag-bar'), f = el('i'); f.style.width = Math.min(100, Math.round((R.pct || 0) * 100)) + '%'; f.className = k; bar.append(f); c.append(bar); const fal = Math.max(0, R.meta - (R.vendido || 0)); c.append(el('div', 'sm', (R.objDes ? '✅ meta do mês batida · agora rumo à meta desafio · ' : '') + (fal ? 'faltam ' + rs(fal) : '✅ meta do dia batida'))); }
       c.id = 'ag-meta'; onlMesHoje_(c); c.addEventListener('click', verResultados); box.append(c);
     }
+    atalhosHoje_(box, tit);
   }
 }
 // 🛍️ online do mês no card da meta de hoje (gerente e administração) — busca o mês uma vez a cada 10 min
@@ -4955,7 +4960,10 @@ const HUB_X = { looks: ['Looks prontos 🧪', 'monte e mande looks para a client
   gesc: ['Escala e folgas', 'dias de trabalho, folgas e feriados', 'dia', () => gSub_('sg-esc')], gmet: ['Lançar metas', 'meta do mês de cada consultora', 'meta', () => gSub_('sg-met')], gck: ['Tarefas da loja', 'checklist do dia', 'gest', () => gSub_('sg-ck')], gimp: ['Vendas e fechamento', 'importar do USE e fechar o dia', 'rel', () => gSub_('sg-imp')],
   gpla: ['Planos de evolução', 'objetivos e conversas com cada uma', 'pde', () => gSub_('sg-pla')], geq: ['Cadastro da equipe', 'pessoas, banco de horas e treinos', 'avat', () => gSub_('sg-eq')], gtudo: ['Mais da gestão', 'comunicados, conquistas, prêmios', 'gest', () => irAba_('gest')],
   mesc: ['Minha escala', 'meus dias de trabalho e folgas', 'dia', () => abrirNoDia_('me')], mpla: ['Meu plano de evolução', 'o que combinei com a gerente', 'pde', () => abrirNoDia_('plano-card')] };
-function gSub_(id) { HUB.k = ''; mudarAba('gest'); setTimeout(() => { const b = $(id); if (b) b.click(); }, 60); }
+function gSub_(id) { HUB.k = ''; mudarAba('gest'); document.body.classList.add('g-foco'); setTimeout(() => { const b = $(id); if (b) b.click(); const gl = $('g-loja'); if (gl && gl.parentElement) gl.parentElement.classList.toggle('g-um', gl.options.length <= 1); }, 60); }
+let VOLTA = null;
+function mostrarVolta_() { const o = $('volta'); if (o) o.remove(); if (!VOLTA || aba === 'hub') return; const H = hubsDoCargo_(), h = H && H.hubs[VOLTA.k]; if (!h) return;
+  const b = el('div'); b.id = 'volta'; const v = el('button', 'vb', '‹ ' + h.t); v.type = 'button'; const k = VOLTA.k; v.addEventListener('click', () => abrirHub(k)); b.append(v, el('h2', '', VOLTA.t)); const ref = $('busca-g') || document.querySelector('#v-app > .top'); if (ref) ref.after(b); rolarTopo_(); }
 function abrirNoDia_(id) { HUB.k = ''; irAba_('dia'); setTimeout(() => { const e = $(id); if (!e || e.classList.contains('hide')) { toast(id === 'plano-card' ? 'Ainda não tem plano combinado com a gerente neste mês.' : 'Ainda não tem escala cadastrada.'); return; } if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }
 function hubsDoCargo_() {
   if (!S) return null;
@@ -4982,7 +4990,7 @@ function abrirHub(k) {
   h.g.forEach(([rot, ks]) => { const it = ks.filter((x) => x === 'estq' ? !$('tab-est').classList.contains('hide') : HUB_X[x] ? true : abaVisivel_(x)); if (!it.length) return; v.append(el('div', 'hub-lb', rot)); const g = el('div', 'hub-g');
     it.forEach((x) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); let nome, sub, cls = '', n = 0, fn;
       if (HUB_X[x]) { [nome, sub] = HUB_X[x]; ic.append(icoSvg(HUB_X[x][2])); fn = HUB_X[x][3]; } else { nome = MENU_TXT[x] || x; const ms = menuSub_(x); sub = ms[0]; cls = ms[1] || ''; n = ms[2] || 0; ic.append(icoSvg(x)); fn = () => irAba_(x); }
-      b.append(ic, el('b', '', nome), el('small', cls, sub || '')); if (n) b.append(el('span', 'mn', String(n))); b.addEventListener('click', fn); g.append(b); });
+      b.append(ic, el('b', '', nome), el('small', cls, sub || '')); if (n) b.append(el('span', 'mn', String(n))); b.addEventListener('click', () => { const de = k; fn(); VOLTA = { k: de, t: String(nome).replace(/\s*🧪/, '') }; setTimeout(mostrarVolta_, 90); }); g.append(b); });
     v.append(g); });
 }
 function navNovo_() {
@@ -5132,6 +5140,15 @@ function telaResultados_(v) {
   try { new MutationObserver(() => { clearTimeout(repor.t); repor.t = setTimeout(repor, 120); }).observe($('sh-o'), { childList: true }); } catch (e) {}
   const fe = window.fechar; window.fechar = fechar = function () { try { localStorage.removeItem(K); } catch (e) {} return fe.apply(this, arguments); };
 })();
+// 🔘 atalhos no Hoje: o que mais se usa, a um toque
+function atalhosHoje_(box, tit) {
+  if (!novoNav_()) return; const v = S.cargo === 'VENDEDORA', a = S.cargo === 'ADMIN';
+  const L = v ? [['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['cli', 'Cliente', 'cli', () => irAba_('cli')], ['estq', 'Estoque', 'est', () => HUB_X.estq[3]()], ['cb', 'Cashback', 'cb', () => irAba_('cb')], ['res', 'Meu mês', 'rel', () => abrirHub('resultados')], ['mesc', 'Minha escala', 'dia', () => HUB_X.mesc[3]()]]
+    : a ? [['res', 'Resultados', 'rel', () => abrirHub('resultados')], ['filas', 'Filas ao vivo', 'fila', () => HUB_X.filas[3]()], ['aud', 'Auditoria', 'aud', () => irAba_('aud')], ['fin', 'Financeiro', 'fin', () => irAba_('fin')], ['gmet', 'Metas', 'meta', () => HUB_X.gmet[3]()], ['mural', 'Mural', 'mural', () => irAba_('mural')]]
+    : [['res', 'Cada uma', 'rel', () => abrirHub('resultados')], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['gesc', 'Escala', 'dia', () => HUB_X.gesc[3]()], ['gck', 'Tarefas', 'gest', () => HUB_X.gck[3]()], ['gpla', 'Planos', 'pde', () => HUB_X.gpla[3]()], ['mural', 'Mural', 'mural', () => irAba_('mural')]];
+  const g = el('div', 'atalhos'); L.filter(([k]) => k === 'res' || HUB_X[k] || abaVisivel_(k)).slice(0, 6).forEach(([k, t, ic, fn]) => { const b = el('button'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('span', '', t)); b.addEventListener('click', fn); g.append(b); });
+  if (g.childElementCount) { box.append(tit('ATALHOS'), g); }
+}
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
   q = String(q || '').trim(); if (!q) return; const H = hubsDoCargo_(), n = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = n(q);
