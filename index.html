@@ -3500,10 +3500,10 @@ function avisarChegou_(c, card, bt) {
 }
 function abrirDet(titulo, montar) {
   const w = el('div', 'tc'); w.id = 'det'; const movidos = [];
-  const mover = (id) => { const n = $(id); if (!n) return null; movidos.push([n, n.parentNode, n.nextSibling]); n.classList.remove('hide'); return n; };
+  const mover = (id) => { const n = $(id); if (!n) return null; if (!n._casa) n._casa = [n.parentNode, n.nextSibling]; movidos.push([n, n.parentNode, n.nextSibling]); n.classList.remove('hide'); return n; };
   const h = el('div', 'dhead'), x = el('button', '', '×'); h.append(el('h1', '', titulo), x); const b = el('div', 'dbody'); w.append(h, b); document.body.append(w);
   if (S && aba === 'fila' && !chefe()) { w.dataset.fila = '1'; const fx = el('div', 'det-vez'); fx.id = 'det-vez'; b.append(fx); try { vezNoDet_(E); } catch (e) {} }
-  const fechaD = () => { movidos.reverse().forEach(([n, p, nx]) => { if (nx && nx.parentNode === p) p.insertBefore(n, nx); else p.append(n); }); w.remove(); };
+  const fechaD = () => { movidos.reverse().forEach(([n, p, nx]) => { if (!p.isConnected && n._casa) { p = n._casa[0]; nx = null; } if (!w.contains(n) && n.isConnected) return; if (nx && nx.parentNode === p) p.insertBefore(n, nx); else p.append(n); }); w.remove(); };
   w._reabrir = DET_PEND && Date.now() - DET_PEND.t < 20000 ? DET_PEND : null; DET_PEND = null; w._refazer = () => { b.replaceChildren(); montar(b, mover); };
   try { if (w._reabrir) sessionStorage.setItem('amorata_det', JSON.stringify({ n: w._reabrir.n, a: w._reabrir.a })); } catch (e) {}
   x.addEventListener('click', () => { try { if (!document.querySelectorAll('#det').length || document.querySelectorAll('#det').length <= 1) sessionStorage.removeItem('amorata_det'); } catch (e) {} }); x.addEventListener('click', fechaD); montar(b, mover);
@@ -4063,7 +4063,7 @@ $('tab-est').addEventListener('click', () => mudarAba('est'));
 let ESQ = { t: null, n: 0 };
 function carregarEstoqueInfo() { if (!S) return; google.script.run.withSuccessHandler((r) => { const l = (r && r.lojas) || [], tem = S.cargo === 'ADMIN' ? l.length > 0 : l.some((x) => S.lojas.indexOf(x) >= 0); $('tab-est').classList.toggle('hide', !tem); setTimeout(desenharMenu, 0); const sl = $('es-loja'); const mx = S.cargo === 'ADMIN' ? l : l.filter((x) => S.lojas.indexOf(x) >= 0); sl.replaceChildren(...mx.map((x) => new Option(x, x))); sl.classList.toggle('hide', mx.length < 2); }).withFailureHandler(() => {}).estoqueInfo(S.token); }
 function buscarEstoque(pg) {
-  const q = $('es-q').value.trim(), n = ++ESQ.n; pg = pg || 0; if (!pg) $('es-tit').textContent = 'Buscando…';
+  if (!$('es-q') || !$('es-tit')) { toast('Abra o estoque de novo.'); return; } const q = $('es-q').value.trim(), n = ++ESQ.n; pg = pg || 0; if (!pg) $('es-tit').textContent = 'Buscando…';
   google.script.run.withSuccessHandler((r) => { if (n !== ESQ.n) return; desenharEstoque(r, q, pg); }).withFailureHandler((e) => { $('es-tit').textContent = '⚠️ ' + ((e && e.message) || 'erro'); }).estoqueBuscar(S.token, q, $('es-loja').value, $('es-zero').checked, pg);
 }
 function desenharEstoque(r, q, pg) {
@@ -5193,6 +5193,20 @@ function telaEu_(v) {
   else if (EUS.sec === 'plano') { const pc0 = $('plano-card'); if (pc0) emprestar_(box, [pc0]); try { carregarPlano(); } catch (e) {} const av = el('div', 'sub', 'Ainda não tem plano combinado com a gerente neste mês.'); av.id = 'eu-sem-plano'; box.append(av); setTimeout(() => { const x = $('eu-sem-plano'); if (x && pc0 && !pc0.classList.contains('hide')) x.remove(); }, 1500); }
   else if (EUS.sec === 'apr') { emprestar_(box, [...$('v-apr').children]); try { carregarAprender(); } catch (e) {} }
 }
+// ◀️ voltar do celular: fecha o que está por cima (janela, tela, seção) e só sai do app com dois toques no Hoje
+(function () {
+  if (!window.history || !history.pushState) return; let armado = false, sair = 0;
+  const armar = () => { if (armado || !S) return; try { history.pushState({ amo: 1 }, ''); armado = true; } catch (e) {} };
+  document.addEventListener('click', armar, { capture: true, once: false }); setTimeout(armar, 1500);
+  window.addEventListener('popstate', () => { armado = false; if (!S) return;
+    const sh = $('sheet'), ds = document.querySelectorAll('#det'), tour = $('tour');
+    if (tour) { tour.remove(); armar(); return; }
+    if (sh && !sh.classList.contains('hide')) { fechar(); armar(); return; }
+    if (ds.length) { const w = ds[ds.length - 1], b = w.querySelector('.dhead button'); if (b) b.click(); else w.remove(); armar(); return; }
+    if ($('volta') && VOLTA) { const k = VOLTA.k; abrirHub(k); armar(); return; }
+    if (typeof casaAba_ === 'function' && (aba !== casaAba_() || document.body.classList.contains('ini-res'))) { try { if (novoNav_()) abrirHub('casa'); else mudarAba(casaAba_()); } catch (e) {} armar(); return; }
+    if (Date.now() - sair < 2500) { history.back(); return; } sair = Date.now(); toast('Toque em voltar de novo para sair do app'); armar(); });
+})();
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
   q = String(q || '').trim(); if (!q) return; const H = hubsDoCargo_(), n = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = n(q);
