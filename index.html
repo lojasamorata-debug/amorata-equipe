@@ -3560,9 +3560,9 @@ function desenharAgora() {
     }
     // META DE HOJE: da loja (gerente) ou da rede (administração)
     if (INI && INI.rede && INI.de === INI.ate) {
-      const R = INI.rede, k = nivelCor(R.fechaPct, R.pct); box.append(tit(S.cargo === 'ADMIN' && INI.multi ? 'META DE HOJE · REDE' : 'META DE HOJE', 'metaLoja'));
+      const R = INI.rede, k = nivelCor(R.fechaPct, R.pct); box.append(tit(S.cargo === 'ADMIN' && INI.multi ? 'META DE HOJE · REDE' : R.objDes ? 'META DE HOJE · 🔥 DESAFIO' : 'META DE HOJE', 'metaLoja'));
       const c = el('div', 'ag-card'), l1 = el('div', 'ag-ml'); l1.append(el('b', '', rs(R.vendido || 0).replace(/,\d\d$/, '')), el('span', 'p ' + k, R.meta ? pc(R.pct) + (R.fechaPct != null && !INI.encerrado ? ' · no ritmo fecha em ' + pc(R.fechaPct) : '') : 'sem meta lançada')); c.append(l1);
-      if (R.meta) { const bar = el('div', 'ag-bar'), f = el('i'); f.style.width = Math.min(100, Math.round((R.pct || 0) * 100)) + '%'; f.className = k; bar.append(f); c.append(bar); const fal = Math.max(0, R.meta - (R.vendido || 0)); c.append(el('div', 'sm', fal ? 'faltam ' + rs(fal) : '✅ meta do dia batida')); }
+      if (R.meta) { const bar = el('div', 'ag-bar'), f = el('i'); f.style.width = Math.min(100, Math.round((R.pct || 0) * 100)) + '%'; f.className = k; bar.append(f); c.append(bar); const fal = Math.max(0, R.meta - (R.vendido || 0)); c.append(el('div', 'sm', (R.objDes ? '✅ meta do mês batida · agora rumo à meta desafio · ' : '') + (fal ? 'faltam ' + rs(fal) : '✅ meta do dia batida'))); }
       c.addEventListener('click', verResultados); box.append(c);
     }
   }
@@ -7302,7 +7302,7 @@ function cardObjetivo(o, y, foco) {
   const H = 270 + hP + hI + hD + 92; const [c, g] = fcCanvas(H);
   fcTopo(g, 270, o.loja, 'Objetivo do dia · ' + fcDia(o.data));
   fcR(g, 28, 132, 484, 118, 16, 'rgba(255,255,255,.13)'); fcT(g, '🎯', 70, 210, 48, '#fff', 400, 'center');
-  fcT(g, 'Meta da loja hoje', 128, 170, 13, 'rgba(255,255,255,.85)'); fcT(g, rs(o.objetivo), 128, 206, 32, '#fff', 800);
+  fcT(g, o.objDes ? '🔥 Meta desafio da loja hoje' : 'Meta da loja hoje', 128, 170, 13, 'rgba(255,255,255,.85)'); fcT(g, rs(o.objetivo), 128, 206, 32, '#fff', 800);
   fcT(g, (o.especial ? '⭐ ' + o.especial.nome + ' · ' : '') + (o.objetivoOnline ? 'dentro dele, online: ' + rs(o.objetivoOnline) : 'Bora juntas! 💜'), 128, 230, 13, 'rgba(255,255,255,.92)', 600);
   let yy = 270;
   if (hP) { fcSec(g, yy, '👩 Meta de hoje de cada uma'); pes.forEach((p, i) => { const x = 28 + (i % 2) * 247, y2 = yy + 44 + Math.floor(i / 2) * 52; fcR(g, x, y2, 237, 44, 12, p.batida ? '#e8f4ec' : '#f7f6f3'); if (p.batida || !(p.online > 0)) fcT(g, p.nome, x + 14, y2 + 28, 15, '#1f1e1d', 700); if (!p.batida && p.online > 0) { fcT(g, p.nome, x + 14, y2 + 22, 15, '#1f1e1d', 700); fcT(g, 'online ' + rs(p.online), x + 14, y2 + 38, 11, '#6b6862'); } fcT(g, p.batida ? 'mês batido 🏆' : rs(p.meta), x + 223, y2 + 28, p.batida ? 13 : 16, p.batida ? '#1e5b38' : '#5b4a7a', 800, 'right'); }); yy += hP; }
