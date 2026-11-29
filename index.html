@@ -5012,9 +5012,9 @@ function abrirPerfilConfig_() {
 }
 // 🧭 aviso único: "o app mudou de lugar"
 function avisoNovaOrg_(forcar) {
-  if (!S || !novoNav_() || $('tour')) return; const k = 'amorata_org2_' + S.usuario; try { if (!forcar && localStorage.getItem(k) === '1') return; } catch (e) {}
+  if (!S || !novoNav_() || $('tour')) return; const k = 'amorata_org3_' + S.usuario; try { if (!forcar && localStorage.getItem(k) === '1') return; } catch (e) {}
   const v = S.cargo === 'VENDEDORA', a = S.cargo === 'ADMIN';
-  const txt = 'Cada coisa agora fica em um lugar só, nas abas de baixo:\n\n🏠 Hoje: só o que pede ação hoje\n' + (a ? '' : '👥 Fila: igual a antes\n') + '🛍️ Vender: clientes, pré-venda, cashback e estoque\n📊 Resultados: ' + (v ? 'minha meta do mês, a online e o PDE' : 'todos os números da loja') + '\n' + (v ? '👤 Eu: minha escala, meu plano, mural, aprender e RH' : '🎚️ Equipe: escala, metas, tarefas, planos, PDE e mural') + (a ? '\n🛡️ Controle: auditoria, dinheiro, compras e check-up' : '') + '\n\n📷 Toque na sua foto para senha, notificações, aparência e ajuda.\n🔎 Não achou? Use a busca no topo.';
+  const txt = 'Cada coisa agora fica em um lugar só. Em cada aba, os botões do topo mostram a parte que você quer:\n\n🏠 Hoje: o que pede ação hoje e os atalhos\n' + (a ? '' : '👥 Fila: igual a antes\n') + '🛍️ Vender: clientes, pré-venda, cashback e estoque\n📊 Resultados: ' + (v ? 'meu mês, a meta online e como estou' : 'visão geral, cada vendedora (toque no nome), perdas e horários, produtos e PDF') + '\n' + (v ? '👤 Eu: mural, minha escala, meu plano, aprender e RH' : '🎚️ Equipe: escala, metas, tarefas, planos, fechamento do dia, mural e pessoas') + (a ? '\n🛡️ Controle: auditoria, dinheiro, compras e check-up' : '') + '\n\n📷 Toque na sua foto para senha, notificações, aparência e ajuda.\n🔎 Não achou? Use a busca no topo.';
   const ok = () => { try { localStorage.setItem(k, '1'); } catch (e) {} fechar(); };
   escolher('✨ O app mudou de lugar', txt, [['Entendi 👍', 'pri', ok]]);
 }
