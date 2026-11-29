@@ -261,8 +261,9 @@ html, body, .wrap, #det { overscroll-behavior-y: contain; }
 .ag-it > div { min-width:0; flex:1; } .ag-it b { font-weight:600; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ag-it small { display:block; color:var(--muted); font-size:12px; } .ag-it .e { font-size:20px; width:26px; text-align:center; flex:none; } .ag-it .a { margin-left:auto; color:var(--accent); font-weight:700; font-size:13px; white-space:nowrap; flex:none; }
 .ag-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; cursor:pointer; } .ag-chips { display:flex; gap:6px; } .ag-chips .chip { flex:1; text-align:center; border-radius:12px; padding:8px 2px; background:var(--bg); } .ag-chips b { display:block; font-size:20px; } .ag-chips span { font-size:12px; color:var(--muted); }
 .ag-warn { margin-top:10px; background:var(--warnbg); color:var(--warn); border-radius:10px; padding:8px 10px; font-size:13px; font-weight:600; }
+body.nnav #v-dia #me, body.nnav #v-dia #plano-card { display:none !important; } .sec-chips { margin-top:12px; }
 #volta { margin:6px 2px 10px; } #volta .vb { border:0; background:transparent; color:var(--accent); font:inherit; font-size:15px; font-weight:600; padding:6px 0; cursor:pointer; } #volta h2 { margin:2px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:28px; font-weight:400; color:var(--fg); text-transform:none; letter-spacing:0; }
-body.g-foco #v-gest .seg.grade { display:none !important; } body.g-foco #v-gest .g-um { display:none !important; }
+body.g-foco #v-gest .seg.grade { display:none !important; } body.g-foco .g-um { display:none !important; }
 .atalhos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:4px 0 6px; } .atalhos button { border:1px solid var(--line); background:var(--panel); border-radius:16px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:6px; font:inherit; font-size:12.5px; font-weight:600; color:var(--fg); cursor:pointer; min-height:78px; -webkit-tap-highlight-color:transparent; } .atalhos button:active { background:var(--accentbg); } .atalhos .mi { width:38px; height:38px; border-radius:12px; background:var(--accentbg); color:var(--accent); display:flex; align-items:center; justify-content:center; } .atalhos .mi svg { width:21px; height:21px; }
 .rs-seg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:var(--accentbg); border-radius:12px; padding:3px; margin-top:12px; } .rs-seg button { border:0; background:transparent; padding:9px 0; border-radius:10px; font:inherit; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; } .rs-seg button.on { background:var(--panel); color:var(--fg); box-shadow:0 1px 3px rgba(0,0,0,.08); }
 .rs-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; } .rs-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .rs-top b { font-size:26px; } .rs-top span { font-weight:700; }
@@ -2744,7 +2745,7 @@ function desenharMenu() {
     b.append(ic, tx); if (n) b.append(el('span', 'mn', String(n)));
     b.addEventListener('click', () => irAba_(k)); return b;
   }));
-  m.classList.toggle('menu-novo', novoNav_()); $('bnav').classList.toggle('cinco', novoNav_()); try { montarBusca_(); } catch (e) {}
+  m.classList.toggle('menu-novo', novoNav_()); document.body.classList.toggle('nnav', novoNav_()); $('bnav').classList.toggle('cinco', novoNav_()); try { montarBusca_(); } catch (e) {}
   if (novoNav_()) { navNovo_(); return; }
   // barra de baixo: Início + 3 atalhos do cargo
   const pref = chefe() ? ['fila', 'est', 'gest', 'mural', 'rel'] : S.cargo === 'ESTOQUISTA' ? ['est', 'mural', 'rh', 'dia'] : ['fila', 'meta', 'mural', 'est'];
@@ -4960,11 +4961,11 @@ const HUB_X = { looks: ['Looks prontos 🧪', 'monte e mande looks para a client
   gesc: ['Escala e folgas', 'dias de trabalho, folgas e feriados', 'dia', () => gSub_('sg-esc')], gmet: ['Lançar metas', 'meta do mês de cada consultora', 'meta', () => gSub_('sg-met')], gck: ['Tarefas da loja', 'checklist do dia', 'gest', () => gSub_('sg-ck')], gimp: ['Vendas e fechamento', 'importar do USE e fechar o dia', 'rel', () => gSub_('sg-imp')],
   gpla: ['Planos de evolução', 'objetivos e conversas com cada uma', 'pde', () => gSub_('sg-pla')], geq: ['Cadastro da equipe', 'pessoas, banco de horas e treinos', 'avat', () => gSub_('sg-eq')], gtudo: ['Mais da gestão', 'comunicados, conquistas, prêmios', 'gest', () => irAba_('gest')],
   mesc: ['Minha escala', 'meus dias de trabalho e folgas', 'dia', () => abrirNoDia_('me')], mpla: ['Meu plano de evolução', 'o que combinei com a gerente', 'pde', () => abrirNoDia_('plano-card')] };
-function gSub_(id) { HUB.k = ''; mudarAba('gest'); document.body.classList.add('g-foco'); setTimeout(() => { const b = $(id); if (b) b.click(); const gl = $('g-loja'); if (gl && gl.parentElement) gl.parentElement.classList.toggle('g-um', gl.options.length <= 1); }, 60); }
+function gSub_(id) { if (novoNav_() && S.cargo !== 'VENDEDORA') { EQS.sec = id.replace('sg-', ''); abrirHub('equipe'); return; } HUB.k = ''; mudarAba('gest'); document.body.classList.add('g-foco'); setTimeout(() => { const b = $(id); if (b) b.click(); const gl = $('g-loja'); if (gl && gl.parentElement) gl.parentElement.classList.toggle('g-um', gl.options.length <= 1); }, 60); }
 let VOLTA = null;
 function mostrarVolta_() { const o = $('volta'); if (o) o.remove(); if (!VOLTA || aba === 'hub') return; const H = hubsDoCargo_(), h = H && H.hubs[VOLTA.k]; if (!h) return;
   const b = el('div'); b.id = 'volta'; const v = el('button', 'vb', '‹ ' + h.t); v.type = 'button'; const k = VOLTA.k; v.addEventListener('click', () => abrirHub(k)); b.append(v, el('h2', '', VOLTA.t)); const ref = $('busca-g') || document.querySelector('#v-app > .top'); if (ref) ref.after(b); rolarTopo_(); }
-function abrirNoDia_(id) { HUB.k = ''; irAba_('dia'); setTimeout(() => { const e = $(id); if (!e || e.classList.contains('hide')) { toast(id === 'plano-card' ? 'Ainda não tem plano combinado com a gerente neste mês.' : 'Ainda não tem escala cadastrada.'); return; } if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }
+function abrirNoDia_(id) { if (novoNav_() && S.cargo === 'VENDEDORA') { EUS.sec = id === 'me' ? 'esc' : 'plano'; abrirHub('eu'); return; } HUB.k = ''; irAba_('dia'); setTimeout(() => { const e = $(id); if (!e || e.classList.contains('hide')) { toast(id === 'plano-card' ? 'Ainda não tem plano combinado com a gerente neste mês.' : 'Ainda não tem escala cadastrada.'); return; } if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }
 function hubsDoCargo_() {
   if (!S) return null;
   if (S.cargo === 'VENDEDORA') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['eu', 'Eu', 'eu']],
@@ -4986,6 +4987,8 @@ function abrirHub(k) {
   if (k === 'casa') { HUB.k = ''; irAba_(casaAba_()); return; } if (k === 'fila' || k === 'mural') { HUB.k = ''; irAba_(k); return; }
   const h = H.hubs[k]; if (!h) return; devolverRes_(); HUB.k = k; mudarAba('hub'); const v = $('v-hub'); v.replaceChildren();
   if (k === 'resultados') { telaResultados_(v); return; }
+  if (k === 'equipe') { telaEquipe_(v); return; }
+  if (k === 'eu') { telaEu_(v); return; }
   const hd = el('div', 'hub-hd'); hd.append(el('h2', '', h.t), el('span', 'sub', h.s)); v.append(hd);
   h.g.forEach(([rot, ks]) => { const it = ks.filter((x) => x === 'estq' ? !$('tab-est').classList.contains('hide') : HUB_X[x] ? true : abaVisivel_(x)); if (!it.length) return; v.append(el('div', 'hub-lb', rot)); const g = el('div', 'hub-g');
     it.forEach((x) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); let nome, sub, cls = '', n = 0, fn;
@@ -5128,7 +5131,7 @@ function telaResultados_(v) {
         eq.forEach((x) => { const b = el('button', 'rs-p'); b.type = 'button'; const br = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, Math.round((x.pct || 0) * 100)) + '%'; i.style.background = cor(x.pct); br.append(i); b.append(el('span', 'nm', primeiroNome(x.nome) + (lj === 'TODAS' && ls.length > 1 ? ' · ' + String(x.loja).slice(0, 3) : '')), br, el('b', '', x.meta ? pc(x.pct) : '—'), el('b', 'o', x.metaOnline ? pc(x.pctOnline) : '—')); b.addEventListener('click', () => abrirPessoa_(x, per === 'custom' ? 'mes' : per)); c.append(b); }); corpo.append(c); }
     }
     // aprofundar
-    const it = vend ? [['meta', 'Metas, medalhas e prêmios', 'cards do mês, medalhas e o que falta'], ['pde', 'PDE · premiação', 'meus pontos e quanto falta para o prêmio']] : [['meta', 'Desafios, prêmios e medalhas', 'da loja e de cada uma'], ['gimp', 'Vendas e fechamento', 'importar do USE e fechar o dia']].concat(S.cargo === 'ADMIN' ? [['filas', 'Filas ao vivo', 'todas as lojas agora']] : []);
+    const it = vend ? [['meta', 'Metas, medalhas e prêmios', 'cards do mês, medalhas e o que falta'], ['pde', 'PDE · premiação', 'meus pontos e quanto falta para o prêmio']] : [['meta', 'Desafios, prêmios e medalhas', 'da loja e de cada uma']].concat(S.cargo === 'ADMIN' ? [['filas', 'Filas ao vivo', 'todas as lojas agora']] : []);
     const vis = it.filter(([x]) => HUB_X[x] || abaVisivel_(x)); if (vis.length) { corpo.append(el('div', 'hub-lb', 'APROFUNDAR')); const g = el('div', 'hub-g');
       vis.forEach(([x, nm, sb]) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); ic.append(icoSvg(HUB_X[x] ? HUB_X[x][2] : x)); b.append(ic, el('b', '', nm), el('small', '', sb)); b.addEventListener('click', () => { if (HUB_X[x]) HUB_X[x][3](); else irAba_(x); }); g.append(b); }); corpo.append(g); }
   }).withFailureHandler((e) => { if (corpo.isConnected) corpo.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + amigavel(String((e && e.message) || e)))); }).metas(S.token, lj, per, de, ate);
@@ -5148,8 +5151,8 @@ function telaResultados_(v) {
 function atalhosHoje_(box, tit) {
   if (!novoNav_()) return; const v = S.cargo === 'VENDEDORA', a = S.cargo === 'ADMIN';
   const L = v ? [['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['cli', 'Cliente', 'cli', () => irAba_('cli')], ['estq', 'Estoque', 'est', () => HUB_X.estq[3]()], ['cb', 'Cashback', 'cb', () => irAba_('cb')], ['res', 'Meu mês', 'rel', () => abrirHub('resultados')], ['mesc', 'Minha escala', 'dia', () => HUB_X.mesc[3]()]]
-    : a ? [['res', 'Resultados', 'rel', () => abrirHub('resultados')], ['filas', 'Filas ao vivo', 'fila', () => HUB_X.filas[3]()], ['aud', 'Auditoria', 'aud', () => irAba_('aud')], ['fin', 'Financeiro', 'fin', () => irAba_('fin')], ['gmet', 'Metas', 'meta', () => HUB_X.gmet[3]()], ['mural', 'Mural', 'mural', () => irAba_('mural')]]
-    : [['res', 'Cada uma', 'rel', () => abrirHub('resultados')], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['gesc', 'Escala', 'dia', () => HUB_X.gesc[3]()], ['gck', 'Tarefas', 'gest', () => HUB_X.gck[3]()], ['gpla', 'Planos', 'pde', () => HUB_X.gpla[3]()], ['mural', 'Mural', 'mural', () => irAba_('mural')]];
+    : a ? [['res', 'Resultados', 'rel', () => abrirHub('resultados')], ['filas', 'Filas ao vivo', 'fila', () => HUB_X.filas[3]()], ['aud', 'Auditoria', 'aud', () => irAba_('aud')], ['fin', 'Financeiro', 'fin', () => irAba_('fin')], ['gmet', 'Metas', 'meta', () => HUB_X.gmet[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]]
+    : [['res', 'Cada uma', 'rel', () => abrirHub('resultados')], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['gesc', 'Escala', 'dia', () => HUB_X.gesc[3]()], ['gck', 'Tarefas', 'gest', () => HUB_X.gck[3]()], ['gpla', 'Planos', 'pde', () => HUB_X.gpla[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]];
   const g = el('div', 'atalhos'); L.filter(([k]) => k === 'res' || HUB_X[k] || abaVisivel_(k)).slice(0, 6).forEach(([k, t, ic, fn]) => { const b = el('button'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('span', '', t)); b.addEventListener('click', fn); g.append(b); });
   if (g.childElementCount) { box.append(tit('ATALHOS'), g); }
 }
@@ -5164,6 +5167,31 @@ function secResultados_(v, sec, multi, lojas) {
     const pl = $('p-loja'); if (pl && [...pl.options].some((o) => o.value === lj)) pl.value = lj;
     emprestar_(box, [...$('v-prod').children].filter((n) => n.id !== 'p-filtro-box')); try { carregarProdutos(); } catch (e) {}
   } else if (sec === 'pdf') { emprestar_(box, [$('rr-card')]); try { carregarRelPessoas(); } catch (e) {} }
+}
+// 🎚️ Equipe (gerente/admin) e 👤 Eu (vendedora): botões no topo, a parte escolhida aparece logo abaixo — sem telas por cima nem grade repetida
+const EQS = { sec: 'esc' }, EUS = { sec: 'mural' };
+function chipsSec_(v, lista, atual, ir) { const sc = el('div', 'rs-chips sec-chips'); lista.forEach(([k, t]) => { const b = el('button', atual === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => ir(k)); sc.append(b); }); v.append(sc); setTimeout(() => { const on = sc.querySelector('.on'); if (on) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }, 30); }
+function listaBotoes_(box, it) { const g = el('div', 'hub-g'); it.forEach(([ic, nm, sb, fn]) => { const b = el('button', 'hub-c'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('b', '', nm), el('small', '', sb)); b.addEventListener('click', fn); g.append(b); }); box.append(g); }
+function emprestarGest_(box, q) { const vg = $('v-gest'); emprestar_(box, [...vg.children].filter((n) => !n.classList.contains('grade'))); try { abaGest(q); } catch (e) {} const gl = $('g-loja'); if (gl && gl.parentElement) gl.parentElement.classList.toggle('g-um', gl.options.length <= 1); document.body.classList.add('g-foco'); }
+function emprestarMural_(box) { emprestar_(box, [...$('v-mural').children]); try { carregarMural(); carregarStatus(); } catch (e) {} }
+function telaEquipe_(v) {
+  const a = S.cargo === 'ADMIN', hd = el('div', 'hub-hd'); hd.append(el('h2', '', 'Equipe'), el('span', 'sub', 'organizar e acompanhar')); v.append(hd);
+  const L = [['esc', 'Escala'], ['met', 'Metas'], ['ck', 'Tarefas'], ['pla', 'Planos'], ['imp', 'Fechamento do dia'], ['mural', 'Mural e recados'], ['eq', 'Pessoas'], ['bh', 'Banco de horas'], ['tre', 'Treinos']].concat(a ? [['pre', 'Prêmios'], ['rh', 'RH']] : []).concat([['mais', 'Mais']]);
+  chipsSec_(v, L, EQS.sec, (k) => { EQS.sec = k; abrirHub('equipe'); });
+  const box = el('div'); box.style.marginTop = '10px'; v.append(box);
+  if (EQS.sec === 'mural') emprestarMural_(box);
+  else if (EQS.sec === 'mais') listaBotoes_(box, [['pde', 'PDE · premiação', 'pontos e prêmios da equipe', () => irAba_('pde')]].concat(abaVisivel_('aud') ? [['aud', 'Auditoria', 'explicações e casos', () => irAba_('aud')]] : [], abaVisivel_('sac') ? [['sac', 'Sacolas', 'quantas faltam em cada loja', () => irAba_('sac')]] : [], abaVisivel_('avat') ? [['avat', 'Meu avatar e recados', 'seu boneco nos avisos', () => irAba_('avat')]] : [], [['gest', 'Comunicados e conquistas', 'avisos para a equipe', () => { EQS.sec = 'mural'; abrirHub('equipe'); setTimeout(() => { try { abaMural('cmn'); } catch (e) {} }, 80); }]]));
+  else emprestarGest_(box, EQS.sec);
+}
+function telaEu_(v) {
+  const hd = el('div', 'hub-hd'); hd.append(el('h2', '', 'Eu'), el('span', 'sub', primeiroNome(S.nome) + ' · minha rotina')); v.append(hd);
+  const temRH = (() => { const b = $('b-rh'); return !!b && !b.classList.contains('hide'); })();
+  chipsSec_(v, [['mural', 'Mural'], ['esc', 'Minha escala'], ['plano', 'Meu plano'], ['apr', 'Aprender']].concat(temRH ? [['rh', 'Meu RH']] : []), EUS.sec, (k) => { if (k === 'rh') { irAba_('rh'); return; } EUS.sec = k; abrirHub('eu'); });
+  const box = el('div'); box.style.marginTop = '10px'; v.append(box);
+  if (EUS.sec === 'mural') emprestarMural_(box);
+  else if (EUS.sec === 'esc') { const me = $('me'); if (me) { emprestar_(box, [me]); me.open = true; me.classList.remove('hide'); } try { carregarMe(); } catch (e) {} const abre = () => { const m2 = $('me'); if (m2 && box.contains(m2)) { m2.open = true; m2.classList.remove('hide'); } }; setTimeout(abre, 300); setTimeout(abre, 1500); setTimeout(() => { if (box.isConnected && (!$('me-box') || !$('me-box').childElementCount)) box.append(el('div', 'sub', 'A escala aparece aqui quando a gerente cadastrar a sua.')); }, 2500); }
+  else if (EUS.sec === 'plano') { const pc0 = $('plano-card'); if (pc0) emprestar_(box, [pc0]); try { carregarPlano(); } catch (e) {} const av = el('div', 'sub', 'Ainda não tem plano combinado com a gerente neste mês.'); av.id = 'eu-sem-plano'; box.append(av); setTimeout(() => { const x = $('eu-sem-plano'); if (x && pc0 && !pc0.classList.contains('hide')) x.remove(); }, 1500); }
+  else if (EUS.sec === 'apr') { emprestar_(box, [...$('v-apr').children]); try { carregarAprender(); } catch (e) {} }
 }
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
