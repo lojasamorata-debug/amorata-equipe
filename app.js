@@ -5043,6 +5043,7 @@ async function assinarSW(chave) {
   try { localStorage.removeItem('amorata_push_erro'); } catch (x) {} return sub;
 }
 async function assinarPush() {
+  if (S && S.comoAdm) throw new Error('Saia de "ver como" antes de ativar notificações.');
   const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error(perm === 'denied' ? 'bloqueado' : 'Permissão não concedida. Toque de novo e escolha Permitir.');
   const chave = await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).pushChave(S.token));
   const sub = await assinarSW(chave);
@@ -5134,7 +5135,7 @@ async function verNotificacoes() {
   else toast('Este navegador não aceita notificações. Use o app instalado no celular.');
 }
 async function desenharPush() {
-  const b = $('push-card'); if (!b || !S) return; b.replaceChildren(); b.classList.add('hide');
+  const b = $('push-card'); if (!b || !S) return; b.replaceChildren(); b.classList.add('hide'); if (S.comoAdm) return;
   let fechado = false; try { fechado = localStorage.getItem('amorata_push_x') === S.usuario; } catch (e) {}
   if (fechado) return;
   const x = el('button', 'x', '×'); x.title = 'Fechar'; x.style.cssText = 'float:right;border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted)'; x.addEventListener('click', () => { try { localStorage.setItem('amorata_push_x', S.usuario); } catch (e) {} b.classList.add('hide'); });
@@ -6240,7 +6241,7 @@ function faixaComo_() {
 function voltarAdm_() {
   const o = $('faixa-como'); if (o) o.remove(); try { sessionStorage.removeItem('amorata_como'); } catch (e) {}
   document.querySelectorAll('.tc, #det, #gate').forEach((x) => x.remove()); HUB.k = ''; resetJogo_();
-  if (ADM_BACK) { S = ADM_BACK; ADM_BACK = null; if (!loja || S.lojas.indexOf(loja) < 0) loja = S.lojas[0]; abrir(); }
+  if (ADM_BACK) { S = ADM_BACK; ADM_BACK = null; if (!loja || S.lojas.indexOf(loja) < 0) loja = S.lojas[0]; abrir(); try { localStorage.removeItem('amorata_pushsync3_' + S.usuario); } catch (e) {} setTimeout(pushResync_, 1500); }
   else { try { const g = JSON.parse(localStorage.getItem('amorata_fila') || 'null'); if (g) { S = g; abrir(); return; } } catch (e) {} sair(''); }
 }
 function mostrarSenha(x) {
@@ -7331,7 +7332,7 @@ function atualizarTela() {
 
 // ---------- 🔔 notificações mais confiáveis: com permissão dada, confere a inscrição 1x por dia e reenvia ao servidor ----------
 async function pushResync_() {
-  try { if (!S || !HOSPEDADO || !('serviceWorker' in navigator) || !window.Notification || Notification.permission !== 'granted') return; const k = 'amorata_pushsync_' + S.usuario; if (localStorage.getItem(k) === hojeStr()) return;
+  try { if (!S || S.comoAdm || !HOSPEDADO || !('serviceWorker' in navigator) || !window.Notification || Notification.permission !== 'granted') return; const k = 'amorata_pushsync3_' + S.usuario; if (localStorage.getItem(k) === hojeStr()) return;
     const chave = await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).pushChave(S.token)); const sub = await assinarSW(chave);
     await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).salvarPush(S.token, JSON.parse(JSON.stringify(sub)), ehIOS() ? 'iPhone' : /android/i.test(navigator.userAgent) ? 'Android' : 'Computador'));
     localStorage.setItem(k, hojeStr()); } catch (e) {}
