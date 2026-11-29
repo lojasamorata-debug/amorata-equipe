@@ -129,6 +129,8 @@ function sair(msg) {
   document.body.classList.remove('fila-v'); { const sb = $('st-bolha'); if (sb) sb.remove(); const cb = $('camp-bolha'); if (cb) cb.remove(); } CAMP = null; S = null; RR_P = null; RR = null; protecao(false); E = null; MH = null; VH = null; clearInterval(timerPoll); clearInterval(timerExtra); $('pend').replaceChildren(); $('pend').classList.add('hide'); $('cmn-top').replaceChildren();
   try { localStorage.removeItem('amorata_fila'); Object.keys(localStorage).filter((k) => k.indexOf('amc_') === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
   document.querySelectorAll('.tc, #gate, #strec, #tour').forEach((x) => x.remove()); try { AV_N = null; } catch (e) {} try { clearInterval(window.__REU_POLL); } catch (e) {}
+  { const fc = document.getElementById('faixa-como'); if (fc) fc.remove(); } try { ADM_BACK = null; } catch (e) {}
+  try { resetJogo_(); } catch (e) {}
   $('v-app').classList.add('hide'); $('v-login').classList.remove('hide'); $('lerr').textContent = msg || ''; try { bioBotao(); } catch (e) {}
 }
 // 🌙 fora do expediente (vendedoras, estoque e auxiliares): sai da conta e mostra o horário liberado
@@ -3990,9 +3992,11 @@ const confirma_ = (texto, botao) => dlg_(texto, '', false, botao || 'Confirmar')
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 // 🎮 jogo da equipe: amoras (pontos) da semana, sequência de dias com venda e liga da loja (dados vêm todos do servidor: jogo())
-const JOGO = { r: null, t: 0, ld: false, loja: '' };
+const JOGO = { r: null, t: 0, ld: false, loja: '', cbs: [] };
+function resetJogo_() { JOGO.r = null; JOGO.t = 0; JOGO.ld = false; JOGO.loja = ''; JOGO.cbs = []; try { JREDE.r = null; JREDE.t = 0; JREDE.ld = false; JREDE.cbs = []; } catch (e) {} }
+function jogoErro_(cont, repetir) { cont.replaceChildren(); const b = el('button', 'btn', 'A liga não carregou — tocar para tentar de novo'); b.type = 'button'; b.addEventListener('click', () => { cont.replaceChildren(el('div', 'sub', 'Carregando…')); resetJogo_(); setTimeout(repetir, 0); }); cont.append(b); }
 function carregarJogo_(cb, forcar) { if (!S || !novoNav_()) return; if (!forcar && JOGO.r && Date.now() - JOGO.t < 120000) { cb && cb(JOGO.r); return; } JOGO.cbs = JOGO.cbs || []; if (cb) JOGO.cbs.push(cb); if (JOGO.ld) return; JOGO.ld = true;
-  google.script.run.withSuccessHandler((r) => { JOGO.ld = false; JOGO.r = r; JOGO.t = Date.now(); JOGO.cbs.splice(0).forEach((f) => { try { f(r); } catch (e) {} }); }).withFailureHandler(() => { JOGO.ld = false; JOGO.cbs = []; }).jogo(S.token, JOGO.loja || ''); }
+  google.script.run.withSuccessHandler((r) => { JOGO.ld = false; JOGO.r = r; JOGO.t = Date.now(); JOGO.cbs.splice(0).forEach((f) => { try { f(r); } catch (e) {} }); }).withFailureHandler(() => { JOGO.ld = false; JOGO.r = null; JOGO.cbs.splice(0).forEach((f) => { try { f({ erro: 1 }); } catch (e) {} }); }).jogo(S.token, JOGO.loja || ''); }
 const xpFmt_ = (n) => new Intl.NumberFormat('pt-BR').format(Math.round(n || 0));
 const amoras_ = (n) => (Math.round(n || 0) === 1 ? '1 amora' : xpFmt_(n) + ' amoras');
 const amoraIc_ = () => { const s = el('span', 'amora-ic'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c.5-2 2-3 4-3-1 1.5-2 2.5-4 3z" fill="#2ca24f"/><g fill="currentColor"><circle cx="9" cy="10" r="2.6"/><circle cx="14.2" cy="10" r="2.6"/><circle cx="6.6" cy="14.4" r="2.6"/><circle cx="11.6" cy="14.4" r="2.6"/><circle cx="16.6" cy="14.4" r="2.6"/><circle cx="9" cy="18.6" r="2.6"/><circle cx="14.2" cy="18.6" r="2.6"/></g></svg>'; return s; };
@@ -4000,7 +4004,7 @@ const chama_ = (n) => { const s = el('span', 'chama' + (n ? '' : ' off')); s.inn
 function jogoCard_(box) {
   const c = el('button', 'jg-card'); c.type = 'button'; c.append(el('div', 'sub', 'Carregando a sua semana…')); box.append(c);
   c.addEventListener('click', () => { RSV.sec = 'liga'; abrirHub('resultados'); });
-  carregarJogo_((r) => { if (!c.isConnected) return; c.replaceChildren(); const e = r.eu;
+  carregarJogo_((r) => { if (!c.isConnected) return; if (!r || r.erro) { c.replaceChildren(el('div', 'sub', '🎮 A liga não carregou agora — toque para abrir e tentar de novo.')); return; } c.replaceChildren(); const e = r.eu;
     if (!e) { const t = (r.liga || []).slice(0, 3); c.append(el('div', 'jg-t', 'Liga da semana · ' + r.loja)); const l = el('div', 'jg-top'); t.forEach((p) => { const d = el('div'); d.append(el('b', 'jg-pos p' + p.pos, String(p.pos)), el('span', '', primeiroNome(p.nome)), el('small', '', amoras_(p.xp))); l.append(d); }); c.append(l); return; }
     const top = el('div', 'jg-row'), of = el('div', 'jg-of'); of.append(chama_(e.ofensiva), el('b', '', String(e.ofensiva)), el('small', '', e.ofensiva === 1 ? 'dia seguido' : 'dias seguidos'));
     const xp = el('div', 'jg-xp'); xp.append(amoraIc_(), el('b', '', xpFmt_(e.xp)), el('small', '', 'amoras na semana'));
@@ -4015,7 +4019,7 @@ function jogoCard_(box) {
 }
 function secLiga_(box) {
   box.append(el('div', 'hub-lb', 'Carregando a liga…'));
-  carregarJogo_((r) => { if (!box.isConnected) return; box.replaceChildren(); const de = isoBR(r.semana.de).slice(0, 5), ate = isoBR(r.semana.ate).slice(0, 5);
+  carregarJogo_((r) => { if (!box.isConnected) return; if (!r || r.erro || !r.semana) { jogoErro_(box, () => { box.replaceChildren(); secLiga_(box); }); return; } box.replaceChildren(); const de = isoBR(r.semana.de).slice(0, 5), ate = isoBR(r.semana.ate).slice(0, 5);
     if (false && S.cargo === 'ADMIN' && r.lojas) { const ch = el('div', 'rs-chips'); r.lojas.forEach((l) => { const b = el('button', l === r.loja ? 'on' : '', l); b.type = 'button'; b.addEventListener('click', () => { JOGO.loja = l; carregarJogo_(() => abrirHub('resultados'), true); }); ch.append(b); }); box.append(ch); }
     box.append(el('div', 'hub-lb', 'Liga da ' + r.loja + ', de ' + de + ' a ' + ate));
     const l = el('div', 'jg-liga'); (r.liga || []).forEach((p) => { const d = el('div', 'jg-li' + (r.eu && p.usuario === r.eu.usuario ? ' eu' : '')); const av = avatar(p.foto, p.nome); av.classList.add('jg-av');
@@ -4028,17 +4032,17 @@ function secLiga_(box) {
 // 🏆 administração: liga das lojas (média de amoras por pessoa) e destaques da rede
 const JREDE = { r: null, t: 0, ld: false, cbs: [] };
 function carregarJogoRede_(cb) { if (JREDE.r && Date.now() - JREDE.t < 120000) { cb(JREDE.r); return; } JREDE.cbs.push(cb); if (JREDE.ld) return; JREDE.ld = true;
-  google.script.run.withSuccessHandler((r) => { JREDE.ld = false; JREDE.r = r; JREDE.t = Date.now(); JREDE.cbs.splice(0).forEach((f) => { try { f(r); } catch (e) {} }); }).withFailureHandler(() => { JREDE.ld = false; JREDE.cbs = []; }).jogoRede(S.token); }
+  google.script.run.withSuccessHandler((r) => { JREDE.ld = false; JREDE.r = r; JREDE.t = Date.now(); JREDE.cbs.splice(0).forEach((f) => { try { f(r); } catch (e) {} }); }).withFailureHandler(() => { JREDE.ld = false; JREDE.r = null; JREDE.cbs.splice(0).forEach((f) => { try { f({ erro: 1 }); } catch (e) {} }); }).jogoRede(S.token); }
 function jogoCardRede_(box) {
   const c = el('button', 'jg-card'); c.type = 'button'; c.append(el('div', 'sub', 'Carregando a liga das lojas…')); box.append(c);
   c.addEventListener('click', () => { RSV.sec = 'liga'; JOGO.loja = ''; abrirHub('resultados'); });
-  carregarJogoRede_((r) => { if (!c.isConnected) return; c.replaceChildren(); c.append(el('div', 'jg-t', 'Liga das lojas desta semana'));
+  carregarJogoRede_((r) => { if (!c.isConnected) return; if (!r || r.erro) { c.replaceChildren(el('div', 'sub', '🎮 A liga não carregou agora — toque para abrir e tentar de novo.')); return; } c.replaceChildren(); c.append(el('div', 'jg-t', 'Liga das lojas desta semana'));
     const l = el('div', 'jg-top'); (r.lojas || []).slice(0, 3).forEach((x) => { const d = el('div'); d.append(el('b', 'jg-pos p' + x.pos, String(x.pos)), el('span', 'jg-lj', x.loja), el('small', '', amoras_(x.media) + ' por pessoa')); l.append(d); }); c.append(l);
     const t = (r.destaques || [])[0]; if (t) { const dd = el('div', 'jg-dest'); dd.append(amoraIc_(), el('span', '', 'Destaque da rede: '), el('b', '', primeiroNome(tcN(t.nome)) + ' (' + t.loja + ')'), el('span', '', ' com ' + amoras_(t.xp))); c.append(dd); } });
 }
 function secLigaRede_(box) {
   box.append(el('div', 'hub-lb', 'Carregando…'));
-  carregarJogoRede_((r) => { if (!box.isConnected) return; box.replaceChildren(); const de = r.semana ? isoBR(r.semana.de).slice(0, 5) : '', ate = r.semana ? isoBR(r.semana.ate).slice(0, 5) : '';
+  carregarJogoRede_((r) => { if (!box.isConnected) return; if (!r || r.erro) { jogoErro_(box, () => { box.replaceChildren(); secLigaRede_(box); }); return; } box.replaceChildren(); const de = r.semana ? isoBR(r.semana.de).slice(0, 5) : '', ate = r.semana ? isoBR(r.semana.ate).slice(0, 5) : '';
     box.append(el('div', 'hub-lb', 'Liga das lojas, de ' + de + ' a ' + ate)); const l = el('div', 'jg-liga');
     (r.lojas || []).forEach((x) => { const d = el('button', 'jg-li jg-btn'); d.type = 'button'; const nm = el('div', 'jg-nm'); nm.append(el('b', '', x.loja), el('small', '', x.pessoas + ' pessoas · líder ' + (x.lider ? primeiroNome(tcN(x.lider.nome)) : '—') + ' · sequência média ' + x.sequencia + ' dias'));
       const ic = el('span', 'jg-lj-ic'); ic.append(amoraIc_()); d.append(el('b', 'jg-pos p' + x.pos, String(x.pos)), ic, nm, el('span'), el('b', 'jg-pts', amoras_(x.media)));
@@ -6219,7 +6223,7 @@ function editarPessoa(p) {
 let ADM_BACK = null;
 function entrarComoUI(p) {
   rodar('entrarComo', [S.token, p.usuario], (s) => {
-    ADM_BACK = S; S = s; if (!S.comoAdm) S.comoAdm = { usuario: ADM_BACK.usuario, nome: ADM_BACK.nome };
+    ADM_BACK = S; S = s; if (!S.comoAdm) S.comoAdm = { usuario: ADM_BACK.usuario, nome: ADM_BACK.nome }; resetJogo_();
     try { sessionStorage.setItem('amorata_como', '1'); } catch (e) {}
     if (!loja || S.lojas.indexOf(loja) < 0) loja = S.lojas[0];
     fechar(); document.querySelectorAll('.tc, #det, #gate').forEach((x) => x.remove()); HUB.k = '';
@@ -6235,7 +6239,7 @@ function faixaComo_() {
 }
 function voltarAdm_() {
   const o = $('faixa-como'); if (o) o.remove(); try { sessionStorage.removeItem('amorata_como'); } catch (e) {}
-  document.querySelectorAll('.tc, #det, #gate').forEach((x) => x.remove()); HUB.k = '';
+  document.querySelectorAll('.tc, #det, #gate').forEach((x) => x.remove()); HUB.k = ''; resetJogo_();
   if (ADM_BACK) { S = ADM_BACK; ADM_BACK = null; if (!loja || S.lojas.indexOf(loja) < 0) loja = S.lojas[0]; abrir(); }
   else { try { const g = JSON.parse(localStorage.getItem('amorata_fila') || 'null'); if (g) { S = g; abrir(); return; } } catch (e) {} sair(''); }
 }
