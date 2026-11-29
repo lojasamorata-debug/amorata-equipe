@@ -1044,6 +1044,23 @@ html.dark .jg-bar { background:#2c2230; }
 .jg-mb { height:10px; border-radius:99px; background:#f1e9ee; overflow:hidden; } .jg-mb i { display:block; height:100%; background:var(--verde); border-radius:99px; } html.dark .jg-mb { background:#2c2230; }
 .tr-li { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:9px 0; border-top:2px solid var(--line); } .tr-li:first-child { border-top:0; } .tr-li small { display:block; color:var(--muted); font-size:12px; } .tr-q { color:var(--amora); white-space:nowrap; }
 .pv-ler { width:100%; margin:4px 0 10px; }
+
+/* telas antigas no padrão novo */
+.tc { background:var(--bg) !important; } html.dark .tc { background:var(--bg) !important; }
+.seg.fin-sg, #v-gest .seg, #v-mural .seg, .seg { display:flex !important; flex-wrap:nowrap !important; overflow-x:auto; gap:6px; padding-bottom:2px; grid-template-columns:none !important; scrollbar-width:none; }
+.seg::-webkit-scrollbar { display:none; }
+.seg > button { flex:none; border:2px solid var(--line) !important; background:var(--panel) !important; color:var(--fg) !important; border-radius:999px !important; padding:8px 14px !important; font-weight:800 !important; font-size:13.5px !important; white-space:nowrap; box-shadow:none !important; }
+.seg > button.on { background:var(--ceu) !important; border-color:#1580b8 !important; color:#fff !important; }
+.fin-ch, .chips { display:flex; flex-wrap:wrap; gap:6px; } .fin-ch > button { border:2px solid var(--line); background:var(--panel); color:var(--fg); border-radius:999px; padding:7px 13px; font:inherit; font-weight:800; font-size:13px; } .fin-ch > button.on { background:var(--ink); border-color:var(--ink); color:#fff; } html.dark .fin-ch > button.on { background:var(--fg); color:var(--bg); }
+#fc-obj, #fc-loja, #fc-rede { flex:1 1 100%; min-height:48px; }
+.tbl-x table, table.pde-t { border-collapse:separate; border-spacing:0; } .tbl-x th, .pde-t th { font-weight:800; color:var(--muted); font-size:12px; text-transform:none; letter-spacing:0; } .tbl-x td, .pde-t td { border-top:1px solid var(--line); }
+input, select, textarea { border-radius:12px !important; border:2px solid var(--line) !important; font-weight:600; } input:focus, select:focus, textarea:focus { border-color:var(--ceu) !important; outline:none; }
+details.card > summary { font-weight:800; }
+
+/* segundo nível de abas (dentro de uma parte): texto com sublinhado, para não parecer outra fileira de botões iguais */
+#v-hub .seg { gap:18px; border-bottom:2px solid var(--line); padding-bottom:0; margin-top:6px; }
+#v-hub .seg > button { background:transparent !important; border:0 !important; border-radius:0 !important; padding:10px 0 !important; color:var(--muted) !important; border-bottom:3px solid transparent !important; margin-bottom:-2px; }
+#v-hub .seg > button.on { color:var(--amora) !important; border-bottom-color:var(--amora) !important; background:transparent !important; }
 </style>
 </head>
 <body>
