@@ -1,10 +1,13 @@
 // ⚡ formatação de data rápida: Utilities.formatDate custa ~1 ms por chamada e os laços sobre Atendimentos chamavam milhares de vezes
-// (era o que deixava Início, Ritmo e Relatórios com 10–20 s). Fusos do Brasil não têm horário de verão: deslocamento fixo, calculado uma vez.
-const FD_TZ_ = /^(America\/(Rio_Branco|Manaus|Sao_Paulo|Porto_Velho|Boa_Vista|Belem|Fortaleza|Recife|Bahia|Cuiaba|Campo_Grande|Maceio|Araguaina|Santarem|Eirunepe|Noronha)|UTC|GMT|Etc\/UTC|Etc\/GMT)$/;
+// (era o que deixava Início, Ritmo e Relatórios com 10–20 s). Fuso sem horário de verão (Brasil, Cancún da planilha): deslocamento fixo, calculado uma vez.
 const FD_OFF_ = {}, FD_PAT_ = {};
 function fd_(d, tz, pat) {
-  if (!(d instanceof Date) || typeof tz !== 'string' || typeof pat !== 'string' || !FD_TZ_.test(tz)) return Utilities.formatDate(d, tz, pat);
-  let off = FD_OFF_[tz]; if (off == null) { const z = Utilities.formatDate(new Date(), tz, 'Z'), m = z.match(/^([+-])(\d{2})(\d{2})$/); off = FD_OFF_[tz] = m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60000 : 0; FD_OFF_[tz + 'Z'] = z; }
+  if (!(d instanceof Date) || typeof tz !== 'string' || typeof pat !== 'string') return Utilities.formatDate(d, tz, pat);
+  let off = FD_OFF_[tz];
+  if (off == null) { // fuso sem horário de verão (mesmo deslocamento em janeiro e julho): conta rápida; senão, usa o Utilities
+    const y = new Date().getUTCFullYear(), zj = Utilities.formatDate(new Date(Date.UTC(y, 0, 15)), tz, 'Z'), zl = Utilities.formatDate(new Date(Date.UTC(y, 6, 15)), tz, 'Z'), m = zj.match(/^([+-])(\d{2})(\d{2})$/);
+    off = FD_OFF_[tz] = zj === zl && m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60000 : false; FD_OFF_[tz + 'Z'] = zj; }
+  if (off === false) return Utilities.formatDate(d, tz, pat);
   let tk = FD_PAT_[pat]; if (!tk) { tk = []; const re = /yyyy|MM|dd|HH|mm|ss|SSS|[HmdMsuZ]|'[^']*'|[A-Za-z]|[^A-Za-z']+/g; let x; while ((x = re.exec(pat))) tk.push(x[0]); FD_PAT_[pat] = tk; }
   const t = d.getTime(); if (isNaN(t)) return Utilities.formatDate(d, tz, pat);
   const u = new Date(t + off), p2 = (n) => (n < 10 ? '0' : '') + n; let out = '';
