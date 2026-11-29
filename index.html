@@ -261,6 +261,16 @@ html, body, .wrap, #det { overscroll-behavior-y: contain; }
 .ag-it > div { min-width:0; flex:1; } .ag-it b { font-weight:600; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ag-it small { display:block; color:var(--muted); font-size:12px; } .ag-it .e { font-size:20px; width:26px; text-align:center; flex:none; } .ag-it .a { margin-left:auto; color:var(--accent); font-weight:700; font-size:13px; white-space:nowrap; flex:none; }
 .ag-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; cursor:pointer; } .ag-chips { display:flex; gap:6px; } .ag-chips .chip { flex:1; text-align:center; border-radius:12px; padding:8px 2px; background:var(--bg); } .ag-chips b { display:block; font-size:20px; } .ag-chips span { font-size:12px; color:var(--muted); }
 .ag-warn { margin-top:10px; background:var(--warnbg); color:var(--warn); border-radius:10px; padding:8px 10px; font-size:13px; font-weight:600; }
+.rs-seg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:var(--accentbg); border-radius:12px; padding:3px; margin-top:12px; } .rs-seg button { border:0; background:transparent; padding:9px 0; border-radius:10px; font:inherit; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; } .rs-seg button.on { background:var(--panel); color:var(--fg); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.rs-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; } .rs-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .rs-top b { font-size:26px; } .rs-top span { font-weight:700; }
+.rs-bar { height:8px; border-radius:99px; background:var(--accentbg); margin:10px 0 8px; overflow:hidden; } .rs-bar i { display:block; height:100%; border-radius:99px; } .rs-on .rs-bar, .rs-bar.on { background:#e3eef6; } .rs-bar.on i { background:#1d5f8a; }
+.rs-sm { font-size:13px; color:var(--muted); } .rs-onl { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.rs-p { display:grid; grid-template-columns:minmax(64px,92px) 1fr 46px 46px; align-items:center; gap:10px; font-size:14px; padding:7px 0; width:100%; border:0; background:transparent; font-family:inherit; color:var(--fg); text-align:left; cursor:pointer; } .rs-p .nm { color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .rs-p .o { color:#1d5f8a; font-weight:700; } .rs-p .bar { height:7px; border-radius:99px; background:var(--accentbg); overflow:hidden; } .rs-p .bar i { display:block; height:100%; border-radius:99px; }
+.rs-ph { font-size:11.5px; color:var(--muted); font-weight:600; padding:0 0 4px; cursor:default; } .rs-ph .o { color:#1d5f8a; font-weight:600; }
+.rs-k { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .rs-k div { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 12px; } .rs-k small { display:block; font-size:12px; color:var(--muted); } .rs-k b { font-size:18px; }
+.rs-chips { display:flex; gap:6px; overflow-x:auto; margin-top:10px; padding-bottom:2px; } .rs-chips button { flex:none; border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:7px 12px; font:inherit; font-size:13px; font-weight:600; color:var(--fg); cursor:pointer; } .rs-chips button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rs-bar.on, :root:not([data-theme="light"]) .rs-on .rs-bar { background:#1d3346; } :root:not([data-theme="light"]) .rs-p .o, :root:not([data-theme="light"]) .rs-ph .o { color:#9cc7e6; } }
+:root[data-theme="dark"] .rs-bar.on, :root[data-theme="dark"] .rs-on .rs-bar { background:#1d3346; } :root[data-theme="dark"] .rs-p .o, :root[data-theme="dark"] .rs-ph .o { color:#9cc7e6; }
 .nm-link { color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .ps-k { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .ps-k div { background:var(--card,#fff); border:1px solid var(--line,#e4e1da); border-radius:12px; padding:9px 11px; } .ps-k small { display:block; font-size:12px; color:var(--muted,#6b6862); } .ps-k b { font-size:17px; } .ps-k em { font-style:normal; font-size:12px; font-weight:600; display:block; }
 .ps-k small.onl-t { color:#1d5f8a; } :root[data-theme="dark"] .ps-k small.onl-t { color:#9cc7e6; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ps-k small.onl-t { color:#9cc7e6; } }
@@ -4964,6 +4974,7 @@ function abrirHub(k) {
   const H = hubsDoCargo_(); if (!H) return;
   if (k === 'casa') { HUB.k = ''; irAba_(casaAba_()); return; } if (k === 'fila' || k === 'mural') { HUB.k = ''; irAba_(k); return; }
   const h = H.hubs[k]; if (!h) return; HUB.k = k; mudarAba('hub'); const v = $('v-hub'); v.replaceChildren();
+  if (k === 'resultados') { telaResultados_(v); return; }
   const hd = el('div', 'hub-hd'); hd.append(el('h2', '', h.t), el('span', 'sub', h.s)); v.append(hd);
   h.g.forEach(([rot, ks]) => { const it = ks.filter((x) => x === 'estq' ? !$('tab-est').classList.contains('hide') : HUB_X[x] ? true : abaVisivel_(x)); if (!it.length) return; v.append(el('div', 'hub-lb', rot)); const g = el('div', 'hub-g');
     it.forEach((x) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); let nome, sub, cls = '', n = 0, fn;
@@ -5030,11 +5041,22 @@ function abrirPessoa_(c0, per0) {
         if (c.metaOnline) pts.push(['on', (c.pctOnline || 0) - (mOn != null ? mOn : 1), 'online em ' + pc(c.pctOnline) + ' da meta', 'online em ' + pc(c.pctOnline) + ' da meta — mais retornos e looks pelo WhatsApp']);
         const bons = pts.filter((x) => x[1] > 0.03).sort((a, b2) => b2[1] - a[1]), ruins = pts.filter((x) => x[1] < -0.03).sort((a, b2) => a[1] - b2[1]);
         if (c.pct >= 1) L.push(['bg-ok', 'Ponto forte', 'meta do período batida (' + pc(c.pct) + ')']); if (bons[0]) L.push(['bg-ok', c.pct >= 1 ? 'Também' : 'Ponto forte', bons[0][2]]);
-        if (ruins[0]) L.push(['bg-ba', 'Dificuldade', ruins[0][3]]); if (ruins[1]) L.push(['bg-wa', 'Melhorar', ruins[1][3]]);
+        if (ruins[0]) L.push(['bg-ba', 'Dificuldade', ruins[0][3], ruins[0][0]]); if (ruins[1]) L.push(['bg-wa', 'Melhorar', ruins[1][3], ruins[1][0]]);
         if (c.meta && c.pct < 1 && c.fechaPct != null && !M.encerrado) L.push([c.fechaPct >= 1 ? 'bg-ok' : 'bg-wa', 'Ritmo', 'no ritmo atual fecha em ' + pc(c.fechaPct) + ' da meta' + (c.porDia ? ' · precisa de ' + rs(c.porDia) + ' por dia' : '')]); }
       if (fv && fv.perdas > 0) L.push(['bg-wa', 'Perdas', fv.perdas + ' atendimento(s) sem venda' + (fv.topPerda ? ' · motivo mais comum: "' + fv.topPerda + '"' : '')]);
       corpo.append(el('div', 'hub-lb', 'O QUE O APP PERCEBEU')); const pc0 = el('div', 'card'); if (!L.length) pc0.append(el('div', 'sub', 'Poucos dados neste período para comparar. Tente "Mês".'));
-      L.forEach(([cl, t, x]) => { const li = el('div', 'ps-li'); const tx = el('span'); tx.append(el('b', '', t + ': '), x); li.append(el('span', 'ps-dot ' + cl), tx); pc0.append(li); }); corpo.append(pc0); };
+      L.forEach(([cl, t, x, tipo]) => { const li = el('div', 'ps-li'); const tx = el('span'); tx.append(el('b', '', t + ': '), x);
+        if (tipo) { const bo = el('button', 'btn sm', '🌱 Virar objetivo do plano'); bo.type = 'button'; bo.style.cssText = 'display:block;margin-top:6px'; bo.addEventListener('click', () => { const pp = PLA && (PLA.equipe || []).find((q) => mesmo(q.nomeCompleto || q.nome, c0.nome)); if (!pp) { toast('Carregando o plano… tente de novo em instantes.'); return; } if (pp.objetivos.length >= 3) { toast('Ela já tem 3 objetivos no mês. Remova um para criar outro.'); return; } novoObjetivo(Object.assign({}, pp, { _tipo: tipo === 'on' ? 'livre' : tipo, _texto: tipo === 'on' ? 'Chegar à meta online: retornos e looks pelo WhatsApp' : '' }), desPlanoRef); }); tx.append(bo); }
+        li.append(el('span', 'ps-dot ' + cl), tx); pc0.append(li); }); corpo.append(pc0);
+      // sugestões práticas para a conversa
+      const sug = []; if (c) { if (c.fila && c.fila.at >= 5 && mCv != null && c.fila.conv < mCv) sug.push('Acompanhar 2 atendimentos dela e dar retorno na hora: abordagem, convite para provar e fechamento.');
+        if (c.pa && mPa && c.pa < mPa) sug.push('Combinar "sempre oferecer a 2ª peça": um acessório ou peça que combine antes de fechar.');
+        if (c.tkm && mTk && c.tkm < mTk) sug.push('Mostrar primeiro as peças de maior valor e montar o look completo no provador.');
+        if (c.metaOnline && (c.pctOnline || 0) < 1) sug.push('Separar 15 min por dia para retornos no WhatsApp: clientes da lista de desejos e looks novos.');
+        if (fv && fv.topPerda) sug.push('Motivo de perda mais comum: "' + fv.topPerda + '". Ver com ela o que dá para fazer nesses casos (anotar a cliente, pedir em outra loja, sugerir outra peça).');
+        if (!sug.length) sug.push('Está acima da média da loja: reconhecer na reunião e propor a meta desafio.'); }
+      if (sug.length) { corpo.append(el('div', 'hub-lb', 'SUGESTÕES PARA A CONVERSA')); const sc = el('div', 'card'); sug.forEach((x) => { const li = el('div', 'ps-li'); li.append(el('span', '', '💡'), el('span', '', x)); sc.append(li); }); corpo.append(sc); } };
+    let desPlanoRef = null;
     const planoDe = () => { plano.replaceChildren(el('div', 'hub-lb', 'PLANO DE EVOLUÇÃO · ' + mesAt.slice(5, 7) + '/' + mesAt.slice(0, 4)), el('div', 'sub', 'Carregando o plano…'));
       rodar('planosLoja', [S.token, loja0, mesAt], (r) => { PLA = r; desPlano(r); }, () => { plano.replaceChildren(); }); };
     const desPlano = (r) => { plano.replaceChildren(el('div', 'hub-lb', 'PLANO DE EVOLUÇÃO · ' + r.mes.slice(5, 7) + '/' + r.mes.slice(0, 4)));
@@ -5047,9 +5069,54 @@ function abrirPessoa_(c0, per0) {
       if (p.ultimaConversa) cd.append(el('div', 'sub', '📝 Última conversa (' + p.ultimaConversa.quando + ', ' + p.ultimaConversa.por + '): ' + p.ultimaConversa.texto));
       const a = el('div', 'acs'), nb = el('button', 'btn sm pri', '+ Objetivo'), cv = el('button', 'btn sm', '📝 Registrar conversa'); nb.type = cv.type = 'button';
       nb.addEventListener('click', () => novoObjetivo(p, desPlano)); cv.addEventListener('click', () => registrarConv({ loja: r.loja, nome: p.nomeCompleto }, planoDe));
-      if (p.objetivos.length >= 3) nb.disabled = true; a.append(nb, cv); cd.append(a); };
+      if (p.objetivos.length >= 3) nb.disabled = true; a.append(nb, cv); cd.append(a);
+      // acompanhamento: conversas registradas
+      plano.append(el('div', 'hub-lb', 'ACOMPANHAMENTO · CONVERSAS')); const hc = el('div', 'card'); hc.append(el('div', 'sub', 'Carregando…')); plano.append(hc);
+      google.script.run.withSuccessHandler((l) => { hc.replaceChildren(); if (!l || !l.length) { hc.append(el('div', 'sub', 'Nenhuma conversa registrada ainda. Use "📝 Registrar conversa" depois de cada acompanhamento.')); return; } l.slice(0, 6).forEach((x) => { const d = el('div', 'ps-li'); const t = el('span'); t.append(el('b', '', x.quando + ' · ' + x.por + ': '), x.texto); d.append(el('span', '', '📝'), t); hc.append(d); }); }).withFailureHandler(() => { hc.replaceChildren(el('div', 'sub', 'Não deu para carregar as conversas.')); }).conversasDe(S.token, r.loja, p.nomeCompleto); };
+    desPlanoRef = desPlano;
     numeros(); planoDe();
   });
+}
+// 📊 aba Resultados: painel da prévia — Hoje/Mês/Período, loja com online, cada uma (toque no nome) e aprofundar; vendedora vê "Meu mês"
+const RSV = { per: 'mes', de: '', ate: '', loja: '' };
+function telaResultados_(v) {
+  const vend = !chefe(), hd = el('div', 'hub-hd'); hd.append(el('h2', '', vend ? 'Meu mês' : 'Resultados'), el('span', 'sub', vend ? 'minhas metas e como estou' : 'todos os números da loja num lugar')); v.append(hd);
+  const seg = el('div', 'rs-seg'); [['hoje', 'Hoje'], ['mes', 'Mês'], ['custom', 'Período']].forEach(([k, t]) => { const b = el('button', RSV.per === k ? 'on' : '', k === 'custom' && RSV.per === 'custom' && RSV.de ? isoBR(RSV.de).slice(0, 5) + '–' + isoBR(RSV.ate).slice(0, 5) : t); b.type = 'button';
+    b.addEventListener('click', () => { if (k !== 'custom') { RSV.per = k; abrirHub('resultados'); return; } $('sh-t').textContent = 'Escolher período'; $('sh-s').textContent = 'De qual dia até qual dia?'; const o = $('sh-o'); o.replaceChildren(); const a = el('input'), z = el('input'); a.type = z.type = 'date'; a.value = RSV.de || diaISO(0).slice(0, 8) + '01'; z.value = RSV.ate || diaISO(0); a.style.cssText = z.style.cssText = 'width:100%;margin-bottom:8px';
+      const ok = el('button', 'btn pri big', 'Ver'); ok.addEventListener('click', () => { if (!a.value || !z.value) return; RSV.per = 'custom'; RSV.de = a.value; RSV.ate = z.value; fechar(); abrirHub('resultados'); }); const cc = el('button', 'btn big', 'Cancelar'); cc.addEventListener('click', fechar); o.append(a, z, ok, cc); $('sheet').classList.remove('hide'); }); seg.append(b); }); v.append(seg);
+  const lojas = (S.lojas && S.lojas.length ? S.lojas : []), multi = S.cargo === 'ADMIN' || lojas.length > 1;
+  if (multi && !vend) { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat((S.cargo === 'ADMIN' ? LOJAS_TODAS : lojas).map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', RSV.loja === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.loja = k; abrirHub('resultados'); }); ch.append(b); }); v.append(ch); }
+  const corpo = el('div'); corpo.append(el('div', 'hub-lb', 'Carregando…')); v.append(corpo);
+  const per = RSV.per, de = per === 'custom' ? RSV.de : '', ate = per === 'custom' ? RSV.ate : '', lj = vend ? 'TODAS' : RSV.loja || (multi ? 'TODAS' : lojas[0] || 'TODAS');
+  const rs0 = (x) => rs(x || 0).replace(/,\d\d$/, ''), cor = (p) => p == null ? 'var(--muted)' : p >= 1 ? 'var(--ok)' : p >= 0.85 ? 'var(--warn)' : 'var(--bad)';
+  const barra = (p, on) => { const b = el('div', 'rs-bar' + (on ? ' on' : '')), i = el('i'); i.style.width = Math.min(100, Math.round((p || 0) * 100)) + '%'; if (!on) i.style.background = cor(p); b.append(i); return b; };
+  google.script.run.withSuccessHandler((r) => { if (!corpo.isConnected || HUB.k !== 'resultados') return; corpo.replaceChildren(); const tit = String(r.titulo || '').replace(/^Mês atual \((.*)\)$/, '$1').toUpperCase();
+    if (vend) {
+      const c = (r.consultoras || []).find((x) => x.eu);
+      if (!c) { corpo.append(el('div', 'rs-card rs-sm', 'Ainda sem vendas importadas ou meta sua neste período. Os números aparecem assim que a gerente importar as vendas do USE.')); }
+      else {
+        corpo.append(el('div', 'hub-lb', 'META NA LOJA · ' + tit)); const k = el('div', 'rs-card'), t = el('div', 'rs-top'), p = el('span', '', c.meta ? pc(c.pct) : 'sem meta'); p.style.color = cor(c.pct); t.append(el('b', '', rs0(c.venda)), p); k.append(t, barra(c.pct));
+        k.append(el('div', 'rs-sm', c.meta ? (c.pct >= 1 ? 'Meta ' + rs0(c.meta) + ' batida' + (c.metaDesafio ? ' · desafio ' + rs0(c.metaDesafio) + ' (' + pc(c.pctDesafio) + ')' : '') : 'faltam ' + rs0(c.falta) + ' de ' + rs0(c.meta) + (c.porDia && !r.encerrado ? ' · ' + rs0(c.porDia) + ' por dia' : '')) : 'A gerente ainda não lançou sua meta.')); corpo.append(k);
+        if (c.metaOnline) { const lb = el('div', 'hub-lb', 'META ONLINE'); lb.style.color = '#1d5f8a'; corpo.append(lb); const o = el('div', 'rs-card'), t2 = el('div', 'rs-top'), p2 = el('span', '', pc(c.pctOnline)); p2.style.color = '#1d5f8a'; o.style.borderColor = '#c9dcea'; t2.append(el('b', '', rs0(c.online)), p2); o.append(t2, barra(c.pctOnline, true), el('div', 'rs-sm', c.online >= c.metaOnline ? '✅ meta online batida' : 'faltam ' + rs0(c.metaOnline - c.online) + ' de ' + rs0(c.metaOnline) + (c.porDiaOnline > 0 && !r.encerrado ? ' · ' + rs0(c.porDiaOnline) + ' por dia' : ''))); corpo.append(o); }
+        corpo.append(el('div', 'hub-lb', 'COMO ESTOU')); const kk = el('div', 'rs-k'); [['Ticket médio', c.tkm == null ? '—' : rs(c.tkm)], ['Peças por venda', c.pa == null ? '—' : DEC1.format(c.pa)], ['Conversão na fila', c.fila && c.fila.at ? pc(c.fila.conv) : '—'], ['Atendimentos na fila', String((c.fila && c.fila.at) || 0)]].forEach(([a, b]) => { const d = el('div'); d.append(el('small', '', a), el('b', '', b)); kk.append(d); }); corpo.append(kk);
+      }
+    } else {
+      const ls = r.lojas || [], L = ls.reduce((a, l) => ({ v: a.v + (l.vendido || 0), m: a.m + (l.meta || 0), on: a.on + (l.online || 0), mo: a.mo + (l.metaOnline || 0), d: a.d + (l.metaDesafio || 0), f: a.f + (l.falta || 0), pd: a.pd + (l.porDia || 0) }), { v: 0, m: 0, on: 0, mo: 0, d: 0, f: 0, pd: 0 });
+      corpo.append(el('div', 'hub-lb', (lj === 'TODAS' && multi ? 'REDE' : 'LOJA') + ' · ' + tit)); const k = el('div', 'rs-card'), t = el('div', 'rs-top'), pct = L.m ? L.v / L.m : null, p = el('span', '', L.m ? pc(pct) : 'sem meta'); p.style.color = cor(pct); t.append(el('b', '', rs0(L.v)), p); k.append(t, barra(pct));
+      k.append(el('div', 'rs-sm', L.m ? (pct >= 1 ? 'Meta ' + rs0(L.m) + ' batida' + (L.d ? ' · desafio ' + rs0(L.d) + ' (' + pc(L.v / L.d) + ')' : '') : 'faltam ' + rs0(L.m - L.v) + ' de ' + rs0(L.m) + (L.pd && !r.encerrado ? ' · ' + rs0(L.pd) + ' por dia' : '')) : 'Metas do período ainda não lançadas.'));
+      if (L.mo) { const o = el('div', 'rs-onl'), t2 = el('div', 'rs-top'), on = el('span', 'onl-t', 'ONLINE'), vv = el('span'); vv.append(el('b', '', rs0(L.on)), el('span', 'rs-sm', ' de ' + rs0(L.mo) + ' · ' + pc(L.on / L.mo))); vv.firstChild.style.fontSize = '18px'; t2.append(on, vv); o.append(t2, barra(L.on / L.mo, true)); k.append(o); }
+      corpo.append(k);
+      if (lj === 'TODAS' && ls.length > 1) { corpo.append(el('div', 'hub-lb', 'LOJAS · TOQUE PARA ABRIR')); const c = el('div', 'rs-card'), h = el('div', 'rs-p rs-ph'); h.append(el('span'), el('span', '', 'meta'), el('span', '', 'loja'), el('span', 'o', 'online')); c.append(h);
+        ls.slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)).forEach((l) => { const b = el('button', 'rs-p'); b.type = 'button'; const br = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, Math.round((l.pct || 0) * 100)) + '%'; i.style.background = cor(l.pct); br.append(i); b.append(el('span', 'nm', l.loja), br, el('b', '', l.meta ? pc(l.pct) : '—'), el('b', 'o', l.metaOnline ? pc(l.online / l.metaOnline) : '—')); b.addEventListener('click', () => { RSV.loja = l.loja; abrirHub('resultados'); }); c.append(b); }); corpo.append(c); }
+      const eq = (r.consultoras || []).filter((x) => !x.folgaPer || x.venda).sort((a, b) => (b.pct || 0) - (a.pct || 0) || b.venda - a.venda);
+      if (eq.length) { corpo.append(el('div', 'hub-lb', 'CADA UMA · TOQUE NO NOME')); const c = el('div', 'rs-card'), h = el('div', 'rs-p rs-ph'); h.append(el('span'), el('span', '', 'meta do período'), el('span', '', 'loja'), el('span', 'o', 'online')); c.append(h);
+        eq.forEach((x) => { const b = el('button', 'rs-p'); b.type = 'button'; const br = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, Math.round((x.pct || 0) * 100)) + '%'; i.style.background = cor(x.pct); br.append(i); b.append(el('span', 'nm', primeiroNome(x.nome) + (lj === 'TODAS' && ls.length > 1 ? ' · ' + String(x.loja).slice(0, 3) : '')), br, el('b', '', x.meta ? pc(x.pct) : '—'), el('b', 'o', x.metaOnline ? pc(x.pctOnline) : '—')); b.addEventListener('click', () => abrirPessoa_(x, per === 'custom' ? 'mes' : per)); c.append(b); }); corpo.append(c); }
+    }
+    // aprofundar
+    const it = vend ? [['meta', 'Metas, medalhas e prêmios', 'cards do mês, medalhas e o que falta'], ['pde', 'PDE · premiação', 'meus pontos e quanto falta para o prêmio']] : [['res', 'Indicadores e por que não vendemos', 'ticket, peças por venda, conversão, motivos'], ['meta', 'Metas detalhadas', 'tabela da equipe, ritmo e medalhas'], ['prod', 'Produtos', 'o que mais vende e o que está parado'], ['rel', 'Relatórios e PDF', 'fila, horários de pico, conferência USE'], ['gimp', 'Vendas e fechamento', 'importar do USE e fechar o dia']].concat(S.cargo === 'ADMIN' ? [['filas', 'Filas ao vivo', 'todas as lojas agora']] : []);
+    const vis = it.filter(([x]) => HUB_X[x] || abaVisivel_(x)); if (vis.length) { corpo.append(el('div', 'hub-lb', 'APROFUNDAR')); const g = el('div', 'hub-g');
+      vis.forEach(([x, nm, sb]) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); ic.append(icoSvg(HUB_X[x] ? HUB_X[x][2] : x)); b.append(ic, el('b', '', nm), el('small', '', sb)); b.addEventListener('click', () => { if (HUB_X[x]) HUB_X[x][3](); else irAba_(x); }); g.append(b); }); corpo.append(g); }
+  }).withFailureHandler((e) => { if (corpo.isConnected) corpo.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + amigavel(String((e && e.message) || e)))); }).metas(S.token, lj, per, de, ate);
 }
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
@@ -6211,7 +6278,7 @@ function novoObjetivo(p, cb) {
   const s2 = p.stats || {}, sug = { conv: s2.conv != null ? Math.min(90, Math.round(s2.conv * 100) + 5) : 50, pa: s2.pa ? Math.round((s2.pa + 0.2) * 10) / 10 : 2, tkm: s2.tkm ? Math.round(s2.tkm * 1.1 / 10) * 10 : 300, meta: 100, atend: 80, retorno: 10 };
   const wAl = campo('Alvo', al), wTx = campo('', tx);
   const atu = () => { const k = tp.value; wAl.classList.toggle('hide', k === 'livre'); al.value = sug[k] != null ? String(sug[k]).replace('.', ',') : ''; wAl.firstChild.textContent = 'Alvo (' + (k === 'conv' || k === 'meta' ? '%' : k === 'tkm' ? 'R$' : k === 'pa' ? 'peças por venda' : 'quantidade') + ')' + (s2[k] != null && k !== 'livre' ? ' · hoje ela está em ' + (k === 'conv' || k === 'meta' ? pc(s2[k]) : k === 'tkm' ? rs(s2[k]) : DEC1.format(s2[k] || 0)) : ''); wTx.firstChild.textContent = k === 'livre' ? 'Qual é o objetivo?' : 'Como ela vai chegar lá (opcional)'; tx.placeholder = k === 'livre' ? 'Ex.: Montar a vitrine toda segunda' : 'Ex.: oferecer a terceira peça em toda venda'; };
-  tp.addEventListener('change', atu); atu();
+  if (p._tipo && PLA.tipos[p._tipo]) tp.value = p._tipo; if (p._texto) tx.value = p._texto; tp.addEventListener('change', atu); atu(); if (p._texto) tx.value = p._texto;
   const ok = el('button', 'btn pri big', 'Salvar objetivo'); ok.addEventListener('click', () => { ok.disabled = true; rodar('salvarObjetivo', [S.token, PLA.loja, { usuario: p.usuario, tipo: tp.value, alvo: numBR(al.value), texto: tx.value, mes: PLA.mes }], (r) => { fechar(); toast('Objetivo combinado 🌱 Ela foi avisada.'); if (cb) { PLA = r; cb(r); } else desenharPlanos(r); }, () => { ok.disabled = false; }); });
   const c = el('button', 'btn big', 'Cancelar'); c.addEventListener('click', fechar);
   o.append(campo('Tipo', tp), wAl, wTx, ok, c); $('sheet').classList.remove('hide');
