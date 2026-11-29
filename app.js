@@ -6188,6 +6188,7 @@ function desenharEquipe(r) {
       const e1 = el('button', 'btn sm', 'Editar'); e1.addEventListener('click', () => editarPessoa(p));
       const e2 = el('button', 'btn sm', 'Nova senha'); e2.addEventListener('click', () => escolher('Gerar nova senha para ' + primeiroNome(p.nome) + '?', 'A senha atual deixa de funcionar. Ela cria a própria senha no próximo acesso.', [['Gerar senha provisória', 'pri', () => { fechar(); rodar('redefinirSenha', [S.token, p.usuario], (x2) => { mostrarSenha(x2); rodar('equipe', [S.token, $('g-loja').value], desenharEquipe); }); }]]));
       ops.append(e1, e2);
+      if (S.cargo === 'ADMIN' && p.cargo !== 'ADMIN' && p.ativo) { const e3 = el('button', 'btn sm', '👁️ Entrar como'); e3.addEventListener('click', () => entrarComoUI(p)); ops.append(e3); }
     } else if (p.eu) ops.append(el('span', '', 'você'));
     d.append(x, ops); b.append(d);
   });
