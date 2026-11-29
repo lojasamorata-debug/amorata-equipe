@@ -62,7 +62,7 @@ const chefe = () => S && (S.cargo === 'GERENTE' || S.cargo === 'ADMIN');
 try { S = JSON.parse(localStorage.getItem('amorata_fila') || 'null'); loja = localStorage.getItem('amorata_fila_loja'); } catch (e) {}
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), 3500); }
-function salvar() { try { localStorage.setItem('amorata_fila', JSON.stringify(S)); if (loja) localStorage.setItem('amorata_fila_loja', loja); } catch (e) {} }
+function salvar() { try { if (S && S.comoAdm) return; localStorage.setItem('amorata_fila', JSON.stringify(S)); if (loja) localStorage.setItem('amorata_fila_loja', loja); } catch (e) {} }
 let PROG = 0;
 function prog(d) { const p = $('prog'); if (!p) return; const ant = PROG; PROG = Math.max(0, PROG + d); if (PROG > 0 && ant === 0) { p.className = ''; void p.offsetWidth; p.className = 'on'; } else if (PROG === 0) p.className = 'fim'; }
 function tecnico(m) { return /TypeError|ReferenceError|SyntaxError|RangeError|Cannot read|is not a function|is not defined|undefined|Exception:|ScriptError|Internal error|Erro interno/i.test(m); }
@@ -138,11 +138,26 @@ function foraHorario(m) {
   const ov = el('div'); ov.id = 'fora-h'; ov.style.cssText = 'position:fixed;inset:0;z-index:9990;background:rgba(30,20,40,.55);display:flex;align-items:center;justify-content:center;padding:20px';
   const c = el('div', 'card'); c.style.cssText = 'max-width:380px;width:100%;text-align:center;padding:22px';
   const ok = el('button', 'btn pri big', 'Entendi'); ok.addEventListener('click', () => ov.remove());
-  c.append(el('div', '', '🌙'), el('b', '', 'Fora do horário de trabalho'), el('p', 'sub', tx), ok); c.firstChild.style.fontSize = '42px'; ov.append(c); document.body.append(ov);
+  c.append(el('div', '', '🌙'), el('b', '', 'Fora do horário de trabalho'), el('p', 'sub', tx)); c.firstChild.style.fontSize = '42px';
+  // precisa entrar agora? pede liberação direto para a gerente/administração (chega no 🔔 e no celular dela)
+  const usu = ($('lu') && $('lu').value.trim()) || (S && S.usuario) || '', pede = el('button', 'btn big', '🔓 Pedir liberação para a gerente');
+  pede.addEventListener('click', () => {
+    const sn = ($('ls') && $('ls').value) || SENHA_TMP || '';
+    if (!usu) { toast('Digite seu usuário na tela de entrada e tente de novo.'); return; }
+    if (!sn) { toast('Digite também sua senha para pedir a liberação.'); try { $('ls').focus(); } catch (e) {} return; }
+    pede.disabled = true; pede.textContent = 'Enviando pedido…';
+    google.script.run.withSuccessHandler((r) => {
+      if (r && r.jaLiberado) { pede.textContent = '✅ Já está liberado — pode entrar'; toast('Seu acesso já está liberado. Toque em Entrar.'); setTimeout(() => ov.remove(), 1500); return; }
+      pede.textContent = '✅ Pedido enviado'; pede.disabled = true;
+      c.querySelector('p').textContent = 'Pedido enviado para a gerente. Assim que ela liberar, você recebe um aviso no celular e já pode entrar. Pode tentar entrar de novo em instantes.';
+      ok.textContent = 'Fechar';
+    }).withFailureHandler((e) => { pede.disabled = false; pede.textContent = '🔓 Pedir liberação para a gerente'; toast(amigavel((e && e.message) || 'Não consegui enviar.')); }).solicitarLiberacao(usu, sn);
+  });
+  c.append(pede, ok); ov.append(c); document.body.append(ov);
 }
 // 🕘 1º acesso do dia: declara que está no horário de trabalho e já registrou o ponto
 function checarDecl() {
-  if (!S || ['VENDEDORA', 'ESTOQUISTA', 'AUXILIAR'].indexOf(S.cargo) < 0 || (typeof T !== 'undefined' && T)) return;
+  if (!S || S.comoAdm || ['VENDEDORA', 'ESTOQUISTA', 'AUXILIAR'].indexOf(S.cargo) < 0 || (typeof T !== 'undefined' && T)) return;
   google.script.run.withSuccessHandler((r) => { if (!r || !r.pend || !S || $('decl-p')) return;
     const ov = el('div'); ov.id = 'decl-p'; ov.style.cssText = 'position:fixed;inset:0;z-index:9980;background:rgba(30,20,40,.6);display:flex;align-items:center;justify-content:center;padding:20px';
     const c = el('div', 'card'); c.style.cssText = 'max-width:400px;width:100%;padding:22px';
@@ -383,6 +398,9 @@ function desenharMetaHoje() {
   if (MH.metaOnline && MH.porDiaOnline > 0) { const o = el('div', 'mh-onl'); o.append('🛍️ Online hoje: ', el('b', '', rs(MH.porDiaOnline)), ' · meta online do mês ' + rs(MH.metaOnline)); b.append(o); }
 }
 // resposta imediata nos botões das pendências: trava o item, mostra "salvando" e confirma na hora
+let PEND_POLL = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && chefe()) carregarPendencias(); });
+clearInterval(PEND_POLL); PEND_POLL = setInterval(() => { if (!document.hidden && S && chefe() && aba === casaAba_()) carregarPendencias(); }, 60000);
 function pendClique(x, q, fn, args, okTxt) {
   if (x.classList.contains('enviando')) return;
   // resposta na hora: já marca como feito; se o servidor recusar, volta como estava
@@ -398,6 +416,12 @@ function carregarPendencias() {
         const x = el('button', p.grave ? 'grave' : ''); x.append(el('div', '', '🎉 ' + (S.lojas.length > 1 ? p.loja + ': ' : '') + p.texto));
         const pb = el('div', 'pb'); [['ABRE', 'Abre', 'ok'], ['FECHA', 'Não abre', 'bad']].forEach(([k, t, c]) => { const q = el('span', 'btn ' + c, t); q.addEventListener('click', (ev) => { ev.stopPropagation(); pendClique(x, q, 'decidirFeriado', [S.token, p.loja, p.data, k, '', ''], 'Feriado confirmado: loja ' + (k === 'ABRE' ? 'abre' : 'não abre')); }); pb.append(q); });
         x.append(pb); x.addEventListener('click', () => { $('g-loja').value = p.loja; mudarAba('gest'); setTimeout(() => $('sg-esc').click(), 50); }); b.append(x); return;
+      }
+      if (p.tipo === 'liberacao') {
+        const x = el('button', 'grave'); x.append(el('div', '', '🔓 ' + p.texto));
+        const pb = el('div', 'pb'); const lb = el('span', 'btn ok', 'Liberar'); lb.addEventListener('click', (ev) => { ev.stopPropagation(); pendClique(x, lb, 'liberarExped', [S.token, p.id], 'Acesso liberado — ela já pode entrar'); });
+        const nn = el('span', 'btn bad', 'Agora não'); nn.addEventListener('click', (ev) => { ev.stopPropagation(); pendClique(x, nn, 'recusarLiberacao', [S.token, p.id], 'Pedido recusado'); });
+        pb.append(lb, nn); x.append(pb); b.append(x); return;
       }
       if (p.tipo === 'troca') {
         const x = el('button', ''); x.append(el('div', '', '🔁 ' + (S.lojas.length > 1 ? p.loja + ': ' : '') + p.texto));
@@ -6185,7 +6209,32 @@ function editarPessoa(p) {
   const c = el('button', 'btn big', 'Cancelar'); c.addEventListener('click', fechar);
   o.append(campo('Nome', nm), campo('Usuário para entrar', us), campo('Loja', lj), campo('Função', cg));
   if (!novo) o.append(campo('Acesso', at));
-  o.append(ok, c); $('sheet').classList.remove('hide'); setTimeout(() => nm.focus(), 60);
+  o.append(ok, c);
+  if (!novo && S.cargo === 'ADMIN' && p.cargo !== 'ADMIN') { const ec = el('button', 'btn big', '👁️ Entrar como ' + primeiroNome(p.nome) + ' (ver o app dela)'); ec.type = 'button'; ec.style.marginTop = '6px'; ec.addEventListener('click', () => entrarComoUI(p)); o.append(ec); }
+  $('sheet').classList.remove('hide'); setTimeout(() => nm.focus(), 60);
+}
+let ADM_BACK = null;
+function entrarComoUI(p) {
+  rodar('entrarComo', [S.token, p.usuario], (s) => {
+    ADM_BACK = S; S = s; if (!S.comoAdm) S.comoAdm = { usuario: ADM_BACK.usuario, nome: ADM_BACK.nome };
+    try { sessionStorage.setItem('amorata_como', '1'); } catch (e) {}
+    if (!loja || S.lojas.indexOf(loja) < 0) loja = S.lojas[0];
+    fechar(); document.querySelectorAll('.tc, #det, #gate').forEach((x) => x.remove()); HUB.k = '';
+    abrir(); faixaComo_();
+  });
+}
+function faixaComo_() {
+  if (!S || !S.comoAdm) return; const o = $('faixa-como'); if (o) o.remove();
+  const b = el('div'); b.id = 'faixa-como'; b.style.cssText = 'position:fixed;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom));z-index:9960;display:flex;justify-content:center;pointer-events:none';
+  const c = el('div'); c.style.cssText = 'pointer-events:auto;background:#7d0f4b;color:#fff;border-radius:999px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92%;font-size:14px';
+  c.append(el('span', '', '👁️ Vendo como ' + primeiroNome(S.nome))); const v = el('button', '', 'Voltar'); v.type = 'button'; v.style.cssText = 'background:#fff;color:#7d0f4b;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-family:inherit';
+  v.addEventListener('click', voltarAdm_); c.append(v); b.append(c); document.body.append(b);
+}
+function voltarAdm_() {
+  const o = $('faixa-como'); if (o) o.remove(); try { sessionStorage.removeItem('amorata_como'); } catch (e) {}
+  document.querySelectorAll('.tc, #det, #gate').forEach((x) => x.remove()); HUB.k = '';
+  if (ADM_BACK) { S = ADM_BACK; ADM_BACK = null; if (!loja || S.lojas.indexOf(loja) < 0) loja = S.lojas[0]; abrir(); }
+  else { try { const g = JSON.parse(localStorage.getItem('amorata_fila') || 'null'); if (g) { S = g; abrir(); return; } } catch (e) {} sair(''); }
 }
 function mostrarSenha(x) {
   $('sh-t').textContent = 'Acesso de ' + primeiroNome(x.nome); $('sh-s').textContent = 'Essa senha aparece só agora. No primeiro acesso ela cria a própria senha.';
