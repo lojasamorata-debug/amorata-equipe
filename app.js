@@ -1785,7 +1785,8 @@ function registrarConv(c, cb) {
   $('sh-t').textContent = 'Conversa com ' + primeiroNome(c.nome); $('sh-s').textContent = 'Anote o que foi combinado. Fica no histórico da consultora (só a gerência vê).';
   const o = $('sh-o'); o.replaceChildren();
   const tx = el('textarea'); tx.placeholder = 'Ex.: combinamos objetivo de 5 vendas hoje e convidar toda cliente para provar.'; tx.maxLength = 1000; tx.style.minHeight = '110px'; o.append(tx);
-  const ok = el('button', 'btn pri big', 'Salvar conversa'); ok.addEventListener('click', () => { ok.disabled = true; rodar('registrarConversa', [S.token, c.loja, c.nome, tx.value], () => { fechar(); toast('Conversa registrada 📝'); if (cb) cb(); else carregarInicio(); }, () => { ok.disabled = false; }); }); o.append(ok);
+  const px = el('input'); px.type = 'date'; { const d7 = new Date(Date.now() + 7 * 864e5); px.value = d7.getFullYear() + '-' + String(d7.getMonth() + 1).padStart(2, '0') + '-' + String(d7.getDate()).padStart(2, '0'); } const pl = el('label', 'sub'); pl.style.cssText = 'display:block;margin:8px 0'; pl.append('Próxima conversa (o app te lembra nesse dia)', px); px.style.cssText = 'display:block;width:100%;margin-top:4px'; o.append(pl);
+  const ok = el('button', 'btn pri big', 'Salvar conversa'); ok.addEventListener('click', () => { ok.disabled = true; rodar('registrarConversa', [S.token, c.loja, c.nome, tx.value, px.value], () => { fechar(); toast('Conversa registrada 📝'); if (cb) cb(); else carregarInicio(); }, () => { ok.disabled = false; }); }); o.append(ok);
   const hist = el('div'); o.append(hist);
   rodar('conversasDe', [S.token, c.loja, c.nome], (l) => { l.slice(0, 3).forEach((x) => { const d = el('div', 'coment', x.texto); d.append(el('span', '', x.quando + ' · ' + x.por)); hist.append(d); }); });
   const fc = el('button', 'btn big', 'Cancelar'); fc.addEventListener('click', fechar); o.append(fc);
@@ -2200,10 +2201,11 @@ function desenharChegou_(b) {
     const av = el('div', 'card'); av.style.cssText = 'margin:0 0 10px;background:var(--accent);color:#fff'; av.append(el('b', '', r.novidades.length ? '📦 ' + r.pecas + ' peças novas em ' + r.novidades.length + ' modelos' : '📦 Nada novo chegou nesse período'), el('div', '', r.novidades.length ? r.totalClientes + ' clientes compram essas categorias no tamanho que chegou' : 'Tente um período maior.')); b.append(av);
     if (!r.novidades.length) return;
     const nv = el('details'); nv.append(el('summary', '', 'Ver as novidades (' + r.novidades.length + ')')); r.novidades.forEach((o) => { const c = el('div', 'card'); c.style.cssText = 'margin:6px 0;padding:10px 12px'; const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px'; h.append(el('b', '', o.nome), el('b', '', o.preco ? brl_(o.preco) : '')); c.append(h, el('div', 'sub', o.cat + ' · ' + o.qt + ' peças · ' + o.tams.join(' · ') + (o.cores.length ? ' · ' + o.cores.slice(0, 3).join(', ').toLowerCase() : '') + ' · ' + o.origem + ' ' + o.data.slice(8, 10) + '/' + o.data.slice(5, 7))); nv.append(c); }); b.append(nv);
-    const cats = {}; r.clientes.forEach((c) => c.cats.forEach((k) => { cats[k] = (cats[k] || 0) + 1; })); let filtro = '';
+    const cats = {}; r.clientes.forEach((c) => c.cats.forEach((k) => { cats[k] = (cats[k] || 0) + 1; })); let filtro = ''; const nmEu = String(r.nomeEu || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), minha = (c) => String(c.vend || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === nmEu; let soMinhas = S.cargo === 'VENDEDORA' && r.clientes.some(minha);
+    if (S.cargo === 'VENDEDORA') { const sm = el('div', 'rs-chips'); [[true, 'Minhas clientes (' + r.clientes.filter(minha).length + ')'], [false, 'Todas da loja']].forEach(([v, t]) => { const x = el('button', soMinhas === v ? 'on' : '', t); x.type = 'button'; x.addEventListener('click', () => { soMinhas = v; [...sm.children].forEach((y) => y.classList.toggle('on', y === x)); pinta(); }); sm.append(x); }); b.append(sm); }
     b.append(el('div', 'sub', 'Clientes para avisar (' + r.totalClientes + (r.totalClientes > r.clientes.length ? ', mostrando ' + r.clientes.length : '') + ')'));
     const fl = el('div'); fl.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px'; const lst = el('div');
-    const pinta = () => { lst.replaceChildren(); r.clientes.filter((c) => !filtro || c.cats.indexOf(filtro) >= 0).forEach((c) => { const k = el('div', 'card'); k.style.cssText = 'margin:0 0 8px;padding:10px 12px' + (c.avisada ? ';opacity:.6' : '');
+    const pinta = () => { lst.replaceChildren(); r.clientes.filter((c) => (!filtro || c.cats.indexOf(filtro) >= 0) && (!soMinhas || minha(c))).forEach((c) => { const k = el('div', 'card'); k.style.cssText = 'margin:0 0 8px;padding:10px 12px' + (c.avisada ? ';opacity:.6' : '');
       const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px'; h.append(el('b', '', c.nome), el('span', 'sub', c.vend ? 'cliente da ' + c.vend : '')); k.append(h, el('div', 'sub', 'compra ' + c.cats.join(', ').toLowerCase() + (c.tams.length ? ' · veste ' + c.tams.join(' / ') : '') + ' · última compra ' + c.ult.slice(8, 10) + '/' + c.ult.slice(5, 7)), el('div', '', '✨ ' + c.por));
       const bt = el('div'); bt.style.cssText = 'display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px';
       const wa = el('button', c.avisada ? 'btn' : 'btn pri', c.avisada ? '✅ Avisada ' + c.avisada : '💬 Avisar no WhatsApp'), pl = el('button', 'btn', 'Pular');
@@ -3679,10 +3681,11 @@ async function audPDF(r) {
 // ---------- 🧭 nova organização: 5 casas por cargo, "Precisa de você" no Hoje, configurações na foto e busca ----------
 const HUB = { k: '' };
 const novoNav_ = () => !!S && ['VENDEDORA', 'GERENTE', 'ADMIN'].indexOf(S.cargo) >= 0;
-const HUB_X = { looks: ['Looks prontos (teste)', 'monte e mande looks para a cliente', 'cb', () => abrirLooks()], chegou: ['Chegou mercadoria (teste)', 'novidades e clientes para avisar', 'cb', () => abrirChegou()], pdesc: ['Promoções e defeitos', 'peças liberadas para desconto', 'cb', () => abrirDescontos()], anotar: ['Anotar cliente', 'lista de desejos e retorno', 'mural', () => anotarCliente('', '', 3)], estq: ['Estoque', 'tem na loja? e nas outras?', 'est', () => abrirEstoqueFila()], filas: ['Filas ao vivo', 'todas as lojas', 'fila', () => irAba_('fila')],
+const HUB_X = { looks: ['Looks prontos (teste)', 'monte e mande looks para a cliente', 'cb', () => abrirLooks()], chegou: ['Chegou mercadoria', 'novidades e as clientes para avisar', 'est', () => abrirChegou()], pdesc: ['Promoções e defeitos', 'peças liberadas para desconto', 'cb', () => abrirDescontos()], anotar: ['Anotar cliente', 'lista de desejos e retorno', 'mural', () => anotarCliente('', '', 3)], estq: ['Estoque', 'tem na loja? e nas outras?', 'est', () => abrirEstoqueFila()], filas: ['Filas ao vivo', 'todas as lojas', 'fila', () => irAba_('fila')],
   gesc: ['Escala e folgas', 'dias de trabalho, folgas e feriados', 'dia', () => gSub_('sg-esc')], gmet: ['Lançar metas', 'meta do mês de cada consultora', 'meta', () => gSub_('sg-met')], gck: ['Tarefas da loja', 'checklist do dia', 'gest', () => gSub_('sg-ck')], gimp: ['Vendas e fechamento', 'importar do USE e fechar o dia', 'rel', () => gSub_('sg-imp')],
   gpla: ['Planos de evolução', 'objetivos e conversas com cada uma', 'pde', () => gSub_('sg-pla')], geq: ['Cadastro da equipe', 'pessoas, banco de horas e treinos', 'avat', () => gSub_('sg-eq')], gtudo: ['Mais da gestão', 'comunicados, conquistas, prêmios', 'gest', () => irAba_('gest')],
   rgeral: ['Resultados da loja', 'visão geral e cada vendedora', 'rel', () => { RSV.sec = 'geral'; abrirHub('resultados'); }], rperdas: ['Perdas e horários de pico', 'motivos, horários, o que procuravam', 'res', () => { RSV.sec = 'perdas'; abrirHub('resultados'); }], rprod: ['Produtos', 'mais vendidos, acabando e parados', 'prod', () => { RSV.sec = 'prod'; abrirHub('resultados'); }], rpdf: ['Relatório em PDF', 'para a reunião', 'rel', () => { RSV.sec = 'pdf'; abrirHub('resultados'); }],
+  transf: ['Transferências sugeridas', 'peça parada aqui e vendendo em outra loja', 'forn', () => abrirTransferencias()],
   mesc: ['Minha escala', 'meus dias de trabalho e folgas', 'dia', () => abrirNoDia_('me')], mpla: ['Meu plano de evolução', 'o que combinei com a gerente', 'pde', () => abrirNoDia_('plano-card')] };
 function gSub_(id) { if (novoNav_() && S.cargo !== 'VENDEDORA') { EQS.sec = id.replace('sg-', ''); abrirHub('equipe'); return; } HUB.k = ''; mudarAba('gest'); document.body.classList.add('g-foco'); setTimeout(() => { const b = $(id); if (b) b.click(); const gl = $('g-loja'); if (gl && gl.parentElement) gl.parentElement.classList.toggle('g-um', gl.options.length <= 1); }, 60); }
 let VOLTA = null;
@@ -3692,18 +3695,18 @@ function abrirNoDia_(id) { if (novoNav_() && S.cargo === 'VENDEDORA') { EUS.sec 
 function hubsDoCargo_() {
   if (!S) return null;
   if (S.cargo === 'VENDEDORA') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['eu', 'Eu', 'eu']],
-    hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq']]] },
+    hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq', 'chegou']]] },
       resultados: { t: 'Resultados', s: 'meu mês', g: [['Meu mês', ['meta', 'pde']]] },
       eu: { t: 'Eu', s: 'minha rotina e meu crescimento', g: [['Minha rotina', ['mesc', 'mpla', 'mural']], ['Crescer', ['apr']], ['Meu RH', ['rh']]] } } };
   if (S.cargo === 'GERENTE') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest']],
-    hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq', 'chegou', 'looks']]] },
+    hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq', 'chegou', 'transf', 'looks']]] },
       resultados: { t: 'Resultados', s: 'todos os números da loja', g: [['Números', ['rgeral', 'rperdas', 'rprod', 'rpdf', 'meta']], ['Fechamento', ['gimp']]] },
       equipe: { t: 'Equipe', s: 'organizar e acompanhar', g: [['Organizar', ['gesc', 'gmet', 'gck', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde', 'aud', 'sac', 'rh']], ['Mais', ['geq', 'gtudo']]] } } };
   return { nav: [['casa', 'Hoje', 'ini'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest'], ['controle', 'Controle', 'ctl']],
     hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'cb']], ['Venda', ['pv']], ['Peças', ['estq']]] },
       resultados: { t: 'Resultados', s: 'rede e lojas', g: [['Números', ['rgeral', 'rperdas', 'rprod', 'rpdf', 'meta']], ['Ao vivo', ['filas']], ['Fechamento', ['gimp']]] },
       equipe: { t: 'Equipe', s: 'pessoas e comunicação', g: [['Organizar', ['gesc', 'gmet', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde']], ['Mais', ['geq', 'gtudo']]] },
-      controle: { t: 'Controle', s: 'só a administração vê', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv']], ['Compras', ['forn']], ['Sistema', ['sd']]] } } };
+      controle: { t: 'Controle', s: 'só a administração vê', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv']], ['Compras', ['forn', 'transf']], ['Sistema', ['sd']]] } } };
 }
 function abrirHub(k) {
   const H = hubsDoCargo_(); if (!H) return;
@@ -3803,7 +3806,7 @@ function abrirPessoa_(c0, per0) {
       if (!p.objetivos.length) cd.append(el('div', 'sub', '🌱 Nenhum objetivo combinado neste mês ainda.'));
       p.objetivos.forEach((o) => { const d = linhaObj(o, r.tipos); d.style.cursor = 'pointer'; d.addEventListener('click', () => escolher(primeiroNome(p.nome), 'Objetivo', [].concat(o.tipo === 'livre' && !o.ok ? [['✅ Marcar como atingido', 'ok', () => { fechar(); rodar('mudarObjetivo', [S.token, r.loja, o.id, 'ATINGIDO'], (x) => { PLA = x; desPlano(x); }); }]] : [], [['🗑️ Remover objetivo', '', () => { fechar(); rodar('mudarObjetivo', [S.token, r.loja, o.id, 'REMOVIDO'], (x) => { PLA = x; desPlano(x); }); }]]))); cd.append(d); });
       if (p.anteriores && p.anteriores.length) cd.append(el('div', 'sub', 'Mês passado: ' + p.anteriores.filter((o) => o.ok).length + ' de ' + p.anteriores.length + ' objetivos atingidos'));
-      if (p.ultimaConversa) cd.append(el('div', 'sub', '📝 Última conversa (' + p.ultimaConversa.quando + ', ' + p.ultimaConversa.por + '): ' + p.ultimaConversa.texto));
+      if (p.ultimaConversa) cd.append(el('div', 'sub', 'Última conversa (' + p.ultimaConversa.quando + ', ' + p.ultimaConversa.por + '): ' + p.ultimaConversa.texto + (p.ultimaConversa.proxima ? ' · próxima conversa em ' + isoBR(p.ultimaConversa.proxima).slice(0, 5) : '')));
       const a = el('div', 'acs'), nb = el('button', 'btn sm pri', '+ Objetivo'), cv = el('button', 'btn sm', '📝 Registrar conversa'); nb.type = cv.type = 'button';
       nb.addEventListener('click', () => novoObjetivo(p, desPlano)); cv.addEventListener('click', () => registrarConv({ loja: r.loja, nome: p.nomeCompleto }, planoDe));
       if (p.objetivos.length >= 3) nb.disabled = true; a.append(nb, cv); cd.append(a);
@@ -3972,6 +3975,9 @@ function jogoCard_(box) {
     const pos = el('div', 'jg-lg'); pos.append(el('b', 'jg-pos p' + e.pos, e.pos + 'º'), el('small', '', 'na liga'));
     top.append(of, xp, pos); c.append(top);
     const meta = 100, pr = Math.min(1, (e.xpHoje || 0) / meta), bar = el('div', 'jg-bar'), i = el('i'); i.style.width = Math.round(pr * 100) + '%'; bar.append(i);
+    const ms = e.missoes || []; if (ms.length) { const mb = el('div', 'jg-mis'); mb.append(el('div', 'jg-mt', 'Missões de hoje · ' + ms.filter((m) => m.ok).length + ' de 3'));
+      ms.forEach((m) => { const d = el('div', 'jg-m' + (m.ok ? ' ok' : '')), pr = Math.min(1, (m.atual || 0) / (m.alvo || 1)), b2 = el('div', 'jg-mb'), i2 = el('i'); i2.style.width = Math.round(pr * 100) + '%'; b2.append(i2); const tx = el('div', 'jg-mtx'); tx.append(el('span', '', m.txt), el('small', '', m.ok ? 'feita · +20 amoras' : (m.alvo > 1 ? Math.min(m.atual, m.alvo) + ' de ' + m.alvo : 'ainda não'))); d.append(el('span', 'jg-ck', m.ok ? '✓' : ''), tx, b2); mb.append(d); });
+      if (ms.every((m) => m.ok)) mb.append(el('div', 'jg-sub', 'As 3 missões feitas: +30 amoras de bônus!')); c.append(mb); }
     c.append(bar, el('div', 'jg-sub', e.hojeOk ? (pr >= 1 ? 'Meta de amoras de hoje batida! ' + amoras_(e.xpHoje) : xpFmt_(e.xpHoje) + ' de ' + meta + ' amoras hoje · a sequência de hoje está garantida') : 'Faça uma venda pela fila hoje para não perder a sequência'));
     try { const k = 'amorata_xp_' + S.usuario + '_' + r.semana.de, ant = +localStorage.getItem(k) || 0; if (e.xp > ant) { if (ant > 0) { const pop = el('div', 'jg-pop', '+' + amoras_(e.xp - ant)); c.append(pop); setTimeout(() => pop.remove(), 2200); } localStorage.setItem(k, String(e.xp)); } } catch (x) {} });
 }
@@ -4005,11 +4011,28 @@ function secLigaRede_(box) {
     (r.lojas || []).forEach((x) => { const d = el('button', 'jg-li jg-btn'); d.type = 'button'; const nm = el('div', 'jg-nm'); nm.append(el('b', '', x.loja), el('small', '', x.pessoas + ' pessoas · líder ' + (x.lider ? primeiroNome(tcN(x.lider.nome)) : '—') + ' · sequência média ' + x.sequencia + ' dias'));
       const ic = el('span', 'jg-lj-ic'); ic.append(amoraIc_()); d.append(el('b', 'jg-pos p' + x.pos, String(x.pos)), ic, nm, el('span'), el('b', 'jg-pts', amoras_(x.media)));
       d.addEventListener('click', () => { JOGO.loja = x.loja; carregarJogo_(() => abrirHub('resultados'), true); RSV.sec = 'liga'; }); l.append(d); });
-    box.append(l, el('div', 'jg-nota', 'A posição das lojas usa a média de amoras por pessoa, para comparar equipes de tamanhos diferentes. Toque numa loja para ver a liga dela.'));
+    const rsb = el('button', 'btn pri big', 'Resumo da semana para o grupo'); rsb.type = 'button'; rsb.style.cssText = 'width:100%;margin:12px 0 0'; rsb.addEventListener('click', () => { rsb.disabled = true; rsb.textContent = 'Montando o resumo…'; rodar('resumoSemana', [S.token], (txt) => { rsb.disabled = false; rsb.textContent = 'Resumo da semana para o grupo'; compartilharTexto_('Resumo da semana', txt); }, () => { rsb.disabled = false; rsb.textContent = 'Resumo da semana para o grupo'; }); });
+    box.append(l, rsb, el('div', 'jg-nota', 'A posição das lojas usa a média de amoras por pessoa, para comparar equipes de tamanhos diferentes. Toque numa loja para ver a liga dela.'));
     box.append(el('div', 'hub-lb', 'Destaques da rede')); const t = el('div', 'jg-liga');
     (r.destaques || []).forEach((p, i) => { const d = el('div', 'jg-li'), av = avatar(p.foto, p.nome); av.classList.add('jg-av'); const nm = el('div', 'jg-nm'); nm.append(el('b', '', primeiroNome(tcN(p.nome))), el('small', '', p.loja));
       const of = el('div', 'jg-of sm'); of.append(chama_(p.ofensiva), el('b', '', String(p.ofensiva))); d.append(el('b', 'jg-pos p' + (i + 1), String(i + 1)), av, nm, of, el('b', 'jg-pts', amoras_(p.xp))); t.append(d); });
     box.append(t); });
+}
+// 📤 compartilhar texto pronto (WhatsApp, copiar)
+function compartilharTexto_(titulo, txt) {
+  escolher(titulo, txt, [['Abrir no WhatsApp', 'pri', () => { fechar(); window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }], ['Copiar texto', '', async () => { try { await navigator.clipboard.writeText(txt); toast('Copiado'); } catch (e) { toast('Não deu para copiar neste aparelho.'); } fechar(); }]].concat(navigator.share ? [['Compartilhar…', '', () => { fechar(); navigator.share({ title: titulo, text: txt }).catch(() => {}); }]] : []));
+}
+// 🔁 transferências sugeridas: peça parada numa loja e vendendo em outra
+function abrirTransferencias() {
+  abrirDet('Transferências sugeridas', (b) => { b.replaceChildren(el('div', 'sub', 'Cruzando o estoque das lojas com as vendas dos últimos 30 dias…'));
+    rodar('transferenciasSugeridas', [S.token], (l) => { b.replaceChildren(el('div', 'sub', 'Peças com 2 ou mais no estoque e nenhuma venda em 30 dias numa loja, que venderam 2 ou mais na outra loja e estão acabando lá.'));
+      if (!l.length) { b.append(el('div', 'card', 'Nenhuma transferência sugerida agora.')); return; }
+      const G = {}; l.forEach((x) => { (G[x.de + ' → ' + x.para] = G[x.de + ' → ' + x.para] || []).push(x); });
+      Object.keys(G).sort((a, c) => G[c].length - G[a].length).forEach((k) => { b.append(el('div', 'hub-lb', 'De ' + k.replace(' → ', ' para ') + ' (' + G[k].length + ')')); const c = el('div', 'card');
+        G[k].forEach((x) => { const r = el('div', 'tr-li'); const t = el('div'); t.append(el('b', '', tcN(x.nome)), el('small', '', 'ref ' + x.ref + ' · parada: ' + x.parado + ' na ' + x.de + ' · vendeu ' + x.vendeu + ' na ' + x.para + ' (tem ' + x.saldoDestino + ')')); r.append(t, el('b', 'tr-q', 'mandar ' + x.sugestao)); c.append(r); }); b.append(c); });
+      const txt = Object.keys(G).map((k) => '🔁 ' + k + '\n' + G[k].map((x) => '• ' + tcN(x.nome) + ' (ref ' + x.ref + '): mandar ' + x.sugestao).join('\n')).join('\n\n');
+      const sh = el('button', 'btn pri big', 'Mandar a lista para as lojas'); sh.type = 'button'; sh.style.cssText = 'width:100%;margin-top:12px'; sh.addEventListener('click', () => compartilharTexto_('Transferências sugeridas', txt)); b.append(sh);
+    }, (e) => b.replaceChildren(el('div', 'aviso-meta', String((e && e.message) || e)))); });
 }
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
