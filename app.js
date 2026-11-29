@@ -7481,8 +7481,7 @@ function cardResumoVoz_(box, tit) {
   const toca = () => { if (RVOZ_ON) { speechSynthesis.cancel(); RVOZ_ON = false; play.textContent = '▶'; c.classList.remove('on'); return; }
     if (RVOZ) { falar(RVOZ.texto); return; } play.textContent = '…'; rodar('resumoVoz', [S.token], (r) => { RVOZ = r; play.textContent = '▶'; txt.textContent = r.texto; falar(r.texto); }, () => { play.textContent = '▶'; }); };
   play.addEventListener('click', toca);
-  if (!RVOZ) rodar('resumoVoz', [S.token], (r) => { RVOZ = r; if (txt.isConnected) txt.textContent = r.texto; }, () => {});
-  else txt.textContent = RVOZ.texto;
+  if (RVOZ) txt.textContent = RVOZ.texto; else txt.textContent = 'Toque no play pra ouvir o resumo da rede.';
 }
 
 // ========== 🏅 (17) meu nível ==========
