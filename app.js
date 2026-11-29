@@ -3954,24 +3954,26 @@ const confirma_ = (texto, botao) => dlg_(texto, '', false, botao || 'Confirmar')
   const go = () => { varre(document.body); try { new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') { const p = m.target.parentElement; if (p && p.matches && p.matches(SEL)) limpa(p); continue; } if (m.target && m.target.matches && m.target.matches(SEL)) limpa(m.target); m.addedNodes.forEach((x) => varre(x)); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {} };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
-// 🎮 jogo da equipe: XP da semana, sequência de dias com venda e liga da loja (dados vêm todos do servidor: jogo())
+// 🎮 jogo da equipe: amoras (pontos) da semana, sequência de dias com venda e liga da loja (dados vêm todos do servidor: jogo())
 const JOGO = { r: null, t: 0, ld: false, loja: '' };
 function carregarJogo_(cb, forcar) { if (!S || !novoNav_()) return; if (!forcar && JOGO.r && Date.now() - JOGO.t < 120000) { cb && cb(JOGO.r); return; } JOGO.cbs = JOGO.cbs || []; if (cb) JOGO.cbs.push(cb); if (JOGO.ld) return; JOGO.ld = true;
   google.script.run.withSuccessHandler((r) => { JOGO.ld = false; JOGO.r = r; JOGO.t = Date.now(); JOGO.cbs.splice(0).forEach((f) => { try { f(r); } catch (e) {} }); }).withFailureHandler(() => { JOGO.ld = false; JOGO.cbs = []; }).jogo(S.token, JOGO.loja || ''); }
 const xpFmt_ = (n) => new Intl.NumberFormat('pt-BR').format(Math.round(n || 0));
+const amoras_ = (n) => (Math.round(n || 0) === 1 ? '1 amora' : xpFmt_(n) + ' amoras');
+const amoraIc_ = () => { const s = el('span', 'amora-ic'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c.5-2 2-3 4-3-1 1.5-2 2.5-4 3z" fill="#2ca24f"/><g fill="currentColor"><circle cx="9" cy="10" r="2.6"/><circle cx="14.2" cy="10" r="2.6"/><circle cx="6.6" cy="14.4" r="2.6"/><circle cx="11.6" cy="14.4" r="2.6"/><circle cx="16.6" cy="14.4" r="2.6"/><circle cx="9" cy="18.6" r="2.6"/><circle cx="14.2" cy="18.6" r="2.6"/></g></svg>'; return s; };
 const chama_ = (n) => { const s = el('span', 'chama' + (n ? '' : ' off')); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>'; return s; };
 function jogoCard_(box) {
   const c = el('button', 'jg-card'); c.type = 'button'; c.append(el('div', 'sub', 'Carregando a sua semana…')); box.append(c);
   c.addEventListener('click', () => { RSV.sec = 'liga'; abrirHub('resultados'); });
   carregarJogo_((r) => { if (!c.isConnected) return; c.replaceChildren(); const e = r.eu;
-    if (!e) { const t = (r.liga || []).slice(0, 3); c.append(el('div', 'jg-t', 'Liga da semana · ' + r.loja)); const l = el('div', 'jg-top'); t.forEach((p) => { const d = el('div'); d.append(el('b', 'jg-pos p' + p.pos, String(p.pos)), el('span', '', primeiroNome(p.nome)), el('small', '', xpFmt_(p.xp) + ' XP')); l.append(d); }); c.append(l); return; }
+    if (!e) { const t = (r.liga || []).slice(0, 3); c.append(el('div', 'jg-t', 'Liga da semana · ' + r.loja)); const l = el('div', 'jg-top'); t.forEach((p) => { const d = el('div'); d.append(el('b', 'jg-pos p' + p.pos, String(p.pos)), el('span', '', primeiroNome(p.nome)), el('small', '', amoras_(p.xp))); l.append(d); }); c.append(l); return; }
     const top = el('div', 'jg-row'), of = el('div', 'jg-of'); of.append(chama_(e.ofensiva), el('b', '', String(e.ofensiva)), el('small', '', e.ofensiva === 1 ? 'dia seguido' : 'dias seguidos'));
-    const xp = el('div', 'jg-xp'); xp.append(el('b', '', xpFmt_(e.xp)), el('small', '', 'XP na semana'));
+    const xp = el('div', 'jg-xp'); xp.append(amoraIc_(), el('b', '', xpFmt_(e.xp)), el('small', '', 'amoras na semana'));
     const pos = el('div', 'jg-lg'); pos.append(el('b', 'jg-pos p' + e.pos, e.pos + 'º'), el('small', '', 'na liga'));
     top.append(of, xp, pos); c.append(top);
     const meta = 100, pr = Math.min(1, (e.xpHoje || 0) / meta), bar = el('div', 'jg-bar'), i = el('i'); i.style.width = Math.round(pr * 100) + '%'; bar.append(i);
-    c.append(bar, el('div', 'jg-sub', e.hojeOk ? (pr >= 1 ? 'Meta de XP de hoje batida! ' + xpFmt_(e.xpHoje) + ' XP' : xpFmt_(e.xpHoje) + ' de ' + meta + ' XP hoje · a sequência de hoje está garantida') : 'Faça uma venda pela fila hoje para não perder a sequência'));
-    try { const k = 'amorata_xp_' + S.usuario + '_' + r.semana.de, ant = +localStorage.getItem(k) || 0; if (e.xp > ant) { if (ant > 0) { const pop = el('div', 'jg-pop', '+' + xpFmt_(e.xp - ant) + ' XP'); c.append(pop); setTimeout(() => pop.remove(), 2200); } localStorage.setItem(k, String(e.xp)); } } catch (x) {} });
+    c.append(bar, el('div', 'jg-sub', e.hojeOk ? (pr >= 1 ? 'Meta de amoras de hoje batida! ' + amoras_(e.xpHoje) : xpFmt_(e.xpHoje) + ' de ' + meta + ' amoras hoje · a sequência de hoje está garantida') : 'Faça uma venda pela fila hoje para não perder a sequência'));
+    try { const k = 'amorata_xp_' + S.usuario + '_' + r.semana.de, ant = +localStorage.getItem(k) || 0; if (e.xp > ant) { if (ant > 0) { const pop = el('div', 'jg-pop', '+' + amoras_(e.xp - ant)); c.append(pop); setTimeout(() => pop.remove(), 2200); } localStorage.setItem(k, String(e.xp)); } } catch (x) {} });
 }
 function secLiga_(box) {
   box.append(el('div', 'hub-lb', 'Carregando a liga…'));
@@ -3979,10 +3981,10 @@ function secLiga_(box) {
     if (S.cargo === 'ADMIN' && r.lojas) { const ch = el('div', 'rs-chips'); r.lojas.forEach((l) => { const b = el('button', l === r.loja ? 'on' : '', l); b.type = 'button'; b.addEventListener('click', () => { JOGO.loja = l; carregarJogo_(() => abrirHub('resultados'), true); }); ch.append(b); }); box.append(ch); }
     box.append(el('div', 'hub-lb', 'Liga da ' + r.loja + ', de ' + de + ' a ' + ate));
     const l = el('div', 'jg-liga'); (r.liga || []).forEach((p) => { const d = el('div', 'jg-li' + (r.eu && p.usuario === r.eu.usuario ? ' eu' : '')); const av = avatar(p.foto, p.nome); av.classList.add('jg-av');
-      const nm = el('div', 'jg-nm'); nm.append(el('b', '', primeiroNome(p.nome) + (r.eu && p.usuario === r.eu.usuario ? ' (você)' : '')), el('small', '', (() => { const P = p.partes || {}, f = [['vendas', (P.vendas || 0) + (P.fila || 0)], ['online', P.online || 0], ['metas do dia', P.meta || 0], ['retornos', P.retornos || 0]].filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); return f.length ? 'mais XP com ' + f.slice(0, 2).map((x) => x[0]).join(' e ') : 'ainda sem XP nesta semana'; })()));
+      const nm = el('div', 'jg-nm'); nm.append(el('b', '', primeiroNome(p.nome) + (r.eu && p.usuario === r.eu.usuario ? ' (você)' : '')), el('small', '', (() => { const P = p.partes || {}, f = [['vendas', (P.vendas || 0) + (P.fila || 0)], ['online', P.online || 0], ['metas do dia', P.meta || 0], ['retornos', P.retornos || 0]].filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); return f.length ? 'mais amoras com ' + f.slice(0, 2).map((x) => x[0]).join(' e ') : 'ainda sem amoras nesta semana'; })()));
       const of = el('div', 'jg-of sm'); of.append(chama_(p.ofensiva), el('b', '', String(p.ofensiva)));
-      d.append(el('b', 'jg-pos p' + p.pos, String(p.pos)), av, nm, of, el('b', 'jg-pts', xpFmt_(p.xp) + ' XP')); l.append(d); }); box.append(l);
-    box.append(el('div', 'hub-lb', 'Como ganhar XP')); const g = el('div', 'jg-regras'); (r.regras || []).forEach(([t, x]) => { const d = el('div'); d.append(el('span', '', t), el('b', '', '+' + x + ' XP')); g.append(d); }); box.append(g);
+      d.append(el('b', 'jg-pos p' + p.pos, String(p.pos)), av, nm, of, el('b', 'jg-pts', amoras_(p.xp))); l.append(d); }); box.append(l);
+    box.append(el('div', 'hub-lb', 'Como ganhar amoras')); const g = el('div', 'jg-regras'); (r.regras || []).forEach(([t, x]) => { const d = el('div'); d.append(el('span', '', t), el('b', '', '+' + amoras_(x))); g.append(d); }); box.append(g);
     box.append(el('div', 'jg-nota', 'A sequência conta os dias de trabalho seguidos com pelo menos uma venda pela fila. Dia de folga não quebra. A liga recomeça toda segunda-feira.')); });
 }
 // 🔎 busca: tela, cliente ou peça
