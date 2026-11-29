@@ -261,6 +261,14 @@ html, body, .wrap, #det { overscroll-behavior-y: contain; }
 .ag-it > div { min-width:0; flex:1; } .ag-it b { font-weight:600; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ag-it small { display:block; color:var(--muted); font-size:12px; } .ag-it .e { font-size:20px; width:26px; text-align:center; flex:none; } .ag-it .a { margin-left:auto; color:var(--accent); font-weight:700; font-size:13px; white-space:nowrap; flex:none; }
 .ag-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; cursor:pointer; } .ag-chips { display:flex; gap:6px; } .ag-chips .chip { flex:1; text-align:center; border-radius:12px; padding:8px 2px; background:var(--bg); } .ag-chips b { display:block; font-size:20px; } .ag-chips span { font-size:12px; color:var(--muted); }
 .ag-warn { margin-top:10px; background:var(--warnbg); color:var(--warn); border-radius:10px; padding:8px 10px; font-size:13px; font-weight:600; }
+.nm-link { color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.ps-k { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .ps-k div { background:var(--card,#fff); border:1px solid var(--line,#e4e1da); border-radius:12px; padding:9px 11px; } .ps-k small { display:block; font-size:12px; color:var(--muted,#6b6862); } .ps-k b { font-size:17px; } .ps-k em { font-style:normal; font-size:12px; font-weight:600; display:block; }
+.ps-k small.onl-t { color:#1d5f8a; } :root[data-theme="dark"] .ps-k small.onl-t { color:#9cc7e6; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ps-k small.onl-t { color:#9cc7e6; } }
+.ps-li { display:flex; gap:8px; font-size:14px; padding:6px 0; } .ps-dot { width:9px; height:9px; border-radius:50%; margin-top:5px; flex:none; }
+.c-ok { color:var(--ok); } .c-wa { color:var(--warn); } .c-ba { color:var(--bad); } .bg-ok { background:var(--ok); } .bg-wa { background:var(--warn); } .bg-ba { background:var(--bad); }
+.onl { --onl:#1d5f8a; border-color:#c9dcea !important; } .onl .prog { background:#e3eef6; } .onl .prog i { background:var(--onl) !important; } .onl-t { color:var(--onl,#1d5f8a); font-weight:700; font-size:12px; letter-spacing:.06em; } .ag-onl { margin-top:10px; padding-top:10px; border-top:1px solid var(--line,#efece6); --onl:#1d5f8a; } .ag-onl .ag-bar { background:#e3eef6; } .ag-onl .ag-bar i { background:#1d5f8a; } .mh-onl { margin-top:8px; padding:8px 10px; border-radius:10px; background:#e3eef6; color:#1d5f8a; font-size:14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .onl .prog, :root:not([data-theme="light"]) .ag-onl .ag-bar { background:#1d3346; } :root:not([data-theme="light"]) .mh-onl { background:#1d3346; color:#9cc7e6; } :root:not([data-theme="light"]) .onl-t { color:#9cc7e6; } }
+:root[data-theme="dark"] .onl .prog, :root[data-theme="dark"] .ag-onl .ag-bar { background:#1d3346; } :root[data-theme="dark"] .mh-onl { background:#1d3346; color:#9cc7e6; } :root[data-theme="dark"] .onl-t { color:#9cc7e6; }
 .ag-ml { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; } .ag-ml b { font-size:22px; } .ag-ml .p { font-weight:700; font-size:13px; } .ag-bar { height:8px; border-radius:4px; background:var(--accentbg); margin-top:8px; overflow:hidden; } .ag-bar i { display:block; height:100%; background:var(--ok); } .ag-bar i.y { background:var(--warn); } .ag-bar i.r { background:var(--bad); }
 .agora #pend { margin:0; } .agora .sm { font-size:12px; color:var(--muted); margin-top:6px; }
 .aq { width:20px; height:20px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font:inherit; font-size:11px; font-weight:700; line-height:1; padding:0; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; vertical-align:middle; flex:none; letter-spacing:0; text-transform:none; }
@@ -1009,7 +1017,7 @@ html.dark .ct-pg { background:var(--panel) !important }
       <div id="m-pre-box" class="hide"><h2><span>🎁 Prêmios</span><span id="m-pre-n"></span></h2><div id="m-pre"></div></div>
       <div id="m-med-box"><h2><span>🏅 Suas medalhas</span><span id="m-med-n"></span></h2><div class="medalhas" id="m-med"></div></div>
       <div id="m-lojas-box"><h2><span>Lojas</span></h2><div id="m-lojas"></div></div>
-      <div id="m-equipe-box"><h2><span>Equipe</span></h2>
+      <div id="m-equipe-box"><h2><span>Equipe</span><span class="sub" style="font-weight:500;font-size:13px">toque no nome para ver o resultado e o plano de cada uma</span></h2>
       <div class="tbl-x"><table><thead><tr><th>Consultora</th><th class="n">Vendido</th><th class="n">% meta</th><th class="n">Falta/dia</th><th class="n">Online</th><th class="n">% meta on.</th><th class="n">R$/atend.</th><th>Situação</th></tr></thead><tbody id="m-equipe"></tbody></table></div></div>
       <details class="nota-d" id="m-nota"><summary>ℹ️ Como os números são calculados</summary><div id="m-nota-t" style="margin-top:4px"></div></details>
     </div>
@@ -1618,6 +1626,7 @@ function desenharMetaHoje() {
   if (n && n <= 30) b.append(' · cerca de ' + n + (n === 1 ? ' venda' : ' vendas'));
   if (feito) { const pr = el('div', 'prog'); const i = el('i', feito >= MH.porDia ? 'ok' : ''); i.style.width = Math.min(100, feito / MH.porDia * 100) + '%'; pr.append(i); b.append(pr); b.append(el('div', 'sub', feito >= MH.porDia ? '✅ Meta de hoje batida: ' + rs(feito) + ' registrados!' : rs(feito) + ' registrados hoje · faltam ' + rs(MH.porDia - feito))); }
   b.append(el('div', 'sub', pc(MH.pct) + ' da meta do mês · ' + MH.restam + (MH.restam === 1 ? ' dia de trabalho restante' : ' dias de trabalho restantes')));
+  if (MH.metaOnline && MH.porDiaOnline > 0) { const o = el('div', 'mh-onl'); o.append('🛍️ Online hoje: ', el('b', '', rs(MH.porDiaOnline)), ' · meta online do mês ' + rs(MH.metaOnline)); b.append(o); }
 }
 // resposta imediata nos botões das pendências: trava o item, mostra "salvando" e confirma na hora
 function pendClique(x, q, fn, args, okTxt) {
@@ -2074,6 +2083,7 @@ $('b-ajuda').addEventListener('click', abrirAjudaConta_);
 function abrirAjudaConta_() {
   const op = []; let pa = null; try { pa = typeof passosAba === 'function' && aba && !(aba === 'ini' && !document.body.classList.contains('ini-res')) && aba !== 'dia' ? passosAba(aba) : null; } catch (e) {}
   if (pa && pa.length) op.push(['🧭 Como usar esta tela', 'pri', () => { fechar(); iniciarTour(pa); }]);
+  if (novoNav_()) op.push(['✨ Onde ficou cada coisa', '', () => { fechar(); setTimeout(() => avisoNovaOrg_(true), 50); }]);
   op.push(['🗺️ Tour pelo app', pa && pa.length ? '' : 'pri', () => { fechar(); iniciarTour(); }], ['📖 Guia rápido', '', () => { fechar(); mostrarGuia(true); }], ['🔑 Trocar minha senha', '', () => { fechar(); trocarSenhaUI('', false); }], ['😊 Entrar com ' + bioNome(), '', () => { fechar(); bioConfig(); }], ['🔔 Notificações', '', () => { fechar(); verNotificacoes(); }], ['⟳ Atualizar o app', '', () => { fechar(); atualizarApp(); }], ['📜 Termo de uso', '', () => { fechar(); mostrarTermo(null); }], ['🚪 Sair da conta', 'bad', () => { fechar(); $('b-sair').click(); }]);
   escolher('❓ Ajuda e conta', S ? primeiroNome(S.nome) + ' · ' + (S.cargo === 'ADMIN' ? 'administração' : cargoTxt(S.cargo).toLowerCase()) : '', op);
 }
@@ -2849,9 +2859,9 @@ function fraseMeta(c, restam) {
   return 'Bora virar o jogo, ' + n + '! ' + 'Hoje são ' + quanto + '. Uma cliente de cada vez 💪';
 }
 function cartaoOnline(c, titulo) {
-  const k = el('div', 'card meta-card'); k.style.marginTop = '8px';
+  const k = el('div', 'card meta-card onl'); k.style.marginTop = '8px';
   const on = c.online || 0, mt = c.metaOnline;
-  k.append(el('div', 'sub', titulo));
+  k.append(el('div', 'onl-t', titulo));
   if (!mt) return document.createDocumentFragment();
   { const b = el('div', 'big', rs(on)); b.append(el('small', '', ' de ' + rs(mt))); k.append(b); }
   const pr = el('div', 'prog'); const i = el('i', on >= mt ? 'ok' : ''); i.style.width = Math.min(100, on / mt * 100) + '%'; pr.append(i); k.append(pr);
@@ -2910,10 +2920,9 @@ function carregarMetas() {
     const minha = r.consultoras.find((c) => c.eu);
     if (minha) {
       if (chefe()) { eu.append(cartaoMeta(minha, 'Sua meta')); return fimMetas(r); }
-      cardsVendedora(eu, minha, r);
+      cardsVendedora(eu, minha, r); if (minha.metaOnline) eu.append(cartaoOnline(minha, '🛍️ MINHA META ONLINE'));
       const det = el('div', 'hide'); det.id = 'm-eu-det'; eu.append(det);
       det.append(cartaoMeta(minha, 'Sua meta'));
-      det.append(cartaoOnline(minha, '🛍️ Sua meta online'));
       det.append(el('div', 'motiva', r.encerrado ? (minha.pct >= 1 ? 'Meta batida no período, ' + primeiroNome(minha.nome) + '! 🏆' : 'Período encerrado com ' + pc(minha.pct) + ' da meta. Bora com tudo no próximo! 💪') : fraseMeta(minha, minha.restam != null ? minha.restam : r.restam)));
       const k = el('div', 'kpis6'); k.style.marginTop = '8px';
       const kp = (v, l) => { const d = el('div', 'kpi'); d.append(el('div', 'v', v), el('div', 'l', l)); return d; };
@@ -2935,7 +2944,7 @@ function fimMetas(r) {
     const tb = $('m-equipe'); tb.replaceChildren();
     if (!r.consultoras.length) { const tr = el('tr'); const td = el('td', 'vazio', 'Sem consultoras no painel.'); td.colSpan = 8; tr.append(td); tb.append(tr); }
     r.consultoras.forEach((c) => {
-      const tr = el('tr'); tr.append(el('td', '', c.nome + (r.lojas.length > 1 ? ' · ' + c.loja : '')), el('td', 'n', rs(c.venda)), el('td', 'n', pc(c.pct)), el('td', 'n', c.falta > 0 ? rs(c.porDia) : '—'), el('td', 'n', rs(c.online)), el('td', 'n', pc(c.pctOnline)), el('td', 'n', rs(c.fila.porAt)));
+      const tr = el('tr'), tn = el('td', 'nm-link', c.nome + (r.lojas.length > 1 ? ' · ' + c.loja : '')); if (chefe()) { tn.title = 'Ver resultado individual'; tn.addEventListener('click', () => abrirPessoa_(c, r.periodo)); } tr.append(tn, el('td', 'n', rs(c.venda)), el('td', 'n', pc(c.pct)), el('td', 'n', c.falta > 0 ? rs(c.porDia) : '—'), el('td', 'n', rs(c.online)), el('td', 'n', pc(c.pctOnline)), el('td', 'n', rs(c.fila.porAt)));
       const td = el('td'); td.append(el('span', sitCls(c.situacao), c.situacao || '—')); tr.append(td); tb.append(tr);
     });
     $('m-nota-t').textContent = 'Vendas: vendas do USE que já entraram no app (até o último dia com vendas). Meta por dia: conta só os dias de trabalho de cada consultora (escala, folgas e feriados). Em período personalizado a meta é proporcional aos dias. R$ por atendimento = venda ÷ atendimentos na fila.';
@@ -3563,9 +3572,20 @@ function desenharAgora() {
       const R = INI.rede, k = nivelCor(R.fechaPct, R.pct); box.append(tit(S.cargo === 'ADMIN' && INI.multi ? 'META DE HOJE · REDE' : R.objDes ? 'META DE HOJE · 🔥 DESAFIO' : 'META DE HOJE', 'metaLoja'));
       const c = el('div', 'ag-card'), l1 = el('div', 'ag-ml'); l1.append(el('b', '', rs(R.vendido || 0).replace(/,\d\d$/, '')), el('span', 'p ' + k, R.meta ? pc(R.pct) + (R.fechaPct != null && !INI.encerrado ? ' · no ritmo fecha em ' + pc(R.fechaPct) : '') : 'sem meta lançada')); c.append(l1);
       if (R.meta) { const bar = el('div', 'ag-bar'), f = el('i'); f.style.width = Math.min(100, Math.round((R.pct || 0) * 100)) + '%'; f.className = k; bar.append(f); c.append(bar); const fal = Math.max(0, R.meta - (R.vendido || 0)); c.append(el('div', 'sm', (R.objDes ? '✅ meta do mês batida · agora rumo à meta desafio · ' : '') + (fal ? 'faltam ' + rs(fal) : '✅ meta do dia batida'))); }
-      c.addEventListener('click', verResultados); box.append(c);
+      c.id = 'ag-meta'; onlMesHoje_(c); c.addEventListener('click', verResultados); box.append(c);
     }
   }
+}
+// 🛍️ online do mês no card da meta de hoje (gerente e administração) — busca o mês uma vez a cada 10 min
+const ONM = { t: 0, r: null, ld: false, k: '' };
+function onlMesHoje_(c) {
+  const pinta = () => { const ls = (ONM.r && ONM.r.lojas) || []; const on = ls.reduce((a, l) => a + (l.online || 0), 0), mt = ls.reduce((a, l) => a + (l.metaOnline || 0), 0); if (!mt || !c.isConnected) return; const o = c.querySelector('.ag-onl') || el('div', 'ag-onl'); o.replaceChildren();
+    const l1 = el('div', 'ag-ml'), p = on / mt; l1.append(el('span', 'onl-t', '🛍️ ONLINE NO MÊS'), el('span', 'p', pc(p))); const v = el('div'); v.append(el('b', '', rs(on).replace(/,\d\d$/, '')), el('span', 'sm', ' de ' + rs(mt).replace(/,\d\d$/, '')));
+    const bar = el('div', 'ag-bar'), f = el('i'); f.style.width = Math.min(100, Math.round(p * 100)) + '%'; bar.append(f); const rt = Math.max.apply(null, [0].concat(ls.map((l) => l.restam || 0)));
+    o.append(l1, v, bar, el('div', 'sm', on >= mt ? '✅ meta online batida' : 'faltam ' + rs(mt - on) + (rt ? ' · cerca de ' + rs((mt - on) / rt) + ' por dia' : ''))); c.append(o); };
+  const l0 = (INI && INI.lojas) || [], lj = l0.length === 1 ? l0[0].loja : S.cargo === 'ADMIN' ? 'TODAS' : (S.lojas || [])[0] || 'TODAS';
+  if (ONM.r && ONM.k === lj && Date.now() - ONM.t < 600000) { pinta(); return; } if (ONM.ld) return; ONM.ld = true;
+  google.script.run.withSuccessHandler((r) => { ONM.r = r; ONM.k = lj; ONM.t = Date.now(); ONM.ld = false; c = $('ag-meta') || c; pinta(); }).withFailureHandler(() => { ONM.ld = false; }).metas(S.token, lj, 'mes', '', '');
 }
 function abrirCart_() { mudarAba('dia'); setTimeout(() => { const c = $('cart'); if (c) { c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 250); }
 function abrirCk_() { mudarAba(casaAba_()); setTimeout(() => { const c = $('ck'); if (c) { c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 250); }
@@ -4897,19 +4917,27 @@ async function audPDF(r) {
 // ---------- 🧭 nova organização: 5 casas por cargo, "Precisa de você" no Hoje, configurações na foto e busca ----------
 const HUB = { k: '' };
 const novoNav_ = () => !!S && ['VENDEDORA', 'GERENTE', 'ADMIN'].indexOf(S.cargo) >= 0;
-const HUB_X = { looks: ['Looks prontos 🧪', 'monte e mande looks para a cliente', 'cb', () => abrirLooks()], chegou: ['Chegou mercadoria 🧪', 'novidades e clientes para avisar', 'cb', () => abrirChegou()], pdesc: ['Promoções e defeitos', 'peças liberadas para desconto', 'cb', () => abrirDescontos()], anotar: ['Anotar cliente', 'lista de desejos e retorno', 'mural', () => anotarCliente('', '', 3)], estq: ['Estoque', 'tem na loja? e nas outras?', 'est', () => abrirEstoqueFila()], filas: ['Filas ao vivo', 'todas as lojas', 'fila', () => irAba_('fila')] };
+const HUB_X = { looks: ['Looks prontos 🧪', 'monte e mande looks para a cliente', 'cb', () => abrirLooks()], chegou: ['Chegou mercadoria 🧪', 'novidades e clientes para avisar', 'cb', () => abrirChegou()], pdesc: ['Promoções e defeitos', 'peças liberadas para desconto', 'cb', () => abrirDescontos()], anotar: ['Anotar cliente', 'lista de desejos e retorno', 'mural', () => anotarCliente('', '', 3)], estq: ['Estoque', 'tem na loja? e nas outras?', 'est', () => abrirEstoqueFila()], filas: ['Filas ao vivo', 'todas as lojas', 'fila', () => irAba_('fila')],
+  gesc: ['Escala e folgas', 'dias de trabalho, folgas e feriados', 'dia', () => gSub_('sg-esc')], gmet: ['Lançar metas', 'meta do mês de cada consultora', 'meta', () => gSub_('sg-met')], gck: ['Tarefas da loja', 'checklist do dia', 'gest', () => gSub_('sg-ck')], gimp: ['Vendas e fechamento', 'importar do USE e fechar o dia', 'rel', () => gSub_('sg-imp')],
+  gpla: ['Planos de evolução', 'objetivos e conversas com cada uma', 'pde', () => gSub_('sg-pla')], geq: ['Cadastro da equipe', 'pessoas, banco de horas e treinos', 'avat', () => gSub_('sg-eq')], gtudo: ['Mais da gestão', 'comunicados, conquistas, prêmios', 'gest', () => irAba_('gest')],
+  mesc: ['Minha escala', 'meus dias de trabalho e folgas', 'dia', () => abrirNoDia_('me')], mpla: ['Meu plano de evolução', 'o que combinei com a gerente', 'pde', () => abrirNoDia_('plano-card')] };
+function gSub_(id) { HUB.k = ''; mudarAba('gest'); setTimeout(() => { const b = $(id); if (b) b.click(); }, 60); }
+function abrirNoDia_(id) { HUB.k = ''; irAba_('dia'); setTimeout(() => { const e = $(id); if (!e || e.classList.contains('hide')) { toast(id === 'plano-card' ? 'Ainda não tem plano combinado com a gerente neste mês.' : 'Ainda não tem escala cadastrada.'); return; } if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }
 function hubsDoCargo_() {
   if (!S) return null;
-  if (S.cargo === 'VENDEDORA') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['eu', 'Eu', 'pde'], ['mural', 'Mural', 'mural']],
-    hubs: { vender: { t: 'Vender', s: 'tudo da venda num lugar', g: [['Atendimento', ['cli', 'pv', 'estq', 'cb', 'anotar', 'pdesc']]] }, eu: { t: 'Eu', s: 'meu desempenho', g: [['Meu mês', ['meta', 'pde', 'apr']], ['Meu RH', ['rh']]] } } };
-  if (S.cargo === 'GERENTE') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['equipe', 'Equipe', 'gest'], ['resultados', 'Resultados', 'rel']],
-    hubs: { vender: { t: 'Vender', s: 'igual ao das consultoras', g: [['Atendimento', ['cli', 'pv', 'estq', 'cb', 'anotar']], ['Descontos', ['pdesc']], ['Piloto (só você vê)', ['looks', 'chegou']]] },
-      equipe: { t: 'Equipe', s: 'quem, quando e como', g: [['Organizar', ['gest', 'meta', 'avat', 'mural']], ['Acompanhar', ['pde', 'aud', 'sac', 'rh']]] },
-      resultados: { t: 'Resultados', s: 'números da loja', g: [['Ver', ['res', 'rel', 'prod', 'est']]] } } };
-  return { nav: [['casa', 'Hoje', 'ini'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest'], ['controle', 'Controle', 'sd'], ['mural', 'Mural', 'mural']],
-    hubs: { resultados: { t: 'Resultados', s: 'rede e lojas', g: [['Vendas', ['res', 'rel', 'prod', 'est']], ['Compras', ['forn']]] },
-      equipe: { t: 'Equipe', s: 'pessoas e comunicação', g: [['Pessoas', ['gest', 'meta', 'pde', 'filas']], ['Comunicação e testes', ['avat', 'cli', 'pv', 'cb']]] },
-      controle: { t: 'Controle', s: 'dinheiro e riscos', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv', 'sd']]] } } };
+  if (S.cargo === 'VENDEDORA') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['eu', 'Eu', 'eu']],
+    hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq']]] },
+      resultados: { t: 'Resultados', s: 'meu mês', g: [['Meu mês', ['meta', 'pde']]] },
+      eu: { t: 'Eu', s: 'minha rotina e meu crescimento', g: [['Minha rotina', ['mesc', 'mpla', 'mural']], ['Crescer', ['apr']], ['Meu RH', ['rh']]] } } };
+  if (S.cargo === 'GERENTE') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest']],
+    hubs: { vender: { t: 'Vender', s: 'igual ao das consultoras', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq', 'chegou', 'looks']]] },
+      resultados: { t: 'Resultados', s: 'todos os números da loja', g: [['Números', ['res', 'meta', 'rel', 'prod']], ['Fechamento', ['gimp']]] },
+      equipe: { t: 'Equipe', s: 'organizar e acompanhar', g: [['Organizar', ['gesc', 'gmet', 'gck', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde', 'aud', 'sac', 'rh']], ['Mais', ['geq', 'gtudo']]] } } };
+  return { nav: [['casa', 'Hoje', 'ini'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest'], ['controle', 'Controle', 'ctl']],
+    hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'cb']], ['Venda', ['pv']], ['Peças', ['estq']]] },
+      resultados: { t: 'Resultados', s: 'rede e lojas', g: [['Números', ['res', 'meta', 'rel', 'prod']], ['Ao vivo', ['filas']], ['Fechamento', ['gimp']]] },
+      equipe: { t: 'Equipe', s: 'pessoas e comunicação', g: [['Organizar', ['gesc', 'gmet', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde']], ['Mais', ['geq', 'gtudo']]] },
+      controle: { t: 'Controle', s: 'só a administração vê', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv']], ['Compras', ['forn']], ['Sistema', ['sd']]] } } };
 }
 function abrirHub(k) {
   const H = hubsDoCargo_(); if (!H) return;
@@ -4935,6 +4963,72 @@ function abrirPerfilConfig_() {
   if (S && (S.cargo === 'ADMIN' || S.cargo === 'GERENTE')) op.push(['🧑‍💼 Meu avatar e recados', '', () => { fechar(); abrirMeuAvatar(); }]);
   op.push(['🔑 Trocar minha senha', '', () => { fechar(); trocarSenhaUI('', false); }], ['😊 Entrar com ' + bioNome(), '', () => { fechar(); bioConfig(); }], ['🔔 Notificações', '', () => { fechar(); verNotificacoes(); }], ['❓ Ajuda, tour e guia', '', () => { fechar(); abrirAjudaConta_(); }], ['🚪 Sair', '', () => { fechar(); if (confirm('Sair da sua conta neste aparelho?')) sair(''); }]);
   escolher(primeiroNome(S.nome), S.cargo === 'ADMIN' ? 'Administração · todas as lojas' : cargoTxt(S.cargo) + (S.lojas && S.lojas[0] ? ' · ' + S.lojas.join(', ') : ''), op);
+}
+// 🧭 aviso único: "o app mudou de lugar"
+function avisoNovaOrg_(forcar) {
+  if (!S || !novoNav_() || $('tour')) return; const k = 'amorata_org2_' + S.usuario; try { if (!forcar && localStorage.getItem(k) === '1') return; } catch (e) {}
+  const v = S.cargo === 'VENDEDORA', a = S.cargo === 'ADMIN';
+  const txt = 'Cada coisa agora fica em um lugar só, nas abas de baixo:\n\n🏠 Hoje: só o que pede ação hoje\n' + (a ? '' : '👥 Fila: igual a antes\n') + '🛍️ Vender: clientes, pré-venda, cashback e estoque\n📊 Resultados: ' + (v ? 'minha meta do mês, a online e o PDE' : 'todos os números da loja') + '\n' + (v ? '👤 Eu: minha escala, meu plano, mural, aprender e RH' : '🎚️ Equipe: escala, metas, tarefas, planos, PDE e mural') + (a ? '\n🛡️ Controle: auditoria, dinheiro, compras e check-up' : '') + '\n\n📷 Toque na sua foto para senha, notificações, aparência e ajuda.\n🔎 Não achou? Use a busca no topo.';
+  const ok = () => { try { localStorage.setItem(k, '1'); } catch (e) {} fechar(); };
+  escolher('✨ O app mudou de lugar', txt, [['Entendi 👍', 'pri', ok]]);
+}
+// 👩 resultado individual: toque no nome (gerente e administração) — números com filtro de datas, o que o app percebeu e plano de evolução
+function abrirPessoa_(c0, per0) {
+  const nm = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(), pri = (t) => nm(t).split(/\s+/)[0];
+  const mesmo = (a, b) => nm(a) === nm(b) || (pri(a) && pri(a) === pri(b));
+  let per = ['hoje', '7d', 'mes'].indexOf(per0) >= 0 ? per0 : 'mes', de = '', ate = ''; const loja0 = c0.loja, mesAt = diaISO(0).slice(0, 7);
+  abrirDet('👩 ' + primeiroNome(c0.nome), (b) => {
+    const topo = el('div', 'card'); topo.append(el('h2', 'cli-nome', tcN ? tcN(c0.nome) : c0.nome), el('div', 'sub', 'Consultora · ' + loja0));
+    const ch = el('div', 'chips'), corpo = el('div'), plano = el('div'); b.append(topo, ch, corpo, plano);
+    const chips = () => { ch.replaceChildren(); [['hoje', 'Hoje'], ['7d', '7 dias'], ['mes', 'Mês'], ['custom', de && per === 'custom' ? isoBR(de).slice(0, 5) + '–' + isoBR(ate).slice(0, 5) : 'Escolher datas']].forEach(([k, t]) => { const x = el('button', per === k ? 'on' : '', t); x.type = 'button'; x.addEventListener('click', () => { if (k === 'custom') { escolherDatas_(); return; } per = k; numeros(); }); ch.append(x); }); };
+    const escolherDatas_ = () => { $('sh-t').textContent = 'Escolher datas'; $('sh-s').textContent = 'De qual dia até qual dia?'; const o = $('sh-o'); o.replaceChildren(); const a = el('input'), z = el('input'); a.type = z.type = 'date'; a.value = de || mesAt + '-01'; z.value = ate || diaISO(0); a.style.cssText = z.style.cssText = 'width:100%;margin-bottom:8px';
+      const ok = el('button', 'btn pri big', 'Ver'); ok.addEventListener('click', () => { if (!a.value || !z.value) return; de = a.value; ate = z.value; per = 'custom'; fechar(); numeros(); }); const cc = el('button', 'btn big', 'Cancelar'); cc.addEventListener('click', fechar); o.append(a, z, ok, cc); $('sheet').classList.remove('hide'); };
+    const numeros = () => { chips(); corpo.replaceChildren(el('div', 'sub', 'Carregando os números…')); let M = null, R = null, n = 0; const fim = () => { if (++n < 2) return; desenhar(M, R); };
+      google.script.run.withSuccessHandler((r) => { M = r; fim(); }).withFailureHandler((e) => { corpo.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + ((e && e.message) || e))); n = -9; }).metas(S.token, loja0, per, de, ate);
+      google.script.run.withSuccessHandler((r) => { R = r; fim(); }).withFailureHandler(() => { fim(); }).relatorio(S.token, per, loja0, de, ate); };
+    const desenhar = (M, R) => { corpo.replaceChildren(); if (!M) return;
+      const eq = (M.consultoras || []).filter((x) => x.loja === loja0 && (x.venda || (x.fila && x.fila.at))), c = eq.find((x) => mesmo(x.nome, c0.nome));
+      const fv = ((R && R.vendedoras) || []).find((x) => mesmo(x.nome, c0.nome) && (!x.loja || x.loja === loja0)) || null;
+      corpo.append(el('div', 'hub-lb', 'NÚMEROS · ' + String(M.titulo || '').toUpperCase()));
+      if (!c) { corpo.append(el('div', 'card sub', 'Sem vendas importadas para ela neste período.')); }
+      const med = (f) => { const v = eq.map(f).filter((x) => x != null && isFinite(x)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
+      const mTk = med((x) => x.tkm), mPa = med((x) => x.pa), mCv = med((x) => x.fila && x.fila.at >= 5 ? x.fila.conv : null), mOn = med((x) => x.pctOnline);
+      const cor = (v, m, inv) => v == null || m == null ? '' : (inv ? m - v : v - m) >= 0 ? 'c-ok' : (Math.abs(v - m) / (m || 1) > 0.1 ? 'c-ba' : 'c-wa');
+      const k = el('div', 'ps-k'), kp = (t, v, ex, cl, on) => { const d = el('div'); const sm = el('small', on ? 'onl-t' : '', t); d.append(sm, el('b', '', v)); if (ex) d.append(el('em', cl || '', ex)); k.append(d); };
+      if (c) { kp('Meta loja', rs(c.venda).replace(/,\d\d$/, ''), c.meta ? pc(c.pct) + ' de ' + rs(c.meta).replace(/,\d\d$/, '') : 'sem meta', c.pct == null ? '' : c.pct >= 1 ? 'c-ok' : c.pct >= 0.85 ? 'c-wa' : 'c-ba');
+        kp('Meta online', rs(c.online || 0).replace(/,\d\d$/, ''), c.metaOnline ? pc(c.pctOnline) + ' de ' + rs(c.metaOnline).replace(/,\d\d$/, '') : 'sem meta online', c.pctOnline == null ? '' : c.pctOnline >= 1 ? 'c-ok' : c.pctOnline >= 0.85 ? 'c-wa' : 'c-ba', true);
+        kp('Ticket médio', c.tkm == null ? '—' : rs(c.tkm), mTk ? 'loja ' + rs(mTk) : '', cor(c.tkm, mTk)); kp('Peças por venda', c.pa == null ? '—' : DEC1.format(c.pa), mPa ? 'loja ' + DEC1.format(mPa) : '', cor(c.pa, mPa));
+        kp('Conversão na fila', c.fila && c.fila.at ? pc(c.fila.conv) : '—', c.fila && c.fila.at ? c.fila.at + ' atendimentos' + (mCv != null ? ' · loja ' + pc(mCv) : '') : 'sem atendimentos', cor(c.fila && c.fila.at ? c.fila.conv : null, mCv));
+        kp('Desafio', c.metaDesafio ? pc(c.pctDesafio) : '—', c.metaDesafio ? 'de ' + rs(c.metaDesafio).replace(/,\d\d$/, '') : 'sem meta desafio', c.pctDesafio >= 1 ? 'c-ok' : '');
+        corpo.append(k); }
+      // o que o app percebeu
+      const L = []; if (c) {
+        const pts = []; if (c.fila && c.fila.at >= 5 && mCv != null) pts.push(['conv', c.fila.conv - mCv, 'converte ' + pc(c.fila.conv) + ' de quem atende na fila (loja ' + pc(mCv) + ')', 'converte ' + pc(c.fila.conv) + ' na fila, abaixo da loja (' + pc(mCv) + ') — revisar abordagem e convite para provar']);
+        if (c.tkm && mTk) pts.push(['tkm', (c.tkm - mTk) / mTk, 'ticket médio de ' + rs(c.tkm) + ', acima da loja', 'ticket médio de ' + rs(c.tkm) + ' (loja ' + rs(mTk) + ') — sugerir peças de maior valor e o look completo']);
+        if (c.pa && mPa) pts.push(['pa', (c.pa - mPa) / mPa, DEC1.format(c.pa) + ' peças por venda, acima da loja', DEC1.format(c.pa) + ' peças por venda (loja ' + DEC1.format(mPa) + ') — oferecer a 2ª peça e um acessório no fechamento']);
+        if (c.metaOnline) pts.push(['on', (c.pctOnline || 0) - (mOn != null ? mOn : 1), 'online em ' + pc(c.pctOnline) + ' da meta', 'online em ' + pc(c.pctOnline) + ' da meta — mais retornos e looks pelo WhatsApp']);
+        const bons = pts.filter((x) => x[1] > 0.03).sort((a, b2) => b2[1] - a[1]), ruins = pts.filter((x) => x[1] < -0.03).sort((a, b2) => a[1] - b2[1]);
+        if (c.pct >= 1) L.push(['bg-ok', 'Ponto forte', 'meta do período batida (' + pc(c.pct) + ')']); if (bons[0]) L.push(['bg-ok', c.pct >= 1 ? 'Também' : 'Ponto forte', bons[0][2]]);
+        if (ruins[0]) L.push(['bg-ba', 'Dificuldade', ruins[0][3]]); if (ruins[1]) L.push(['bg-wa', 'Melhorar', ruins[1][3]]);
+        if (c.meta && c.pct < 1 && c.fechaPct != null && !M.encerrado) L.push([c.fechaPct >= 1 ? 'bg-ok' : 'bg-wa', 'Ritmo', 'no ritmo atual fecha em ' + pc(c.fechaPct) + ' da meta' + (c.porDia ? ' · precisa de ' + rs(c.porDia) + ' por dia' : '')]); }
+      if (fv && fv.perdas > 0) L.push(['bg-wa', 'Perdas', fv.perdas + ' atendimento(s) sem venda' + (fv.topPerda ? ' · motivo mais comum: "' + fv.topPerda + '"' : '')]);
+      corpo.append(el('div', 'hub-lb', 'O QUE O APP PERCEBEU')); const pc0 = el('div', 'card'); if (!L.length) pc0.append(el('div', 'sub', 'Poucos dados neste período para comparar. Tente "Mês".'));
+      L.forEach(([cl, t, x]) => { const li = el('div', 'ps-li'); const tx = el('span'); tx.append(el('b', '', t + ': '), x); li.append(el('span', 'ps-dot ' + cl), tx); pc0.append(li); }); corpo.append(pc0); };
+    const planoDe = () => { plano.replaceChildren(el('div', 'hub-lb', 'PLANO DE EVOLUÇÃO · ' + mesAt.slice(5, 7) + '/' + mesAt.slice(0, 4)), el('div', 'sub', 'Carregando o plano…'));
+      rodar('planosLoja', [S.token, loja0, mesAt], (r) => { PLA = r; desPlano(r); }, () => { plano.replaceChildren(); }); };
+    const desPlano = (r) => { plano.replaceChildren(el('div', 'hub-lb', 'PLANO DE EVOLUÇÃO · ' + r.mes.slice(5, 7) + '/' + r.mes.slice(0, 4)));
+      const p = (r.equipe || []).find((x) => mesmo(x.nomeCompleto || x.nome, c0.nome)); const cd = el('div', 'card'); plano.append(cd);
+      if (!p) { cd.append(el('div', 'sub', 'Ela não aparece na equipe ativa desta loja para o plano.')); return; }
+      cd.append(el('div', 'sub', 'Até 3 objetivos no mês. O app acompanha sozinho e ela vê no "Eu › Meu plano de evolução".'));
+      if (!p.objetivos.length) cd.append(el('div', 'sub', '🌱 Nenhum objetivo combinado neste mês ainda.'));
+      p.objetivos.forEach((o) => { const d = linhaObj(o, r.tipos); d.style.cursor = 'pointer'; d.addEventListener('click', () => escolher(primeiroNome(p.nome), 'Objetivo', [].concat(o.tipo === 'livre' && !o.ok ? [['✅ Marcar como atingido', 'ok', () => { fechar(); rodar('mudarObjetivo', [S.token, r.loja, o.id, 'ATINGIDO'], (x) => { PLA = x; desPlano(x); }); }]] : [], [['🗑️ Remover objetivo', '', () => { fechar(); rodar('mudarObjetivo', [S.token, r.loja, o.id, 'REMOVIDO'], (x) => { PLA = x; desPlano(x); }); }]]))); cd.append(d); });
+      if (p.anteriores && p.anteriores.length) cd.append(el('div', 'sub', 'Mês passado: ' + p.anteriores.filter((o) => o.ok).length + ' de ' + p.anteriores.length + ' objetivos atingidos'));
+      if (p.ultimaConversa) cd.append(el('div', 'sub', '📝 Última conversa (' + p.ultimaConversa.quando + ', ' + p.ultimaConversa.por + '): ' + p.ultimaConversa.texto));
+      const a = el('div', 'acs'), nb = el('button', 'btn sm pri', '+ Objetivo'), cv = el('button', 'btn sm', '📝 Registrar conversa'); nb.type = cv.type = 'button';
+      nb.addEventListener('click', () => novoObjetivo(p, desPlano)); cv.addEventListener('click', () => registrarConv({ loja: r.loja, nome: p.nomeCompleto }, planoDe));
+      if (p.objetivos.length >= 3) nb.disabled = true; a.append(nb, cv); cd.append(a); };
+    numeros(); planoDe();
+  });
 }
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
@@ -5890,7 +5984,7 @@ async function assinarPush() {
 }
 async function exigirApp(tourDepois) {
   if (tourDepois) GATE_TOUR = true;
-  const liberar = () => { const g = $('gate'); if (g) g.remove(); const pc = $('push-card'); if (pc) desenharPush(); let viu = false; try { viu = localStorage.getItem('amorata_tour_' + S.usuario) === '1'; } catch (e) {} if (GATE_TOUR && !viu && S.cargo !== 'AUXILIAR') { GATE_TOUR = false; setTimeout(iniciarTour, 400); } };
+  const liberar = () => { const g = $('gate'); if (g) g.remove(); const pc = $('push-card'); if (pc) desenharPush(); let viu = false; try { viu = localStorage.getItem('amorata_tour_' + S.usuario) === '1'; } catch (e) {} if (GATE_TOUR && !viu && S.cargo !== 'AUXILIAR') { GATE_TOUR = false; setTimeout(iniciarTour, 400); } else setTimeout(avisoNovaOrg_, 900); };
   if (!S || S.cargo === 'ADMIN' || telaLoja() || !ehCelular()) { if (S) liberar(); return; }
   const st = await situacaoApp(); if (!S) return;
   if (st === 'ok') { liberar(); return; }
@@ -6088,7 +6182,7 @@ function desenharPlanos(r) {
     if (p.objetivos.length >= 3) nb.disabled = true; a.append(nb, cv); c.append(a); g.append(c);
   });
 }
-function novoObjetivo(p) {
+function novoObjetivo(p, cb) {
   $('sh-t').textContent = 'Objetivo para ' + p.nome; $('sh-s').textContent = 'Combine com ela. O app acompanha o progresso e ela vê no "Meu dia".';
   const o = $('sh-o'); o.replaceChildren(); const campo = (t, i) => { const w = el('div'); w.style.marginBottom = '8px'; w.append(el('div', 'sub', t), i); return w; };
   const tp = el('select'); Object.keys(PLA.tipos).forEach((k) => tp.append(new Option(PLA.tipos[k][0], k)));
@@ -6097,7 +6191,7 @@ function novoObjetivo(p) {
   const wAl = campo('Alvo', al), wTx = campo('', tx);
   const atu = () => { const k = tp.value; wAl.classList.toggle('hide', k === 'livre'); al.value = sug[k] != null ? String(sug[k]).replace('.', ',') : ''; wAl.firstChild.textContent = 'Alvo (' + (k === 'conv' || k === 'meta' ? '%' : k === 'tkm' ? 'R$' : k === 'pa' ? 'peças por venda' : 'quantidade') + ')' + (s2[k] != null && k !== 'livre' ? ' · hoje ela está em ' + (k === 'conv' || k === 'meta' ? pc(s2[k]) : k === 'tkm' ? rs(s2[k]) : DEC1.format(s2[k] || 0)) : ''); wTx.firstChild.textContent = k === 'livre' ? 'Qual é o objetivo?' : 'Como ela vai chegar lá (opcional)'; tx.placeholder = k === 'livre' ? 'Ex.: Montar a vitrine toda segunda' : 'Ex.: oferecer a terceira peça em toda venda'; };
   tp.addEventListener('change', atu); atu();
-  const ok = el('button', 'btn pri big', 'Salvar objetivo'); ok.addEventListener('click', () => { ok.disabled = true; rodar('salvarObjetivo', [S.token, PLA.loja, { usuario: p.usuario, tipo: tp.value, alvo: numBR(al.value), texto: tx.value, mes: PLA.mes }], (r) => { fechar(); toast('Objetivo combinado 🌱 Ela foi avisada.'); desenharPlanos(r); }, () => { ok.disabled = false; }); });
+  const ok = el('button', 'btn pri big', 'Salvar objetivo'); ok.addEventListener('click', () => { ok.disabled = true; rodar('salvarObjetivo', [S.token, PLA.loja, { usuario: p.usuario, tipo: tp.value, alvo: numBR(al.value), texto: tx.value, mes: PLA.mes }], (r) => { fechar(); toast('Objetivo combinado 🌱 Ela foi avisada.'); if (cb) { PLA = r; cb(r); } else desenharPlanos(r); }, () => { ok.disabled = false; }); });
   const c = el('button', 'btn big', 'Cancelar'); c.addEventListener('click', fechar);
   o.append(campo('Tipo', tp), wAl, wTx, ok, c); $('sheet').classList.remove('hide');
 }
@@ -8103,6 +8197,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && T)
     cli: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     apar: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
     avat: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/><path d="M15 3.5l2-1.5M19 6l2-.5"/>',
+    eu: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    ctl: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/>',
     cb: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6.5V8M12 16v1.5"/>',
   };
   const svg = (k) => { const d = document.createElement('span'); d.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (I[k] || I.ini) + '</svg>'; return d.firstChild; };
