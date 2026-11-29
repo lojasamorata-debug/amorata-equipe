@@ -2334,7 +2334,7 @@ function desenharAgora() {
       if (R.meta) { const bar = el('div', 'ag-bar'), f = el('i'); f.style.width = Math.min(100, Math.round((R.pct || 0) * 100)) + '%'; f.className = k; bar.append(f); c.append(bar); const fal = Math.max(0, R.meta - (R.vendido || 0)); c.append(el('div', 'sm', (R.objDes ? '✅ meta do mês batida · agora rumo à meta desafio · ' : '') + (fal ? 'faltam ' + rs(fal) : '✅ meta do dia batida'))); }
       c.id = 'ag-meta'; onlMesHoje_(c); c.addEventListener('click', verResultados); box.append(c);
     }
-    if (S.cargo !== 'ADMIN') jogoCard_(box);
+    if (S.cargo !== 'ADMIN') jogoCard_(box); else jogoCardRede_(box);
     atalhosHoje_(box, tit);
   }
 }
@@ -3825,10 +3825,10 @@ function telaResultados_(v) {
       const ok = el('button', 'btn pri big', 'Ver'); ok.addEventListener('click', () => { if (!a.value || !z.value) return; RSV.per = 'custom'; RSV.de = a.value; RSV.ate = z.value; fechar(); abrirHub('resultados'); }); const cc = el('button', 'btn big', 'Cancelar'); cc.addEventListener('click', fechar); o.append(a, z, ok, cc); $('sheet').classList.remove('hide'); }); seg.append(b); }); v.append(seg);
   if (RSV.sec === 'liga') { seg.style.display = 'none'; hd.firstChild.textContent = 'Liga da semana'; hd.lastChild.textContent = 'quem mais pontuou de segunda a domingo'; }
   const lojas = (S.lojas && S.lojas.length ? S.lojas : []), multi = S.cargo === 'ADMIN' || lojas.length > 1;
-  if (multi && !vend) { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat((S.cargo === 'ADMIN' ? LOJAS_TODAS : lojas).map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', RSV.loja === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.loja = k; abrirHub('resultados'); }); ch.append(b); }); v.append(ch); }
+  if (multi && !vend && RSV.sec !== 'liga') { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat((S.cargo === 'ADMIN' ? LOJAS_TODAS : lojas).map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', RSV.loja === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.loja = k; abrirHub('resultados'); }); ch.append(b); }); v.append(ch); }
   if (vend) { const sc = el('div', 'rs-chips'); [['geral', 'Meu mês'], ['liga', 'Liga da semana']].forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc); if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); secLiga_(bx); return; } }
   if (!vend) { const sc = el('div', 'rs-chips'); [['geral', 'Visão geral'], ['liga', 'Liga da semana'], ['perdas', 'Perdas e horários'], ['prod', 'Produtos'], ['pdf', 'Relatório PDF']].filter(([k]) => k !== 'prod' || abaVisivel_('prod')).forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc);
-    if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); secLiga_(bx); return; }
+    if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); if (S.cargo === 'ADMIN') { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat(LOJAS_TODAS.map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', (JOGO.loja || '') === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { JOGO.loja = k; if (k) carregarJogo_(() => abrirHub('resultados'), true); else abrirHub('resultados'); }); ch.append(b); }); bx.append(ch); if (!JOGO.loja) { const r2 = el('div'); bx.append(r2); secLigaRede_(r2); return; } } const r3 = el('div'); bx.append(r3); secLiga_(r3); return; }
     if (RSV.sec !== 'geral') { secResultados_(v, RSV.sec, multi, lojas); return; } }
   const corpo = el('div'); corpo.append(el('div', 'hub-lb', 'Carregando…')); v.append(corpo);
   const per = RSV.per, de = per === 'custom' ? RSV.de : '', ate = per === 'custom' ? RSV.ate : '', lj = vend ? 'TODAS' : RSV.loja || (multi ? 'TODAS' : lojas[0] || 'TODAS');
@@ -3978,7 +3978,7 @@ function jogoCard_(box) {
 function secLiga_(box) {
   box.append(el('div', 'hub-lb', 'Carregando a liga…'));
   carregarJogo_((r) => { if (!box.isConnected) return; box.replaceChildren(); const de = isoBR(r.semana.de).slice(0, 5), ate = isoBR(r.semana.ate).slice(0, 5);
-    if (S.cargo === 'ADMIN' && r.lojas) { const ch = el('div', 'rs-chips'); r.lojas.forEach((l) => { const b = el('button', l === r.loja ? 'on' : '', l); b.type = 'button'; b.addEventListener('click', () => { JOGO.loja = l; carregarJogo_(() => abrirHub('resultados'), true); }); ch.append(b); }); box.append(ch); }
+    if (false && S.cargo === 'ADMIN' && r.lojas) { const ch = el('div', 'rs-chips'); r.lojas.forEach((l) => { const b = el('button', l === r.loja ? 'on' : '', l); b.type = 'button'; b.addEventListener('click', () => { JOGO.loja = l; carregarJogo_(() => abrirHub('resultados'), true); }); ch.append(b); }); box.append(ch); }
     box.append(el('div', 'hub-lb', 'Liga da ' + r.loja + ', de ' + de + ' a ' + ate));
     const l = el('div', 'jg-liga'); (r.liga || []).forEach((p) => { const d = el('div', 'jg-li' + (r.eu && p.usuario === r.eu.usuario ? ' eu' : '')); const av = avatar(p.foto, p.nome); av.classList.add('jg-av');
       const nm = el('div', 'jg-nm'); nm.append(el('b', '', primeiroNome(p.nome) + (r.eu && p.usuario === r.eu.usuario ? ' (você)' : '')), el('small', '', (() => { const P = p.partes || {}, f = [['vendas', (P.vendas || 0) + (P.fila || 0)], ['online', P.online || 0], ['metas do dia', P.meta || 0], ['retornos', P.retornos || 0]].filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); return f.length ? 'mais amoras com ' + f.slice(0, 2).map((x) => x[0]).join(' e ') : 'ainda sem amoras nesta semana'; })()));
@@ -3986,6 +3986,30 @@ function secLiga_(box) {
       d.append(el('b', 'jg-pos p' + p.pos, String(p.pos)), av, nm, of, el('b', 'jg-pts', amoras_(p.xp))); l.append(d); }); box.append(l);
     box.append(el('div', 'hub-lb', 'Como ganhar amoras')); const g = el('div', 'jg-regras'); (r.regras || []).forEach(([t, x]) => { const d = el('div'); d.append(el('span', '', t), el('b', '', '+' + amoras_(x))); g.append(d); }); box.append(g);
     box.append(el('div', 'jg-nota', 'A sequência conta os dias de trabalho seguidos com pelo menos uma venda pela fila. Dia de folga não quebra. A liga recomeça toda segunda-feira.')); });
+}
+// 🏆 administração: liga das lojas (média de amoras por pessoa) e destaques da rede
+const JREDE = { r: null, t: 0, ld: false, cbs: [] };
+function carregarJogoRede_(cb) { if (JREDE.r && Date.now() - JREDE.t < 120000) { cb(JREDE.r); return; } JREDE.cbs.push(cb); if (JREDE.ld) return; JREDE.ld = true;
+  google.script.run.withSuccessHandler((r) => { JREDE.ld = false; JREDE.r = r; JREDE.t = Date.now(); JREDE.cbs.splice(0).forEach((f) => { try { f(r); } catch (e) {} }); }).withFailureHandler(() => { JREDE.ld = false; JREDE.cbs = []; }).jogoRede(S.token); }
+function jogoCardRede_(box) {
+  const c = el('button', 'jg-card'); c.type = 'button'; c.append(el('div', 'sub', 'Carregando a liga das lojas…')); box.append(c);
+  c.addEventListener('click', () => { RSV.sec = 'liga'; JOGO.loja = ''; abrirHub('resultados'); });
+  carregarJogoRede_((r) => { if (!c.isConnected) return; c.replaceChildren(); c.append(el('div', 'jg-t', 'Liga das lojas desta semana'));
+    const l = el('div', 'jg-top'); (r.lojas || []).slice(0, 3).forEach((x) => { const d = el('div'); d.append(el('b', 'jg-pos p' + x.pos, String(x.pos)), el('span', 'jg-lj', x.loja), el('small', '', amoras_(x.media) + ' por pessoa')); l.append(d); }); c.append(l);
+    const t = (r.destaques || [])[0]; if (t) { const dd = el('div', 'jg-dest'); dd.append(amoraIc_(), el('span', '', 'Destaque da rede: '), el('b', '', primeiroNome(tcN(t.nome)) + ' (' + t.loja + ')'), el('span', '', ' com ' + amoras_(t.xp))); c.append(dd); } });
+}
+function secLigaRede_(box) {
+  box.append(el('div', 'hub-lb', 'Carregando…'));
+  carregarJogoRede_((r) => { if (!box.isConnected) return; box.replaceChildren(); const de = r.semana ? isoBR(r.semana.de).slice(0, 5) : '', ate = r.semana ? isoBR(r.semana.ate).slice(0, 5) : '';
+    box.append(el('div', 'hub-lb', 'Liga das lojas, de ' + de + ' a ' + ate)); const l = el('div', 'jg-liga');
+    (r.lojas || []).forEach((x) => { const d = el('button', 'jg-li jg-btn'); d.type = 'button'; const nm = el('div', 'jg-nm'); nm.append(el('b', '', x.loja), el('small', '', x.pessoas + ' pessoas · líder ' + (x.lider ? primeiroNome(tcN(x.lider.nome)) : '—') + ' · sequência média ' + x.sequencia + ' dias'));
+      const ic = el('span', 'jg-lj-ic'); ic.append(amoraIc_()); d.append(el('b', 'jg-pos p' + x.pos, String(x.pos)), ic, nm, el('span'), el('b', 'jg-pts', amoras_(x.media)));
+      d.addEventListener('click', () => { JOGO.loja = x.loja; carregarJogo_(() => abrirHub('resultados'), true); RSV.sec = 'liga'; }); l.append(d); });
+    box.append(l, el('div', 'jg-nota', 'A posição das lojas usa a média de amoras por pessoa, para comparar equipes de tamanhos diferentes. Toque numa loja para ver a liga dela.'));
+    box.append(el('div', 'hub-lb', 'Destaques da rede')); const t = el('div', 'jg-liga');
+    (r.destaques || []).forEach((p, i) => { const d = el('div', 'jg-li'), av = avatar(p.foto, p.nome); av.classList.add('jg-av'); const nm = el('div', 'jg-nm'); nm.append(el('b', '', primeiroNome(tcN(p.nome))), el('small', '', p.loja));
+      const of = el('div', 'jg-of sm'); of.append(chama_(p.ofensiva), el('b', '', String(p.ofensiva))); d.append(el('b', 'jg-pos p' + (i + 1), String(i + 1)), av, nm, of, el('b', 'jg-pts', amoras_(p.xp))); t.append(d); });
+    box.append(t); });
 }
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
