@@ -3097,6 +3097,7 @@ function pvClienteUI(b) {
     }, () => { bt.disabled = false; bt.textContent = 'Buscar cliente'; });
   };
   bt.addEventListener('click', buscar); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') buscar(); });
+  inp.addEventListener('input', () => { const t = inp.value.replace(/\D/g, ''); if (t.length === 11 && !bt.disabled && inp._ult !== t) { inp._ult = t; buscar(); } }); // CPF ou celular completo: já busca
 }
 function pvCadastroUI(b, cpf, fone) {
   const c = el('div', 'card'); c.append(el('div', 'sub', 'Não achamos essa cliente no sistema. Cadastre para ela ganhar o cashback:'));
@@ -3122,6 +3123,7 @@ function pvEditarUI(b, p, bt) {
 function pvPecasUI(b) {
   b.replaceChildren(); b.append(el('div', 'pv-pass', 'Passo 2 de 2 · Peças' + (PVD.cliente ? ' · ' + primeiroNome(PVD.cliente.nome) + (PVD.cliente.nova ? ' (nova)' : '') : ' · sem cliente')));
   if (PVD.cliente && PVD.cliente.cash && PVD.cliente.cash.agora > 0) b.append(el('div', 'pv-cash', '💜 ' + primeiroNome(PVD.cliente.nome) + ' tem ' + rs(PVD.cliente.cash.agora) + ' de cashback' + (PVD.cliente.cash.minimo ? ' (resgate a partir de ' + rs(PVD.cliente.cash.minimo) + ')' : '')));
+  const lerBig = el('button', 'btn pri big pv-ler', 'Ler etiqueta com a câmera'); lerBig.type = 'button'; b.append(lerBig);
   const f = el('div', 'pv-busca'), inp = el('input'), cam = el('button', 'btn', '📷'); inp.type = 'search'; inp.placeholder = 'Buscar peça pelo nome ou referência'; inp.enterKeyHint = 'search'; f.append(inp, cam); const res = el('div'), car = el('div'); b.append(f, res, car);
   const desCar = () => { car.replaceChildren(); if (!PVD.itens.length) return; const c = el('div', 'card'); c.append(el('div', 'pv-lb2', 'Peças da cliente'));
     PVD.itens.forEach((it, i) => { const r = el('div', 'pv-row'), t = el('div'); t.append(el('b', '', it.nome), el('div', 'sub', it.cor + ' · ' + it.tam + ' · ref ' + it.ref + (it.qt > 1 ? ' · ' + it.qt + ' un' : ''))); const x = el('button', 'btn sm', '✕'); x.addEventListener('click', (e) => { e.stopPropagation(); PVD.itens.splice(i, 1); desCar(); }); const dir = el('div'); dir.style.cssText = 'display:flex;gap:8px;align-items:center'; dir.append(el('b', '', rs(it.preco * it.qt)), x); r.append(t, dir); c.append(r); });
@@ -3134,10 +3136,10 @@ function pvPecasUI(b) {
     if (cash && cash.agora > 0) { c.append(el('div', 'pv-lb2', '💜 Cashback')); if (podeCash) { const cc = el('div', 'pv-chips'); [[true, 'Usar ' + rs(podeCash)], [false, 'Não usar']].forEach(([k, t]) => { const bt = el('button', 'chip' + (!!PVD.usarCash === k ? ' on' : ''), t); bt.addEventListener('click', () => { PVD.usarCash = k; desCar(); }); cc.append(bt); }); c.append(cc); }
       const falta = cis.filter((i) => (i.minimo || 0) > pecas); if (falta.length) { const m = Math.min(...falta.map((i) => i.minimo)); c.append(el('div', 'sub', '💡 Faltam ' + rs(m - pecas) + ' em peças para liberar mais ' + rs(falta.filter((i) => i.minimo === m).reduce((a, i) => a + i.valor, 0)) + ' de cashback (compra mínima ' + rs(m) + ').')); } }
     const desc = PVD.usarCash ? podeCash : 0, tot = pecas - desc + (PVD.entrega || 0); const tt = el('div', 'pv-tot'); tt.append(el('span', '', n + (n > 1 ? ' peças' : ' peça') + (PVD.entrega ? ' + entrega' : '') + (desc ? ' − cashback' : '')), el('span', '', rs(tot))); c.append(tt);
-    c.append(el('div', 'pv-lb2', 'Pagamento')); const pg = el('div', 'pv-chips'), dica = el('div', 'sub'); let modo = PVD.modo || 'caixa'; const opPg = [['caixa', '💵 Vai pagar no caixa'], ['comigo', '📲 Vai pagar comigo']];
+    c.append(el('div', 'pv-lb2', 'Pagamento')); const pg = el('div', 'pv-chips'), dica = el('div', 'sub'); let modo = PVD.modo || (() => { try { return localStorage.getItem('amorata_pv_modo') || 'caixa'; } catch (e) { return 'caixa'; } })(); const opPg = [['caixa', '💵 Vai pagar no caixa'], ['comigo', '📲 Vai pagar comigo']];
     const rv = el('label', 'pv-chk'), ck = el('input'); ck.type = 'checkbox'; rv.append(ck, document.createTextNode(' Reservar as peças por 2 h (a cliente volta depois)'));
     const g = el('button', 'btn pri big', ''), ed = !!PVD.editId;
-    const desPg = () => { pg.replaceChildren(); opPg.forEach(([k, t]) => { const bt = el('button', 'chip' + (k === modo ? ' on' : ''), t); bt.addEventListener('click', () => { modo = PVD.modo = k; desPg(); }); pg.append(bt); });
+    const desPg = () => { pg.replaceChildren(); opPg.forEach(([k, t]) => { const bt = el('button', 'chip' + (k === modo ? ' on' : ''), t); bt.addEventListener('click', () => { modo = PVD.modo = k; try { localStorage.setItem('amorata_pv_modo', k); } catch (e) {} desPg(); }); pg.append(bt); });
       dica.textContent = modo === 'comigo' ? 'Depois de gerar, você cobra no seu celular: cartão por aproximação, link de pagamento (Pix ou cartão) ou confirma o Pix recebido.' : 'No caixa: dinheiro, cartão ou Pix.'; rv.classList.toggle('hide', modo === 'comigo'); g.textContent = ed ? '✓ Salvar alterações da ' + PVD.editP.num : modo === 'comigo' ? 'Gerar pré-venda e cobrar' : 'Gerar pré-venda e levar ao caixa'; };
     desPg(); c.append(pg, dica, rv); g.addEventListener('click', () => { g.disabled = true; g.textContent = 'Gerando…';
       rodar('pvSalvar', [S.token, PVD.loja, { itens: PVD.itens.map((i) => ({ ref: i.ref, cor: i.cor, tam: i.tam, qt: i.qt })), cliente: PVD.cliente, reservar: modo === 'caixa' && ck.checked, modo: modo, canal: PVD.canal, entrega: PVD.entrega || 0, usarCash: !!PVD.usarCash, editId: PVD.editId || '' }], (p) => { if (PVD.editId) toast('Pré-venda alterada ✓' + (p.modo === 'comigo' ? ' · gere o link de novo se for usar' : '')); PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; PVD.editId = ''; PVD.editP = null; PVD.modo = 'caixa'; PVD.canal = 'loja'; PVD.entrega = 0; pvCaixaUI(b, p); }, () => { g.disabled = false; desPg(); }); });
@@ -3147,13 +3149,15 @@ function pvPecasUI(b) {
       tz.replaceChildren(); Object.keys(m.cores[cor]).forEach((t) => { const q = m.cores[cor][t], bt = el('button', 'chip' + (q > 0 ? '' : ' off'), t + ' · ' + q); bt.addEventListener('click', async () => { if (q <= 0 && !await confirma_('Sem saldo no sistema. Colocar mesmo assim?')) return;
         const ex = PVD.itens.find((i) => i.ref === m.ref && i.cor === cor && i.tam === t); if (ex) ex.qt++; else PVD.itens.push({ ref: m.ref, nome: m.nome, cor: cor, tam: t, preco: m.preco, qt: 1 }); toast('✓ ' + m.nome + ' · ' + cor + ' · ' + t); res.replaceChildren(); inp.value = ''; desCar(); }); tz.append(bt); }); };
     des(); res.replaceChildren(c); };
-  const buscar = () => { const t = inp.value.trim(); if (!t) return; res.replaceChildren(el('div', 'sub', 'Buscando…'));
+  let ultB = ['', 0]; const buscar = () => { const t = inp.value.trim(); if (!t) return; if (ultB[0] === t && Date.now() - ultB[1] < 1200) return; ultB = [t, Date.now()]; res.replaceChildren(el('div', 'sub', 'Buscando…')); // Enter e o evento de busca chegavam juntos: a peça entrava 2 vezes
     rodar('estoqueBuscar', [S.token, t, PVD.loja, false, 0], (r) => { res.replaceChildren(); if (r.msg) { res.append(el('div', 'card', r.msg)); return; } if (!r.itens.length) { res.append(el('div', 'card', 'Nenhuma peça com saldo para "' + t + '".')); return; }
       // leu o código da etiqueta: já sabe a cor e o tamanho, entra direto
-      if (r.skus && r.skus.length === 1) { const k = r.skus[0], ex = PVD.itens.find((i) => i.ref === k.ref && i.cor === k.cor && i.tam === k.tam); if (ex) ex.qt++; else PVD.itens.push({ ref: k.ref, nome: k.nome, cor: k.cor, tam: k.tam, preco: k.preco, qt: 1 }); toast('✓ ' + k.nome + ' · ' + k.cor + ' · ' + k.tam + (k.qt > 0 ? '' : ' (sem saldo no sistema)')); inp.value = ''; desCar(); return; }
+      if (r.skus && r.skus.length === 1) { const k = r.skus[0], ex = PVD.itens.find((i) => i.ref === k.ref && i.cor === k.cor && i.tam === k.tam); if (ex) ex.qt++; else PVD.itens.push({ ref: k.ref, nome: k.nome, cor: k.cor, tam: k.tam, preco: k.preco, qt: 1 }); toast('✓ ' + k.nome + ' · ' + k.cor + ' · ' + k.tam + (k.qt > 0 ? '' : ' (sem saldo no sistema)')); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} inp.value = ''; desCar(); if (seguido) setTimeout(lerSeguido, 650); return; }
+      seguido = false;
       if (r.itens.length === 1) { escolherTam(r.itens[0]); return; } const c = el('div', 'card'); r.itens.slice(0, 15).forEach((m) => { const row = el('div', 'pv-row'), tx = el('div'); tx.append(el('b', '', m.nome), el('div', 'sub', 'ref ' + m.ref + ' · ' + m.total + ' na loja')); row.append(tx, el('b', '', rs(m.preco))); row.addEventListener('click', () => escolherTam(m)); c.append(row); }); res.append(c); }); };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') buscar(); }); inp.addEventListener('search', buscar);
-  cam.addEventListener('click', () => lerCodigoCamera((cod) => { inp.value = cod; buscar(); }));
+  let seguido = false; const lerSeguido = () => { seguido = true; lerCodigoCamera((cod) => { inp.value = cod; buscar(); }); }; // lê uma etiqueta atrás da outra até fechar a câmera
+  cam.addEventListener('click', lerSeguido); lerBig.addEventListener('click', lerSeguido);
   desCar(); setTimeout(() => inp.focus(), 200);
 }
 // 💳 cobrança por aproximação no celular (InfiniteTap da InfinitePay): abre o app da InfinitePay com o valor e o código da pré-venda;
