@@ -2824,7 +2824,7 @@ function desenharEstoque(r, q, pg) {
   r.itens.forEach((m) => {
     const c = el('div', 'card es-m'), h = el('div', 'es-h'), hh = el('div', 'pc-top');
     h.append(el('b', '', m.nome || ('Ref. ' + m.ref)), el('span', 'es-pr', rs(m.preco)));
-    const hx = el('div'); hx.style.flex = '1'; hx.append(h); hh.append(fotoPeca_(m.ref, true, 'g'), hx); c.append(hh); hx.append(el('div', 'sub', 'Ref. ' + m.ref + ' · ' + m.total + (m.total === 1 ? ' peça' : ' peças') + (r.verCusto && m.custo ? ' · custo ' + rs(m.custo) : ''))); localPecaLinha_(c, r.loja, m.ref);
+    const hx = el('div'); hx.style.flex = '1'; hx.append(h); hh.append(fotoPeca_(m.ref, true, 'g'), hx); c.append(hh); hx.append(el('div', 'sub', 'Ref. ' + m.ref + ' · ' + m.total + (m.total === 1 ? ' peça' : ' peças') + (r.verCusto && m.custo ? ' · custo ' + rs(m.custo) : '')));
     Object.keys(m.cores).sort().forEach((cor) => {
       const ln = el('div', 'es-cor'); ln.append(el('span', 'es-cn', cor));
       const tz = el('div', 'es-tz'); const ord = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'EG', 'G1', 'G2', 'G3', 'UN', 'U'];
@@ -7482,28 +7482,6 @@ function cardResumoVoz_(box, tit) {
   play.addEventListener('click', toca);
   if (!RVOZ) rodar('resumoVoz', [S.token], (r) => { RVOZ = r; if (txt.isConnected) txt.textContent = r.texto; }, () => {});
   else txt.textContent = RVOZ.texto;
-}
-
-// ========== 🗺️ (16) local da peça no estoque ==========
-const LOCS = { m: {}, loja: '', pend: {}, q: [], els: {} };
-function localPecaLinha_(card, loja, ref) {
-  ref = String(ref || ''); if (LOCS.loja !== loja) { LOCS.loja = loja; LOCS.m = {}; LOCS.pend = {}; LOCS.els = {}; }
-  const ln = el('div', 'es-loc'); card.append(ln); (LOCS.els[ref] = LOCS.els[ref] || []).push(ln);
-  const pode = ['ADMIN', 'GERENTE', 'ESTOQUISTA'].indexOf(S.cargo) >= 0;
-  const pinta = () => { const v = LOCS.m[ref]; ln.replaceChildren(); if (v) { ln.append(el('span', '', '📍 ' + v)); if (pode) { const e = el('button', 'es-loc-b', 'mudar'); e.type = 'button'; e.addEventListener('click', () => defLocal_(loja, ref)); ln.append(e); } }
-    else if (pode) { const b = el('button', 'es-loc-b vz', '📍 marcar onde fica'); b.type = 'button'; b.addEventListener('click', () => defLocal_(loja, ref)); ln.append(b); } };
-  ln._pinta = pinta; pinta();
-  if (!(ref in LOCS.m) && !LOCS.pend[ref]) { LOCS.pend[ref] = 1; LOCS.q.push(ref); clearTimeout(LOCS.t); LOCS.t = setTimeout(locsBuscar_, 60); }
-}
-function locsBuscar_() { const q = LOCS.q.splice(0, 200); if (!q.length) return; const loja = LOCS.loja;
-  google.script.run.withSuccessHandler((r) => { q.forEach((ref) => { LOCS.m[ref] = (r && r[ref]) || ''; delete LOCS.pend[ref]; (LOCS.els[ref] || []).forEach((n) => n._pinta && n._pinta()); }); }).withFailureHandler(() => q.forEach((ref) => { delete LOCS.pend[ref]; })).locaisPeca(S.token, loja, q); }
-function defLocal_(loja, ref) {
-  $('sh-t').textContent = '📍 Onde fica a peça'; $('sh-s').textContent = 'Ref. ' + ref + ' · ' + loja; const o = $('sh-o'); o.replaceChildren();
-  const i = el('input'); i.placeholder = 'Ex.: Arara 3, parede do fundo'; i.value = LOCS.m[ref] || ''; i.maxLength = 60; i.style.cssText = 'width:100%;margin-bottom:8px'; o.append(i);
-  rodar('locaisUsados', [S.token, loja], (us) => { if (!us || !us.length || !o.isConnected) return; const ch = el('div', 'chips'); us.slice(0, 8).forEach((x) => { const b = el('button', '', x); b.type = 'button'; b.addEventListener('click', () => { i.value = x; }); ch.append(b); }); o.insertBefore(ch, i.nextSibling); });
-  const ok = el('button', 'btn pri big', 'Salvar'); ok.type = 'button'; ok.addEventListener('click', () => { ok.disabled = true; rodar('localPecaSalvar', [S.token, loja, ref, i.value], (r) => { LOCS.m[ref] = r.local; (LOCS.els[ref] || []).forEach((n) => n._pinta && n._pinta()); fechar(); toast(r.local ? 'Local salvo 📍' : 'Local removido'); }, () => { ok.disabled = false; }); });
-  const ap = el('button', 'btn big', LOCS.m[ref] ? 'Tirar o local' : 'Cancelar'); ap.type = 'button'; ap.addEventListener('click', () => { if (LOCS.m[ref]) { i.value = ''; ok.click(); } else fechar(); });
-  o.append(ok, ap); $('sheet').classList.remove('hide'); setTimeout(() => i.focus(), 60);
 }
 
 // ========== 🏅 (17) meu nível ==========
