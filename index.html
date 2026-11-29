@@ -1062,6 +1062,50 @@ details.card > summary { font-weight:800; }
 #v-hub .seg > button { background:transparent !important; border:0 !important; border-radius:0 !important; padding:10px 0 !important; color:var(--muted) !important; border-bottom:3px solid transparent !important; margin-bottom:-2px; }
 #v-hub .seg > button.on { color:var(--amora) !important; border-bottom-color:var(--amora) !important; background:transparent !important; }
 #off-bar { position:fixed; left:12px; right:12px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:9000; background:#3a3140; color:#fff; border-radius:14px; padding:10px 14px; font-weight:800; font-size:13.5px; text-align:center; box-shadow:0 4px 0 rgba(0,0,0,.25); max-width:600px; margin:0 auto; }
+
+/* lote 12: fotos das peças, ofereça também, reunião 3 min, ano passado, painel tela cheia */
+.pc-top{display:flex;gap:12px;align-items:flex-start}
+.pc-foto{flex:0 0 auto;width:48px;height:60px;border-radius:10px;border:1px solid var(--line,#e4e1da);background:#f4f1f6;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 11px Nunito,sans-serif;color:var(--amora,#b0186a);cursor:pointer}
+.pc-foto.g{width:72px;height:90px}
+.pc-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-foto.vz:empty{border-style:dashed;background:transparent}
+.pc-foto.vz span{padding:4px;text-align:center;line-height:1.15}
+.pv-up{display:flex;align-items:center;gap:10px}
+.pv-up>div{flex:1;min-width:0}
+.pv-cmb{border:2px solid var(--ouro,#ffb81c)!important}
+.pv-cmb .btn.sm{min-width:44px;min-height:40px;font-size:20px;line-height:1}
+.pc-ver{position:fixed;inset:0;z-index:9999;background:rgba(20,10,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+.pc-ver img{max-width:100%;max-height:72vh;border-radius:14px;background:#fff}
+.pc-ref{color:#fff;font-weight:700}
+.pc-rod{display:flex;gap:10px}
+.reu-dest{border:2px solid var(--amora,#b0186a)!important}
+#reuniao .reu-tm{position:absolute;top:14px;right:16px;font:800 18px Nunito,sans-serif;background:rgba(255,255,255,.9);color:var(--amora-d,#7d0f4b);border-radius:999px;padding:4px 12px}
+#reuniao .reu-tm.pas3{color:#fff;background:#c62828}
+.ano-l{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line,#efece6)}
+.ano-l:first-child{border-top:0}
+.ano-l .nm{font-weight:700}
+#telao{position:fixed;inset:0;z-index:9998;background:#1b0c17;color:#fff;font-family:Nunito,system-ui,sans-serif;overflow:auto;padding:2vw 3vw}
+.tl-top{display:flex;align-items:center;gap:14px;font-size:clamp(16px,1.6vw,26px)}
+.tl-top b{flex:1}
+.tl-h{opacity:.7;font-size:.8em}
+.tl-b{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:8px 16px;font:700 14px Nunito,sans-serif;cursor:pointer}
+.tl-tot{margin:2vw 0 1.5vw}
+.tl-lb{text-transform:none;opacity:.75;font-weight:700;font-size:clamp(14px,1.3vw,22px)}
+.tl-big{font-size:clamp(48px,7vw,120px);font-weight:900;line-height:1.05;color:var(--ouro,#ffb81c)}
+.tl-sub{opacity:.8;font-size:clamp(13px,1.2vw,20px)}
+.tl-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+.tl-bar i{display:block;height:100%;background:var(--ouro,#ffb81c);border-radius:99px}
+.tl-lojas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2vw}
+.tl-lj{background:rgba(255,255,255,.07);border-radius:18px;padding:1.4vw 1.6vw}
+.tl-lj.bat{background:rgba(44,162,79,.25)}
+.tl-lj.bat .tl-bar i{background:var(--verde,#2ca24f)}
+.tl-nm{font-weight:800;font-size:clamp(18px,1.6vw,28px)}
+.tl-v{font-weight:900;font-size:clamp(28px,3vw,52px)}
+.tl-fila{margin-top:10px;font-size:clamp(12px,1vw,17px);opacity:.85}
+.tl-liga{margin-top:1.6vw;background:rgba(255,255,255,.05);border-radius:18px;padding:1.2vw 1.6vw}
+.tl-li{display:grid;grid-template-columns:48px 1fr auto;gap:10px;padding:6px 0;font-size:clamp(14px,1.3vw,22px)}
+.tl-msg{padding:40px;opacity:.7}
+.pv-up .pc-foto.vz:empty{display:none}
 </style>
 </head>
 <body>
@@ -1442,6 +1486,6 @@ details.card > summary { font-weight:800; }
 <div id="sheet" class="sheet-bg hide"><div class="sheet"><h3 id="sh-t"></h3><div class="sub" id="sh-s"></div><div class="opts" id="sh-o"></div></div></div>
 <div id="toast" class="toast hide"></div>
 
-<script src="app.js?v=d8e50c739d"></script>
+<script src="app.js?v=8ce3c5881d"></script>
 </body>
 </html>

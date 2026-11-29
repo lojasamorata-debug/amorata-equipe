@@ -168,7 +168,7 @@ function abrir() {
   sel.value = loja; $('sel-loja-box').classList.toggle('hide', S.lojas.length < 2);
   prepararFiltros(); botaoAjudaAba(); { let a0 = '', d0 = null, h0 = ''; try { a0 = sessionStorage.getItem('amorata_aba') || ''; d0 = JSON.parse(sessionStorage.getItem('amorata_det') || 'null'); const vt = JSON.parse(localStorage.getItem('amorata_volta') || 'null'); if (vt && Date.now() - vt.t < 15 * 60000 && (!a0 || a0 === vt.a)) { a0 = vt.a; h0 = vt.h || ''; } } catch (e) {} /* o celular fechou o app há pouco: volta na mesma tela */
   if (a0 === 'hub' && h0 && novoNav_()) { try { abrirHub(h0); } catch (e) { mudarAba(chefe() ? 'ini' : 'dia'); } } else { const ok = a0 && a0 !== 'hub' && $('tab-' + a0) && !$('tab-' + a0).classList.contains('hide'); mudarAba(ok ? a0 : (chefe() ? 'ini' : 'dia')); } if (d0 && typeof window[d0.n] === 'function') setTimeout(() => { try { window[d0.n].apply(null, d0.a || []); } catch (e) {} }, 700); }
-  carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCk(); carregarReuniao(); carregarPlano(); setTimeout(desenharPush, 1200); carregarCmn(); carregarMe(); carregarCart(); clearInterval(timerExtra); timerExtra = setInterval(() => { if (!document.hidden) { carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCmn(); } }, 900000);
+  carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCk(); carregarReuniao(); carregarPlano(); setTimeout(desenharPush, 1200); setTimeout(pushResync_, 9000); carregarCmn(); carregarMe(); carregarCart(); clearInterval(timerExtra); timerExtra = setInterval(() => { if (!document.hidden) { carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCmn(); } }, 900000);
   setTimeout(tirarSplash, 400);
   atualizar(); clearInterval(timerPoll); timerPoll = setInterval(() => { if (!document.hidden && (aba === 'fila' || (aba === casaAba_() && !chefe() && ++TICK_AG % 2 === 0))) { atualizarAuto_(); if (S && S.cargo === 'ADMIN' && ++TICK_REDE % 3 === 0) carregarRedeFila(); } }, 5000);
 }
@@ -2796,9 +2796,9 @@ function desenharEstoque(r, q, pg) {
   $('es-tit').textContent = r.loja + ' · ' + r.total + (r.total === 1 ? ' modelo' : ' modelos') + (q ? ' encontrados' : ' em estoque') + ' · ' + (r.pecas || 0) + ' peças' + (r.atualizado ? ' · USE de ' + r.atualizado : '') + (r.aproximado ? ' · nenhum modelo tem todas as palavras; mostrando os mais parecidos' : '') + (r.etiqueta ? ' · 🏷️ etiqueta: ' + r.etiqueta : '');
   if (!r.itens.length) { box.append(el('div', 'vazio', q ? 'Nada encontrado com “' + q + '”. Tente só uma palavra (ex.: vestido) ou a referência.' : 'Sem estoque.')); return; }
   r.itens.forEach((m) => {
-    const c = el('div', 'card es-m'), h = el('div', 'es-h');
+    const c = el('div', 'card es-m'), h = el('div', 'es-h'), hh = el('div', 'pc-top');
     h.append(el('b', '', m.nome || ('Ref. ' + m.ref)), el('span', 'es-pr', rs(m.preco)));
-    c.append(h, el('div', 'sub', 'Ref. ' + m.ref + ' · ' + m.total + (m.total === 1 ? ' peça' : ' peças') + (r.verCusto && m.custo ? ' · custo ' + rs(m.custo) : '')));
+    const hx = el('div'); hx.style.flex = '1'; hx.append(h); hh.append(fotoPeca_(m.ref, true, 'g'), hx); c.append(hh); hx.append(el('div', 'sub', 'Ref. ' + m.ref + ' · ' + m.total + (m.total === 1 ? ' peça' : ' peças') + (r.verCusto && m.custo ? ' · custo ' + rs(m.custo) : '')));
     Object.keys(m.cores).sort().forEach((cor) => {
       const ln = el('div', 'es-cor'); ln.append(el('span', 'es-cn', cor));
       const tz = el('div', 'es-tz'); const ord = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'EG', 'G1', 'G2', 'G3', 'UN', 'U'];
@@ -3143,8 +3143,8 @@ function pvPecasUI(b) {
       dica.textContent = modo === 'comigo' ? 'Depois de gerar, você cobra no seu celular: cartão por aproximação, link de pagamento (Pix ou cartão) ou confirma o Pix recebido.' : 'No caixa: dinheiro, cartão ou Pix.'; rv.classList.toggle('hide', modo === 'comigo'); g.textContent = ed ? '✓ Salvar alterações da ' + PVD.editP.num : modo === 'comigo' ? 'Gerar pré-venda e cobrar' : 'Gerar pré-venda e levar ao caixa'; };
     desPg(); c.append(pg, dica, rv); g.addEventListener('click', () => { g.disabled = true; g.textContent = 'Gerando…';
       const pvArgs_ = [PVD.loja, { itens: PVD.itens.map((i) => ({ ref: i.ref, cor: i.cor, tam: i.tam, qt: i.qt })), cliente: PVD.cliente, reservar: modo === 'caixa' && ck.checked, modo: modo, canal: PVD.canal, entrega: PVD.entrega || 0, usarCash: !!PVD.usarCash, editId: PVD.editId || '' }]; rodar('pvSalvar', [S.token].concat(pvArgs_), (p) => { if (PVD.editId) toast('Pré-venda alterada ✓' + (p.modo === 'comigo' ? ' · gere o link de novo se for usar' : '')); PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; PVD.editId = ''; PVD.editP = null; PVD.modo = 'caixa'; PVD.canal = 'loja'; PVD.entrega = 0; pvCaixaUI(b, p); }, (er) => { g.disabled = false; desPg(); if (semRede_(er) && !PVD.editId) { filaOff_('pvSalvar', pvArgs_, 'Pré-venda de ' + (PVD.cliente ? primeiroNome(PVD.cliente.nome) : 'cliente sem cadastro')); PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; pvListaUI(b); } }); });
-    c.append(g); if (ed) { const cx = el('button', 'btn big', 'Cancelar alteração'); cx.addEventListener('click', () => { const p0 = PVD.editP; PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; PVD.editId = ''; PVD.editP = null; pvCaixaUI(b, p0); }); c.append(cx); } car.append(c); try { pvCombina(car, PVD.loja, PVD.itens); } catch (e) {} };
-  const escolherTam = (m) => { const cores = Object.keys(m.cores); let cor = cores[0]; const c = el('div', 'card'), ch = el('div', 'pv-chips'), tz = el('div', 'pv-chips'); c.append(el('b', '', m.nome), el('div', 'sub', 'ref ' + m.ref + ' · ' + rs(m.preco)), el('div', 'pv-lb2', 'Cor'), ch, el('div', 'pv-lb2', 'Tamanho'), tz);
+    c.append(g); if (ed) { const cx = el('button', 'btn big', 'Cancelar alteração'); cx.addEventListener('click', () => { const p0 = PVD.editP; PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; PVD.editId = ''; PVD.editP = null; pvCaixaUI(b, p0); }); c.append(cx); } car.append(c); try { pvCombina(car, PVD.loja, PVD.itens, (ref) => { inp.value = ref; buscar(); }); } catch (e) {} };
+  const escolherTam = (m) => { const cores = Object.keys(m.cores); let cor = cores[0]; const c = el('div', 'card'), ch = el('div', 'pv-chips'), tz = el('div', 'pv-chips'); const tp = el('div', 'pc-top'), tt = el('div'); tt.append(el('b', '', m.nome), el('div', 'sub', 'ref ' + m.ref + ' · ' + rs(m.preco))); tp.append(fotoPeca_(m.ref, true, 'g'), tt); c.append(tp, el('div', 'pv-lb2', 'Cor'), ch, el('div', 'pv-lb2', 'Tamanho'), tz);
     const des = () => { ch.replaceChildren(); cores.forEach((k) => { const bt = el('button', 'chip' + (k === cor ? ' on' : ''), k); bt.addEventListener('click', () => { cor = k; des(); }); ch.append(bt); });
       tz.replaceChildren(); Object.keys(m.cores[cor]).forEach((t) => { const q = m.cores[cor][t], bt = el('button', 'chip' + (q > 0 ? '' : ' off'), t + ' · ' + q); bt.addEventListener('click', async () => { if (q <= 0 && !await confirma_('Sem saldo no sistema. Colocar mesmo assim?')) return;
         const ex = PVD.itens.find((i) => i.ref === m.ref && i.cor === cor && i.tam === t); if (ex) ex.qt++; else PVD.itens.push({ ref: m.ref, nome: m.nome, cor: cor, tam: t, preco: m.preco, qt: 1 }); toast('✓ ' + m.nome + ' · ' + cor + ' · ' + t); res.replaceChildren(); inp.value = ''; desCar(); }); tz.append(bt); }); };
@@ -3154,7 +3154,7 @@ function pvPecasUI(b) {
       // leu o código da etiqueta: já sabe a cor e o tamanho, entra direto
       if (r.skus && r.skus.length === 1) { const k = r.skus[0], ex = PVD.itens.find((i) => i.ref === k.ref && i.cor === k.cor && i.tam === k.tam); if (ex) ex.qt++; else PVD.itens.push({ ref: k.ref, nome: k.nome, cor: k.cor, tam: k.tam, preco: k.preco, qt: 1 }); toast('✓ ' + k.nome + ' · ' + k.cor + ' · ' + k.tam + (k.qt > 0 ? '' : ' (sem saldo no sistema)')); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} inp.value = ''; desCar(); if (seguido) setTimeout(lerSeguido, 650); return; }
       seguido = false;
-      if (r.itens.length === 1) { escolherTam(r.itens[0]); return; } const c = el('div', 'card'); r.itens.slice(0, 15).forEach((m) => { const row = el('div', 'pv-row'), tx = el('div'); tx.append(el('b', '', m.nome), el('div', 'sub', 'ref ' + m.ref + ' · ' + m.total + ' na loja')); row.append(tx, el('b', '', rs(m.preco))); row.addEventListener('click', () => escolherTam(m)); c.append(row); }); res.append(c); }); };
+      if (r.itens.length === 1) { escolherTam(r.itens[0]); return; } const c = el('div', 'card'); r.itens.slice(0, 15).forEach((m) => { const row = el('div', 'pv-row pv-up'), tx = el('div'); tx.append(el('b', '', m.nome), el('div', 'sub', 'ref ' + m.ref + ' · ' + m.total + ' na loja')); row.append(fotoPeca_(m.ref, false), tx, el('b', '', rs(m.preco))); row.addEventListener('click', () => escolherTam(m)); c.append(row); }); res.append(c); }); };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') buscar(); }); inp.addEventListener('search', buscar);
   let seguido = false; const lerSeguido = () => { seguido = true; lerCodigoCamera((cod) => { inp.value = cod; buscar(); }); }; // lê uma etiqueta atrás da outra até fechar a câmera
   cam.addEventListener('click', lerSeguido); lerBig.addEventListener('click', lerSeguido);
@@ -3690,6 +3690,7 @@ const HUB_X = { looks: ['Looks prontos (teste)', 'monte e mande looks para a cli
   gpla: ['Planos de evolução', 'objetivos e conversas com cada uma', 'pde', () => gSub_('sg-pla')], geq: ['Cadastro da equipe', 'pessoas, banco de horas e treinos', 'avat', () => gSub_('sg-eq')], gtudo: ['Mais da gestão', 'comunicados, conquistas, prêmios', 'gest', () => irAba_('gest')],
   rgeral: ['Resultados da loja', 'visão geral e cada vendedora', 'rel', () => { RSV.sec = 'geral'; abrirHub('resultados'); }], rperdas: ['Perdas e horários de pico', 'motivos, horários, o que procuravam', 'res', () => { RSV.sec = 'perdas'; abrirHub('resultados'); }], rprod: ['Produtos', 'mais vendidos, acabando e parados', 'prod', () => { RSV.sec = 'prod'; abrirHub('resultados'); }], rpdf: ['Relatório em PDF', 'para a reunião', 'rel', () => { RSV.sec = 'pdf'; abrirHub('resultados'); }],
   transf: ['Transferências sugeridas', 'peça parada aqui e vendendo em outra loja', 'forn', () => abrirTransferencias()],
+  telao: ['Painel da rede em tela cheia', 'para deixar aberto no computador ou na TV', 'rel', () => abrirTelao_()], notif: ['Quem está sem notificação', 'ver e mandar lembrete', 'mural', () => abrirSemNotif_()], reun: ['Reunião do dia', '3 minutos com a equipe', 'gest', () => abrirReuniao()],
   mesc: ['Minha escala', 'meus dias de trabalho e folgas', 'dia', () => abrirNoDia_('me')], mpla: ['Meu plano de evolução', 'o que combinei com a gerente', 'pde', () => abrirNoDia_('plano-card')] };
 function gSub_(id) { if (novoNav_() && S.cargo !== 'VENDEDORA') { EQS.sec = id.replace('sg-', ''); abrirHub('equipe'); return; } HUB.k = ''; mudarAba('gest'); document.body.classList.add('g-foco'); setTimeout(() => { const b = $(id); if (b) b.click(); const gl = $('g-loja'); if (gl && gl.parentElement) gl.parentElement.classList.toggle('g-um', gl.options.length <= 1); }, 60); }
 let VOLTA = null;
@@ -3708,9 +3709,9 @@ function hubsDoCargo_() {
       equipe: { t: 'Equipe', s: 'organizar e acompanhar', g: [['Organizar', ['gesc', 'gmet', 'gck', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde', 'aud', 'sac', 'rh']], ['Mais', ['geq', 'gtudo']]] } } };
   return { nav: [['casa', 'Hoje', 'ini'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest'], ['controle', 'Controle', 'ctl']],
     hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'cb']], ['Venda', ['pv']], ['Peças', ['estq']]] },
-      resultados: { t: 'Resultados', s: 'rede e lojas', g: [['Números', ['rgeral', 'rperdas', 'rprod', 'rpdf', 'meta']], ['Ao vivo', ['filas']], ['Fechamento', ['gimp']]] },
+      resultados: { t: 'Resultados', s: 'rede e lojas', g: [['Números', ['rgeral', 'rperdas', 'rprod', 'rpdf', 'meta']], ['Ao vivo', ['filas', 'telao']], ['Fechamento', ['gimp']]] },
       equipe: { t: 'Equipe', s: 'pessoas e comunicação', g: [['Organizar', ['gesc', 'gmet', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde']], ['Mais', ['geq', 'gtudo']]] },
-      controle: { t: 'Controle', s: 'só a administração vê', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv']], ['Compras', ['forn', 'transf']], ['Sistema', ['sd']]] } } };
+      controle: { t: 'Controle', s: 'só a administração vê', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv']], ['Compras', ['forn', 'transf']], ['Sistema', ['sd', 'notif']]] } } };
 }
 function abrirHub(k) {
   const H = hubsDoCargo_(); if (!H) return;
@@ -3834,7 +3835,7 @@ function telaResultados_(v) {
   const lojas = (S.lojas && S.lojas.length ? S.lojas : []), multi = S.cargo === 'ADMIN' || lojas.length > 1;
   if (multi && !vend && RSV.sec !== 'liga') { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat((S.cargo === 'ADMIN' ? LOJAS_TODAS : lojas).map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', RSV.loja === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.loja = k; abrirHub('resultados'); }); ch.append(b); }); v.append(ch); }
   if (vend) { const sc = el('div', 'rs-chips'); [['geral', 'Meu mês'], ['liga', 'Liga da semana']].forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc); if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); secLiga_(bx); return; } }
-  if (!vend) { const sc = el('div', 'rs-chips'); [['geral', 'Visão geral'], ['liga', 'Liga da semana'], ['perdas', 'Perdas e horários'], ['prod', 'Produtos'], ['pdf', 'Relatório PDF']].filter(([k]) => k !== 'prod' || abaVisivel_('prod')).forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc);
+  if (!vend) { const sc = el('div', 'rs-chips'); [['geral', 'Visão geral'], ['liga', 'Liga da semana'], ['ano', 'Ano passado'], ['perdas', 'Perdas e horários'], ['prod', 'Produtos'], ['pdf', 'Relatório PDF']].filter(([k]) => k !== 'prod' || abaVisivel_('prod')).forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc);
     if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); if (S.cargo === 'ADMIN') { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat(LOJAS_TODAS.map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', (JOGO.loja || '') === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { JOGO.loja = k; if (k) carregarJogo_(() => abrirHub('resultados'), true); else abrirHub('resultados'); }); ch.append(b); }); bx.append(ch); if (!JOGO.loja) { const r2 = el('div'); bx.append(r2); secLigaRede_(r2); return; } } const r3 = el('div'); bx.append(r3); secLiga_(r3); return; }
     if (RSV.sec !== 'geral') { secResultados_(v, RSV.sec, multi, lojas); return; } }
   const corpo = el('div'); corpo.append(el('div', 'hub-lb', 'Carregando…')); v.append(corpo);
@@ -3864,7 +3865,7 @@ function telaResultados_(v) {
         eq.forEach((x) => { const b = el('button', 'rs-p'); b.type = 'button'; const br = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, Math.round((x.pct || 0) * 100)) + '%'; i.style.background = cor(x.pct); br.append(i); b.append(el('span', 'nm', primeiroNome(x.nome) + (lj === 'TODAS' && ls.length > 1 ? ' · ' + String(x.loja).slice(0, 3) : '')), br, el('b', '', x.meta ? pc(x.pct) : '—'), el('b', 'o', x.metaOnline ? pc(x.pctOnline) : '—')); b.addEventListener('click', () => abrirPessoa_(x, per === 'custom' ? 'mes' : per)); c.append(b); }); corpo.append(c); }
     }
     // aprofundar
-    const it = vend ? [['meta', 'Desafios, medalhas e prêmios', 'o que dá prêmio e as suas medalhas'], ['pde', 'PDE · premiação', 'meus pontos e quanto falta para o prêmio']] : [['meta', 'Desafios, prêmios e medalhas', 'da loja e de cada uma']].concat(S.cargo === 'ADMIN' ? [['filas', 'Filas ao vivo', 'todas as lojas agora']] : []);
+    const it = vend ? [['meta', 'Desafios, medalhas e prêmios', 'o que dá prêmio e as suas medalhas'], ['pde', 'PDE · premiação', 'meus pontos e quanto falta para o prêmio']] : [['meta', 'Desafios, prêmios e medalhas', 'da loja e de cada uma']].concat(S.cargo === 'ADMIN' ? [['filas', 'Filas ao vivo', 'todas as lojas agora'], ['telao', 'Painel em tela cheia', 'para o computador ou a TV']] : []);
     const vis = it.filter(([x]) => HUB_X[x] || abaVisivel_(x)); if (vis.length) { corpo.append(el('div', 'hub-lb', 'Mais detalhes')); const g = el('div', 'hub-g');
       vis.forEach(([x, nm, sb]) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); ic.append(icoSvg(HUB_X[x] ? HUB_X[x][2] : x)); b.append(ic, el('b', '', nm), el('small', '', sb)); b.addEventListener('click', () => { if (HUB_X[x]) HUB_X[x][3](); else irAba_(x); VOLTA = { k: 'resultados', t: nm }; setTimeout(mostrarVolta_, 90); }); g.append(b); }); corpo.append(g); }
   }).withFailureHandler((e) => { if (corpo.isConnected) corpo.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + amigavel(String((e && e.message) || e)))); }).metas(S.token, lj, per, de, ate);
@@ -3885,7 +3886,7 @@ function atalhosHoje_(box, tit) {
   if (!novoNav_()) return; const v = S.cargo === 'VENDEDORA', a = S.cargo === 'ADMIN';
   const L = v ? [['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['cli', 'Cliente', 'cli', () => irAba_('cli')], ['estq', 'Estoque', 'est', () => HUB_X.estq[3]()], ['cb', 'Cashback', 'cb', () => irAba_('cb')], ['res', 'Meu mês', 'rel', () => abrirHub('resultados')], ['mesc', 'Minha escala', 'dia', () => HUB_X.mesc[3]()]]
     : a ? [['res', 'Resultados', 'rel', () => abrirHub('resultados')], ['filas', 'Filas ao vivo', 'fila', () => HUB_X.filas[3]()], ['aud', 'Auditoria', 'aud', () => irAba_('aud')], ['fin', 'Financeiro', 'fin', () => irAba_('fin')], ['gmet', 'Metas', 'meta', () => HUB_X.gmet[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]]
-    : [['res', 'Cada uma', 'rel', () => abrirHub('resultados')], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['gesc', 'Escala', 'dia', () => HUB_X.gesc[3]()], ['gck', 'Tarefas', 'gest', () => HUB_X.gck[3]()], ['gpla', 'Planos', 'pde', () => HUB_X.gpla[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]];
+    : [['res', 'Cada uma', 'rel', () => abrirHub('resultados')], ['reun', 'Reunião', 'gest', () => abrirReuniao()], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['gesc', 'Escala', 'dia', () => HUB_X.gesc[3]()], ['gck', 'Tarefas', 'gest', () => HUB_X.gck[3]()], ['gpla', 'Planos', 'pde', () => HUB_X.gpla[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]];
   const g = el('div', 'atalhos'); L.filter(([k]) => k === 'res' || HUB_X[k] || abaVisivel_(k)).slice(0, 6).forEach(([k, t, ic, fn]) => { const b = el('button'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('span', '', t)); b.addEventListener('click', fn); g.append(b); });
   if (g.childElementCount) { box.append(tit('Atalhos'), g); }
 }
@@ -3900,6 +3901,7 @@ function secResultados_(v, sec, multi, lojas) {
     const pl = $('p-loja'); if (pl && [...pl.options].some((o) => o.value === lj)) pl.value = lj;
     emprestar_(box, [...$('v-prod').children].filter((n) => n.id !== 'p-filtro-box')); try { carregarProdutos(); } catch (e) {}
   } else if (sec === 'pdf') { emprestar_(box, [$('rr-card')]); try { carregarRelPessoas(); } catch (e) {} }
+  else if (sec === 'ano') secAno_(box, lj);
 }
 // 🎚️ Equipe (gerente/admin) e 👤 Eu (vendedora): botões no topo, a parte escolhida aparece logo abaixo — sem telas por cima nem grade repetida
 const EQS = { sec: 'esc' }, EUS = { sec: 'mural' };
@@ -3913,7 +3915,7 @@ function telaEquipe_(v) {
   chipsSec_(v, L, EQS.sec, (k) => { EQS.sec = k; abrirHub('equipe'); });
   const box = el('div'); box.style.marginTop = '10px'; v.append(box);
   if (EQS.sec === 'mural') emprestarMural_(box);
-  else if (EQS.sec === 'mais') listaBotoes_(box, [['pde', 'PDE · premiação', 'pontos e prêmios da equipe', () => irAba_('pde')]].concat(abaVisivel_('aud') ? [['aud', 'Auditoria', 'explicações e casos', () => irAba_('aud')]] : [], abaVisivel_('sac') ? [['sac', 'Sacolas', 'quantas faltam em cada loja', () => irAba_('sac')]] : [], abaVisivel_('avat') ? [['avat', 'Meu avatar e recados', 'seu boneco nos avisos', () => irAba_('avat')]] : [], [['gest', 'Comunicados e conquistas', 'avisos para a equipe', () => { EQS.sec = 'mural'; abrirHub('equipe'); setTimeout(() => { try { abaMural('cmn'); } catch (e) {} }, 80); }]]));
+  else if (EQS.sec === 'mais') listaBotoes_(box, [['pde', 'PDE · premiação', 'pontos e prêmios da equipe', () => irAba_('pde')], ['mural', 'Quem está sem notificação', 'ver e mandar lembrete', () => abrirSemNotif_()], ['gest', 'Reunião do dia', '3 minutos com a equipe', () => abrirReuniao()]].concat(abaVisivel_('aud') ? [['aud', 'Auditoria', 'explicações e casos', () => irAba_('aud')]] : [], abaVisivel_('sac') ? [['sac', 'Sacolas', 'quantas faltam em cada loja', () => irAba_('sac')]] : [], abaVisivel_('avat') ? [['avat', 'Meu avatar e recados', 'seu boneco nos avisos', () => irAba_('avat')]] : [], [['gest', 'Comunicados e conquistas', 'avisos para a equipe', () => { EQS.sec = 'mural'; abrirHub('equipe'); setTimeout(() => { try { abaMural('cmn'); } catch (e) {} }, 80); }]]));
   else emprestarGest_(box, EQS.sec);
 }
 function telaEu_(v) {
@@ -4086,6 +4088,12 @@ function abrirCustoVenda() {
     rodar('custoVenda', [S.token, mes], (r) => { b.replaceChildren(); const ml = (m) => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+m.slice(5, 7) - 1] + '/' + m.slice(2, 4), mv = (k) => { const y = +mes.slice(0, 4), m = +mes.slice(5, 7) + k; const d = new Date(y, m - 1, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
       const ch = el('div', 'chips'); [[mv(-1), '‹ ' + ml(mv(-1))], [mes, ml(mes) + (r.parcial ? ' · parcial' : '')], [mv(1), ml(mv(1)) + ' ›']].forEach(([m, t], i) => { const x = el('button', i === 1 ? 'on' : '', t); x.type = 'button'; if (i === 2 && r.parcial) x.disabled = true; x.addEventListener('click', () => { if (m === mes) return; mes = m; carrega(); }); ch.append(x); }); b.append(ch);
       const sem = r.lista.filter((x) => x.semCusto).length; if (sem) b.append(el('div', 'aviso-meta', '✏️ ' + sem + ' consultora(s) sem salário cadastrado: toque no nome para preencher.'));
+      { const L = {}; r.lista.forEach((o) => { const x = L[o.loja] || (L[o.loja] = { v: 0, m: 0, c: 0, n: 0, sem: 0 }); x.v += o.venda || 0; x.m += o.margem || 0; x.n++; if (o.semCusto) x.sem++; else x.c += o.custo || 0; });
+        const ks = Object.keys(L).sort((a, b) => (L[b].m - L[b].c) - (L[a].m - L[a].c)), T = ks.reduce((a, k) => ({ v: a.v + L[k].v, m: a.m + L[k].m, c: a.c + L[k].c }), { v: 0, m: 0, c: 0 });
+        const cl = el('div', 'card'); cl.append(el('h3', '', 'Por loja'), el('div', 'sub', 'Quanto a equipe custa perto do que ela vende. Quanto menor o % da venda, melhor.'));
+        const tl = el('table', 'pde-t'), hl = el('tr'); ['Loja', 'Venda', 'Equipe', 'Sobra'].forEach((h, i) => hl.append(el('th', i ? 'r' : '', h))); tl.append(hl);
+        const linha = (nm, x, tot) => { const tr = el('tr'), pct = x.v ? x.c / x.v : null, sb = x.m - x.c; const t0 = el('td'); t0.append(el('b', '', nm)); if (x.sem) t0.append(el('div', 'sub', x.sem + ' sem salário')); const r0 = (y) => rs(y).replace(/,\d\d$/, ''), tc = el('td', 'r'); tc.append(el('div', '', r0(x.c)), el('div', 'sub', pct == null ? '—' : pc(pct) + ' da venda')); tr.append(t0, el('td', 'r', r0(x.v)), tc); const ts = el('td', 'r'); ts.append(el('span', 'tag ' + (sb >= 0 ? 't4' : 't0'), r0(sb))); tr.append(ts); if (tot) tr.style.fontWeight = '700'; tl.append(tr); };
+        ks.forEach((k) => linha(k, L[k])); if (ks.length > 1) linha('Rede', T, true); cl.append(tl, el('div', 'sub', 'Sobra = margem das vendas menos o custo da equipe.')); b.append(cl); }
       const c = el('div', 'card'), tb = el('table', 'pde-t'), hd = el('tr'); ['Consultora', 'Venda', 'Margem', 'Custo', 'Resultado'].forEach((h, i) => hd.append(el('th', i ? 'r' : '', h))); tb.append(hd);
       r.lista.forEach((o) => { const tr = el('tr'), td = el('td'); td.append(el('b', '', o.nome), el('div', 'sub', o.loja + (o.vezes != null ? ' · se paga ' + String(o.vezes).replace('.', ',') + '×' : ''))); const rs0 = el('td', 'r'); rs0.append(el('span', 'tag ' + (o.semCusto ? 't0' : o.resultado >= 0 ? 't4' : 't0'), o.semCusto ? '✏️' : rs(o.resultado)));
         tr.append(td, el('td', 'r', rs(o.venda)), el('td', 'r', rs(o.margem)), el('td', 'r', o.semCusto ? '—' : rs(o.custo)), rs0); tr.style.cursor = 'pointer'; tr.addEventListener('click', () => editar(o)); tb.append(tr); });
@@ -4109,10 +4117,12 @@ function abrirSacolas() {
     }, (e) => b.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + ((e && e.message) || e)))); }; carrega(); });
 }
 // 👗 pré-venda: "combina com" (quem levou estas peças também levou…)
-function pvCombina(box, loja, itens) {
+function pvCombina(box, loja, itens, add) {
   const refs = [...new Set(itens.map((i) => i.ref))]; if (!refs.length) return; const k = loja + '|' + refs.slice().sort().join('.');
-  const mostra = (r) => { if (!r || !r.length || !box.isConnected) return; const c = el('div', 'card pv-cmb'); c.append(el('div', 'pv-lb2', '💡 Combina (quem levou essas peças também levou)'));
-    r.forEach((x) => { const row = el('div', 'pv-row'), tx = el('div'); tx.append(el('b', '', tcN(x.nome)), el('div', 'sub', 'ref ' + x.ref + ' · ' + x.saldo + ' na loja')); row.append(tx, el('b', '', rs(x.preco))); row.style.cursor = 'pointer'; row.addEventListener('click', () => { const i = document.querySelector('#det input[type=search], #det .pv-busca input, #det input'); if (i) { i.value = x.ref; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); window.scrollTo(0, 0); } }); c.append(row); });
+  const mostra = (r) => { r = (r || []).filter((x) => refs.indexOf(String(x.ref)) < 0 && x.saldo > 0); if (!r.length || !box.isConnected) return; const c = el('div', 'card pv-cmb'); c.append(el('div', 'pv-lb2', '💡 Ofereça também'), el('div', 'sub', 'Quem levou essas peças também levou. Toque em + para colocar na venda.'));
+    r.slice(0, 4).forEach((x) => { const row = el('div', 'pv-row pv-up'); row.append(fotoPeca_(x.ref, false)); const tx = el('div'); tx.append(el('b', '', tcN(x.nome)), el('div', 'sub', rs(x.preco) + ' · ' + x.saldo + ' na loja')); const bt = el('button', 'btn pri sm', '+'); bt.type = 'button'; bt.setAttribute('aria-label', 'Colocar ' + tcN(x.nome) + ' na venda'); row.append(tx, bt);
+      const ir = () => { if (add) add(String(x.ref)); else { const i = document.querySelector('.pv-busca input'); if (i) { i.value = x.ref; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); } } try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} };
+      bt.addEventListener('click', (e) => { e.stopPropagation(); ir(); }); row.addEventListener('click', ir); c.append(row); });
     box.append(c); };
   if (pvCombina.c && pvCombina.c[k]) { mostra(pvCombina.c[k]); return; }
   google.script.run.withSuccessHandler((r) => { (pvCombina.c = pvCombina.c || {})[k] = r; mostra(r); }).withFailureHandler(() => {}).combinadas(S.token, loja, refs);
@@ -5136,7 +5146,7 @@ function desenharReuCard() {
   const b = $('reu-card'), r = REU && REU.equipe ? REU : null; b.replaceChildren();
   if (S.cargo === 'GERENTE') {
     b.classList.remove('hide');
-    if (!r) { b.append(el('b', '', '🗣️ Reunião do dia (5 min)'), el('div', 'sub', 'Apresente para a equipe: resultado de ontem, meta de hoje, foco e dica. Cada uma confirma presença pelo app.')); const a = el('div', 'acs'), go = el('button', 'btn pri', 'Começar reunião'); go.addEventListener('click', abrirReuniao); a.append(go); b.append(a); return; }
+    if (!r) { try { if (new Date().getHours() < 12 && b.parentElement && b.parentElement.firstElementChild !== b) { b.parentElement.prepend(b); b.classList.add('reu-dest'); } } catch (e) {} b.append(el('b', '', '🗣️ Reunião do dia (3 min)'), el('div', 'sub', 'Apresente para a equipe: resultado de ontem, meta de hoje, foco e dica. Cada uma confirma presença pelo app.')); const a = el('div', 'acs'), go = el('button', 'btn pri', 'Começar reunião'); go.addEventListener('click', abrirReuniao); a.append(go); b.append(a); return; }
     b.append(el('b', '', r.fim ? '✅ Reunião feita às ' + r.inicio : '🗣️ Reunião em andamento (' + r.inicio + ')'), el('div', 'sub', r.presentes + ' de ' + r.equipe.length + ' presentes' + (r.combinado ? ' · Combinado: ' + r.combinado : '')));
     if (!r.fim) { const a = el('div', 'acs'), go = el('button', 'btn pri', 'Voltar à reunião'); go.addEventListener('click', abrirReuniao); a.append(go); b.append(a); }
     return;
@@ -5150,12 +5160,13 @@ function abrirReuniao() {
   if ($('reuniao')) return;
   const w = el('div', 'tc'); w.id = 'reuniao'; document.body.append(w); w.append(el('p', 'lead', 'Preparando a reunião…'));
   let st = 0, R = null, D = null, poll = null; const total = 6;
-  const sair = () => { clearInterval(poll); w.remove(); carregarReuniao(); };
+  abrirReuniao.t0 = 0; const sair = () => { clearInterval(poll); abrirReuniao.t0 = 0; w.remove(); carregarReuniao(); };
   const pres = (box) => { box.replaceChildren(); R.equipe.forEach((p) => { const b = el('button', p.ok ? 'ok' : '', (p.ok ? '✋ ' : '') + p.nome); b.addEventListener('click', () => rodar('confirmarReuniao', [S.token, R.id, p.usuario], (x) => { R = x; pres(box); })); box.append(b); }); };
   const tela = () => {
     w.replaceChildren(); const pas = el('div', 'pas'); for (let j = 0; j < total; j++) pas.append(el('i', j <= st ? 'on' : '')); w.append(pas);
+    if (st > 0) { if (!abrirReuniao.t0) abrirReuniao.t0 = Date.now(); const tm = el('div', 'reu-tm'); w.append(tm); const tic = () => { if (!tm.isConnected) return; const s = Math.round(180 - (Date.now() - abrirReuniao.t0) / 1000); tm.textContent = s >= 0 ? '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '⏱ +' + Math.floor(-s / 60) + ':' + String(-s % 60).padStart(2, '0'); tm.classList.toggle('pas3', s < 0); setTimeout(tic, 1000); }; tic(); }
     const c = el('div', 'corpo'), r = el('div', 'rod'); w.append(c, r); const o = D || {};
-    if (st === 0) { c.append(el('div', 'escolhido', '🗣️'), el('h1', '', 'Bom dia, equipe!'), el('p', 'lead', 'Reunião de 5 minutos. Peguem o celular e toquem em ✋ Estou dentro (ou toque no nome aqui).')); const bx = el('div', 'rpres'); pres(bx); c.append(bx); clearInterval(poll); poll = window.__REU_POLL = setInterval(() => S && google.script.run.withSuccessHandler((x) => { if (x) { R = x; if (st === 0 || st === 5) pres(bx); } }).withFailureHandler(() => {}).reuniaoStatus(S.token), 4000); }
+    if (st === 0) { c.append(el('div', 'escolhido', '🗣️'), el('h1', '', 'Bom dia, equipe!'), el('p', 'lead', 'Reunião de 3 minutos. Peguem o celular e toquem em ✋ Estou dentro (ou toque no nome aqui).')); const bx = el('div', 'rpres'); pres(bx); c.append(bx); clearInterval(poll); poll = window.__REU_POLL = setInterval(() => S && google.script.run.withSuccessHandler((x) => { if (x) { R = x; if (st === 0 || st === 5) pres(bx); } }).withFailureHandler(() => {}).reuniaoStatus(S.token), 4000); }
     if (st === 1) { c.append(el('h1', '', 'Como fomos no último dia')); if (o.data && !o.semDados) { const q = el('div', 'card cdia'), kp = el('div', 'ckp'), kpi = (v, l) => { const x = el('div'); x.append(el('b', '', v), el('span', '', l)); kp.append(x); };
         kpi(String(o.at), 'atendimentos'); kpi(String(o.v), 'vendas'); kpi(o.conv != null ? pc(o.conv) : '—', 'conversão'); if (o.valor) kpi(rs(o.valor), 'vendido'); if (o.pa) kpi(DEC1.format(o.pa), 'peças/venda'); q.append(el('b', '', '📊 ' + DS3[new Date(o.data + 'T12:00:00').getDay()] + ', ' + isoBR(o.data).slice(0, 5)), kp);
         if (o.equipe && o.equipe.length) { const eq = el('div', 'ceq'); o.equipe.forEach((p, i) => { const x = el('div'); x.append(el('span', '', (['🥇', '🥈', '🥉'][i] || '') + ' ' + p.nome), el('span', '', p.v + ' vendas · ' + pc(p.conv))); eq.append(x); }); q.append(eq); } c.append(q); }
@@ -7261,3 +7272,82 @@ function atualizarTela() {
   document.addEventListener('touchmove', (e) => { if (y0 === null) return; if (alvo.scrollTop > 0) { y0 = null; ind.className = 'ptr'; return; } dy = e.touches[0].clientY - y0; if (dy <= 0) { ind.className = 'ptr'; return; } const d = Math.min(dy, 140); ind.style.transform = 'translate(-50%,' + (d * 0.6 - 50) + 'px)'; ind.className = 'ptr on' + (dy > 90 ? ' pronto' : ''); }, { passive: true });
   document.addEventListener('touchend', () => { if (y0 === null) return; const ok = dy > 90; y0 = null; ind.style.transform = ''; ind.className = 'ptr' + (ok ? ' gira' : ''); if (ok) { atualizarTela(); setTimeout(() => { ind.className = 'ptr'; }, 900); } }, { passive: true });
 })();
+
+// ---------- 🔔 notificações mais confiáveis: com permissão dada, confere a inscrição 1x por dia e reenvia ao servidor ----------
+async function pushResync_() {
+  try { if (!S || !HOSPEDADO || !('serviceWorker' in navigator) || !window.Notification || Notification.permission !== 'granted') return; const k = 'amorata_pushsync_' + S.usuario; if (localStorage.getItem(k) === hojeStr()) return;
+    const chave = await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).pushChave(S.token)); const sub = await assinarSW(chave);
+    await new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).salvarPush(S.token, JSON.parse(JSON.stringify(sub)), ehIOS() ? 'iPhone' : /android/i.test(navigator.userAgent) ? 'Android' : 'Computador'));
+    localStorage.setItem(k, hojeStr()); } catch (e) {}
+}
+// quem está sem notificação (gerente: a loja dela; administração: todas)
+function abrirSemNotif_() {
+  abrirDet('Quem está sem notificação', (b) => { b.append(el('div', 'sub', 'Carregando…')); const lojas = S.cargo === 'ADMIN' ? LOJAS_TODAS : (S.lojas || []); let falta = lojas.length; const res = {};
+    const fim = () => { b.replaceChildren(el('div', 'sub', 'Quem não ativou não recebe aviso da fila, de recados nem de metas. No iPhone, o app precisa estar na tela de início (Compartilhar › Adicionar à Tela de Início) para poder ativar.'));
+      lojas.forEach((l) => { const r = res[l]; const c = el('div', 'card'); c.append(el('h3', '', l)); if (!r) { c.append(el('div', 'aviso-meta', 'Não consegui ler esta loja agora.')); b.append(c); return; }
+        const at = r.pessoas.filter((p) => p.ativo && !p.eu && p.cargo !== 'ADMIN'), sem = at.filter((p) => !p.push); c.append(el('div', 'sub', (at.length - sem.length) + ' de ' + at.length + ' com notificação ativa'));
+        if (!sem.length) c.append(el('div', 'sub', 'Todas recebem os avisos.')); else { sem.forEach((p) => { const d = el('div', 'pv-row'), t = el('div'); t.append(el('b', '', tcN(p.nome)), el('div', 'sub', p.entrou ? 'entrou no app, mas não ativou' : 'ainda não entrou no app novo')); d.append(t); c.append(d); });
+          const lb = el('button', 'btn pri sm', 'Mandar lembrete para ' + (sem.length === 1 ? primeiroNome(sem[0].nome) : 'as ' + sem.length)); lb.type = 'button'; lb.style.marginTop = '8px'; lb.addEventListener('click', () => { lb.disabled = true; rodar('lembrarNotificacoes', [S.token, l], (x) => { lb.textContent = 'Lembrete enviado para ' + x.enviados; toast('Lembrete enviado'); }, () => { lb.disabled = false; }); }); c.append(lb); }
+        b.append(c); }); };
+    lojas.forEach((l) => google.script.run.withSuccessHandler((r) => { res[l] = r; if (--falta === 0) fim(); }).withFailureHandler(() => { if (--falta === 0) fim(); }).equipe(S.token, l)); if (!lojas.length) fim(); });
+}
+// 📸 fotos das peças: uma foto por referência, tirada por quem está com a peça na mão; aparece no estoque e na pré-venda
+const FOTOS = { m: {}, q: [], pend: {}, els: {} };
+function fotoPeca_(ref, podeAdd, tam) {
+  ref = String(ref || ''); const w = el('button', 'pc-foto' + (tam === 'g' ? ' g' : '')); w.type = 'button'; w.setAttribute('aria-label', 'Foto da peça ' + ref);
+  const pinta = () => { const u = FOTOS.m[ref]; w.replaceChildren(); w.classList.toggle('vz', !u); if (u) { const i = el('img'); i.alt = ''; i.loading = 'lazy'; i.src = u; i.onerror = () => { w.classList.add('vz'); i.remove(); }; w.append(i); } else if (podeAdd && FOTOS.m[ref] === '') w.append(el('span', '', '+ foto')); };
+  (FOTOS.els[ref] = FOTOS.els[ref] || []).push(pinta); pinta();
+  w.addEventListener('click', (e) => { e.stopPropagation(); if (FOTOS.m[ref]) verFotoPeca_(ref, podeAdd); else if (podeAdd && FOTOS.m[ref] === '') tirarFotoPeca_(ref); });
+  if (!(ref in FOTOS.m) && !FOTOS.pend[ref]) { FOTOS.pend[ref] = 1; FOTOS.q.push(ref); clearTimeout(FOTOS.t); FOTOS.t = setTimeout(fotosBuscar_, 60); }
+  return w;
+}
+function fotosRepinta_(ref) { (FOTOS.els[ref] || []).forEach((f) => { try { f(); } catch (e) {} }); FOTOS.els[ref] = (FOTOS.els[ref] || []).slice(-30); }
+function fotosBuscar_() { const q = FOTOS.q.splice(0, 200); if (!q.length || !S) return;
+  google.script.run.withSuccessHandler((r) => { q.forEach((ref) => { FOTOS.m[ref] = (r && r[ref]) || ''; delete FOTOS.pend[ref]; fotosRepinta_(ref); }); }).withFailureHandler(() => { q.forEach((ref) => { delete FOTOS.pend[ref]; }); }).pecaFotos(S.token, q); if (FOTOS.q.length) setTimeout(fotosBuscar_, 60); }
+function tirarFotoPeca_(ref) {
+  const i = el('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment'); i.style.display = 'none'; document.body.append(i);
+  i.addEventListener('change', async () => { const f = i.files && i.files[0]; i.remove(); if (!f) return; toast('Enviando a foto…');
+    try { const d = await comprimir(f, 1000, 0.8); rodar('pecaFotoSalvar', [S.token, ref, d], (u) => { FOTOS.m[ref] = u; fotosRepinta_(ref); toast('Foto salva. Agora todo mundo vê.'); }); } catch (e) { toast(String((e && e.message) || e)); } });
+  i.click();
+}
+function verFotoPeca_(ref, podeAdd) {
+  const u = String(FOTOS.m[ref] || '').replace(/sz=w\d+/, 'sz=w1000'); const o = el('div', 'pc-ver'); const im = el('img'); im.src = u; im.alt = 'Foto da peça ' + ref; o.append(im, el('div', 'pc-ref', 'Ref. ' + ref));
+  const rod = el('div', 'pc-rod'); if (podeAdd) { const t = el('button', 'btn', 'Trocar foto'); t.type = 'button'; t.addEventListener('click', (e) => { e.stopPropagation(); o.remove(); tirarFotoPeca_(ref); }); rod.append(t); } const f = el('button', 'btn pri', 'Fechar'); f.type = 'button'; rod.append(f); o.append(rod);
+  o.addEventListener('click', () => o.remove()); document.body.append(o);
+}
+// 📅 Resultados › Ano passado: o mês até ontem contra os mesmos dias de 2025, e o que vendemos nos próximos 30 dias do ano passado
+function secAno_(box, lj) {
+  box.append(el('div', 'hub-lb', 'Buscando as vendas do ano passado no USE…'));
+  rodar('comparativoAno', [S.token, lj], (r) => { if (!box.isConnected) return; box.replaceChildren(); const rs0 = (x) => rs(x || 0).replace(/,\d\d$/, ''), ok = r.lojas.filter((x) => !x.erro);
+    const T = ok.reduce((a, x) => ({ a: a.a + x.atual, b: a.b + x.anterior, p: a.p + x.prox30, m: a.m + x.mesAnoPassado }), { a: 0, b: 0, p: 0, m: 0 }), v = T.b ? T.a / T.b - 1 : null, cor = (x) => x == null ? 'var(--muted)' : x >= 0 ? 'var(--ok)' : 'var(--bad)', sg = (x) => x == null ? '—' : (x >= 0 ? '+' : '') + pc(x);
+    box.append(el('div', 'hub-lb', (ok.length > 1 ? 'Rede' : (ok[0] || {}).loja || 'Loja') + ', de ' + isoBR(r.de).slice(0, 5) + ' a ' + isoBR(r.ate).slice(0, 5)));
+    const k = el('div', 'rs-card'), t = el('div', 'rs-top'), p = el('span', '', sg(v)); p.style.color = cor(v); t.append(el('b', '', rs0(T.a)), p); k.append(t, el('div', 'rs-sm', 'No ano passado, nos mesmos dias: ' + rs0(T.b) + '. O mês inteiro do ano passado fechou em ' + rs0(T.m) + '.')); box.append(k);
+    if (ok.length > 1) { box.append(el('div', 'hub-lb', 'Cada loja')); const c = el('div', 'rs-card'); ok.slice().sort((a, b) => (b.var == null ? -9 : b.var) - (a.var == null ? -9 : a.var)).forEach((x) => { const d = el('div', 'ano-l'), pv = el('b', '', sg(x.var)); pv.style.color = cor(x.var); d.append(el('span', 'nm', x.loja), el('span', 'rs-sm', rs0(x.atual) + ' contra ' + rs0(x.anterior)), pv); c.append(d); }); box.append(c); }
+    box.append(el('div', 'hub-lb', 'Próximos 30 dias no ano passado')); const c2 = el('div', 'rs-card'); c2.append(el('b', '', rs0(T.p)), el('div', 'rs-sm', 'Foi o que vendemos no ano passado nos 30 dias a partir de hoje. Use para planejar compras, escala e metas.')); box.append(c2);
+    r.lojas.filter((x) => x.erro).forEach((x) => box.append(el('div', 'aviso-meta', x.loja + ': ' + x.erro)));
+  }, () => { if (box.isConnected) box.replaceChildren(el('div', 'aviso-meta', 'Não consegui buscar o ano passado agora. Tente de novo em instantes.')); });
+}
+// 🖥️ painel da rede em tela cheia (administração): vendas do dia, filas ao vivo e liga; atualiza sozinho a cada minuto
+function abrirTelao_() {
+  if ($('telao')) return; const w = el('div'); w.id = 'telao'; document.body.append(w); let vivo = true, tm = null; const rs0 = (x) => rs(x || 0).replace(/,\d\d$/, '');
+  const sair = () => { vivo = false; clearTimeout(tm); w.remove(); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} document.removeEventListener('keydown', esc); }; const esc = (e) => { if (e.key === 'Escape') sair(); }; document.addEventListener('keydown', esc);
+  const topo = el('div', 'tl-top'), hora = el('span', 'tl-h'), fs = el('button', 'tl-b', 'Tela cheia'), x = el('button', 'tl-b', 'Fechar'); fs.type = x.type = 'button'; fs.addEventListener('click', () => { try { w.requestFullscreen(); } catch (e) {} }); x.addEventListener('click', sair);
+  topo.append(el('b', '', 'Amorata · rede hoje'), hora, fs, x); const corpo = el('div', 'tl-c'); corpo.append(el('div', 'tl-msg', 'Carregando…')); w.append(topo, corpo);
+  const D = {}; const pinta = () => { if (!vivo) return; corpo.replaceChildren(); const m = D.m || {}, ls = m.lojas || [], fr = D.f || [], j = D.j || {};
+    const L = ls.reduce((a, l) => ({ v: a.v + (l.vendido || 0), m: a.m + (l.meta || 0), on: a.on + (l.online || 0) }), { v: 0, m: 0, on: 0 });
+    const tot = el('div', 'tl-tot'); tot.append(el('div', 'tl-lb', 'Vendido hoje'), el('div', 'tl-big', rs0(L.v)), el('div', 'tl-sub', L.m ? Math.round(L.v / L.m * 100) + '% da meta de ' + rs0(L.m) + (L.on ? ' · online ' + rs0(L.on) : '') : 'meta do dia não lançada'));
+    const bar = el('div', 'tl-bar'), bi = el('i'); bi.style.width = Math.min(100, L.m ? L.v / L.m * 100 : 0) + '%'; bar.append(bi); tot.append(bar); corpo.append(tot);
+    const g = el('div', 'tl-lojas'); ls.slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)).forEach((l) => { const f = fr.find((y) => y.loja === l.loja) || {}, c = el('div', 'tl-lj' + ((l.pct || 0) >= 1 ? ' bat' : '')), pc0 = l.meta ? Math.round((l.pct || 0) * 100) : null;
+      c.append(el('div', 'tl-nm', l.loja), el('div', 'tl-v', rs0(l.vendido)), el('div', 'tl-sub', pc0 == null ? 'sem meta' : pc0 + '% de ' + rs0(l.meta))); const b2 = el('div', 'tl-bar'), i2 = el('i'); i2.style.width = Math.min(100, pc0 || 0) + '%'; b2.append(i2); c.append(b2);
+      if (f.loja && !f.erro) c.append(el('div', 'tl-fila', f.fechada ? 'loja fechada hoje' : f.fila + ' na fila · ' + f.at + ' atendendo' + (f.pausa ? ' · ' + f.pausa + ' em pausa' : '') + (f.prox ? ' · próxima: ' + f.prox : '') + ' · ' + f.hojeV + ' vendas em ' + f.hojeAt + ' atendimentos'));
+      g.append(c); }); corpo.append(g);
+    if (j.lojas && j.lojas.length) { const lg = el('div', 'tl-liga'); lg.append(el('div', 'tl-lb', 'Liga da semana')); j.lojas.forEach((y) => { const d = el('div', 'tl-li'); d.append(el('b', '', y.pos + 'º'), el('span', '', y.loja + (y.lider ? ' · líder ' + primeiroNome(tcN(y.lider.nome)) : '')), el('b', '', amoras_(y.media))); lg.append(d); }); corpo.append(lg); }
+    hora.textContent = 'atualizado às ' + new Date().toTimeString().slice(0, 5); };
+  const carrega = () => { if (!vivo) return; let n = 3; const um = () => { if (--n === 0) { pinta(); tm = setTimeout(carrega, 60000); } };
+    google.script.run.withSuccessHandler((r) => { D.m = r; um(); }).withFailureHandler(um).metas(S.token, 'TODAS', 'hoje', '', '');
+    google.script.run.withSuccessHandler((r) => { D.f = r; um(); }).withFailureHandler(um).filasRede(S.token);
+    google.script.run.withSuccessHandler((r) => { D.j = r; um(); }).withFailureHandler(um).jogoRede(S.token); };
+  carrega();
+}
+// selo do ícone (iPhone/Android): some quando o app é aberto
+(function () { const limpa = () => { try { if (document.visibilityState === 'visible' && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {} }; document.addEventListener('visibilitychange', limpa); limpa(); })();

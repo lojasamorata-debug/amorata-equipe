@@ -1,6 +1,6 @@
 // Amorata Equipe: abre na hora com a cópia guardada e busca a versão nova por trás.
 // Quando a versão nova chega, o app mostra um aviso para atualizar. Sem internet, usa a cópia guardada.
-const CACHE = 'amorata-equipe-v7'; // v7: o código do app saiu do index.html para app.js (abre mais rápido: o celular guarda o código já compilado)
+const CACHE = 'amorata-equipe-v8'; // v7: o código do app saiu do index.html para app.js (abre mais rápido: o celular guarda o código já compilado)
 const ARQS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQS)).catch(() => {})); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -29,7 +29,8 @@ self.addEventListener('fetch', (e) => {
 // notificações (Web Push): mostra o aviso e abre o app ao tocar
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Amorata Equipe', { body: d.body || 'Você tem um aviso novo.', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'aviso', renotify: true, data: { url: './', abrir: d.abrir || '' } }));
+  try { if (self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(1).catch(() => {}); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Amorata Equipe', { body: d.body || 'Você tem um aviso novo.', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || ('a' + Date.now()), renotify: true, data: { url: './', abrir: d.abrir || '' } }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
