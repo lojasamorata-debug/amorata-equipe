@@ -905,7 +905,7 @@ function rrNome(r) { return r.tipo === 'loja' ? 'Loja ' + r.loja : primeiroNome(
 function rrMapa(r) {
   const c = r.cur, p = r.prev, m = r.meta, W = 698, box = rrH('div', 'rr-mapa');
   const ramos = [
-    { t: 'Resultados', cor: '#5b4a7a', x: 0, y: 0, l: ['Vendido: ' + rrBRL(c.valor), 'Vendas: ' + (c.vendas || 0) + ' · ticket ' + rrBRL(c.ticket), 'Peças por venda: ' + rrN1(c.pa), 'Fila: ' + c.at + ' atendimentos · conversão ' + pc(c.conv)] },
+    { t: 'Resultados', cor: '#6e2349', x: 0, y: 0, l: ['Vendido: ' + rrBRL(c.valor), 'Vendas: ' + (c.vendas || 0) + ' · ticket ' + rrBRL(c.ticket), 'Peças por venda: ' + rrN1(c.pa), 'Fila: ' + c.at + ' atendimentos · conversão ' + pc(c.conv)] },
     { t: 'Comparação', cor: '#2f6f9f', x: W - 232, y: 0, l: ['Contra ' + r.per.tituloPrev + ':', 'Vendido ' + rrBRL(p.valor) + ' → ' + rrBRL(c.valor), 'Conversão ' + pc(p.conv) + ' → ' + pc(c.conv), 'Ticket ' + rrBRL(p.ticket) + ' → ' + rrBRL(c.ticket)] },
     { t: 'Pontos fortes', cor: '#1e7a46', x: 0, y: 330, l: (r.fortes.length ? r.fortes.map((x) => x.txt) : ['Ainda sem destaque no período']).slice(0, 4) },
     { t: 'A melhorar', cor: '#a85d00', x: W - 232, y: 330, l: (r.fracos.length ? r.fracos.map((x) => x.txt) : ['Nada abaixo do esperado no período']).slice(0, 4) },
@@ -927,7 +927,7 @@ function rrGrafico(r) {
   const mx = Math.max(1, ...s.map((x) => Math.max(x.v || 0, x.ant || 0))), bw = W / Math.max(1, s.length);
   const mk = (t, a) => { const e = document.createElementNS(ns, t); Object.keys(a).forEach((k) => e.setAttribute(k, a[k])); svg.append(e); return e; };
   mk('line', { x1: 0, y1: H, x2: W, y2: H, stroke: '#e4e1da' });
-  s.forEach((x, i) => { const h = (x.v || 0) / mx * (H - 10); mk('rect', { x: i * bw + bw * 0.15, y: H - h, width: bw * 0.7, height: h, rx: 3, fill: '#5b4a7a' }); if (s.length <= 16 || i % Math.ceil(s.length / 12) === 0) { const t = mk('text', { x: i * bw + bw / 2, y: H + 16, 'font-size': 10, 'text-anchor': 'middle', fill: '#6b6862' }); t.textContent = x.dia.slice(8, 10) + '/' + x.dia.slice(5, 7); } });
+  s.forEach((x, i) => { const h = (x.v || 0) / mx * (H - 10); mk('rect', { x: i * bw + bw * 0.15, y: H - h, width: bw * 0.7, height: h, rx: 3, fill: '#6e2349' }); if (s.length <= 16 || i % Math.ceil(s.length / 12) === 0) { const t = mk('text', { x: i * bw + bw / 2, y: H + 16, 'font-size': 10, 'text-anchor': 'middle', fill: '#6b6862' }); t.textContent = x.dia.slice(8, 10) + '/' + x.dia.slice(5, 7); } });
   const pts = s.map((x, i) => x.ant == null ? null : (i * bw + bw / 2) + ',' + (H - (x.ant || 0) / mx * (H - 10))).filter(Boolean);
   if (pts.length > 1) mk('polyline', { points: pts.join(' '), fill: 'none', stroke: '#e08a3c', 'stroke-width': 2.5, 'stroke-dasharray': '6 4' });
   const w = rrH('div'); w.append(svg); const lg = rrH('div', '', ''); lg.style.cssText = 'font-size:11.5px;color:#6b6862;margin-top:4px'; lg.textContent = '■ vendido por dia neste período   - - - ' + r.per.tituloPrev; w.append(lg); return w;
@@ -1134,7 +1134,7 @@ function rrGrafObj(o, tipos, titulo) {
   const ult1 = n ? '<circle cx="' + X(n) + '" cy="' + Y(ult == null ? minY : ult) + '" r="3.5" fill="' + cor + '"/>' : '';
   const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block"><line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#ddd"/>' +
     '<text x="' + (L - 4) + '" y="' + (Y(alvo) + 3) + '" font-size="8" fill="#b0578d" text-anchor="end">' + fmt(alvo) + '</text><text x="' + L + '" y="' + (H - 5) + '" font-size="8" fill="#888">dia 1</text><text x="' + (W - R) + '" y="' + (H - 5) + '" font-size="8" fill="#888" text-anchor="end">dia ' + fim + '</text>' +
-    alvoLn + des + '<path d="' + pts + '" fill="none" stroke="#5b4a7a" stroke-width="2.2"/>' + ult1 + '</svg>';
+    alvoLn + des + '<path d="' + pts + '" fill="none" stroke="#6e2349" stroke-width="2.2"/>' + ult1 + '</svg>';
   const c = rrH('div', 'rr-bx'); c.style.cssText = 'padding:8px;margin:0'; c.append(rrH('b', '', titulo)); const g = rrH('div'); g.innerHTML = svg; c.append(g);
   const st = rrH('div'); st.style.cssText = 'font-size:11px;color:' + cor; st.textContent = 'Hoje: ' + fmt(ult) + (s.acum ? ' · ritmo esperado ' + fmt(esp) : ' · alvo ' + fmt(alvo)) + (bom ? ' ✓ no ritmo' : ' · abaixo'); c.append(st); return c;
 }
@@ -1298,7 +1298,7 @@ function abrirCashback() {
   });
 }
 // ---------- contrato para assinar pela ZapSign: selfie + assinaturas nos campos ----------
-const CT_COR = ['#5b4a7a', '#1e7a46', '#b0578d', '#2f6f9f', '#a85d00', '#7a4a6a'];
+const CT_COR = ['#6e2349', '#1e7a46', '#b0578d', '#2f6f9f', '#a85d00', '#7a4a6a'];
 function ctLib(src) { return new Promise((ok, no) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Não consegui carregar o leitor de PDF.')); document.head.append(s); }); }
 function abrirContrato(rh) {
   abrirDet('✍️ Contrato para assinar', (b) => {
@@ -1808,7 +1808,7 @@ function carregarRitmo() {
 }
 // ---------- painel em cards (Início de gerente e ADM) ----------
 let INI = null, RIT = null;
-const COR = { g: '#1e7a46', y: '#d08a00', r: '#b3261e', n: '#5b4a7a' };
+const COR = { g: '#1e7a46', y: '#d08a00', r: '#b3261e', n: '#6e2349' };
 const rsK = (v) => (v == null ? '—' : Math.abs(v) >= 10000 ? 'R$ ' + DEC1.format(v / 1000) + ' mil' : rs(v));
 const nivelCor = (fecha, pct) => { const v = fecha != null ? fecha : pct; return v == null ? 'n' : v >= 1 ? 'g' : v >= 0.85 ? 'y' : 'r'; };
 const NS = 'http://www.w3.org/2000/svg';
@@ -1828,7 +1828,7 @@ function barrasDia(dias, vals, metaDia, alt, comRotulo) {
   const w = el('div', 'chart'); w.append(s); return w;
 }
 function donut(itens, size) {
-  const cores = ['#5b4a7a', '#e8738a', '#f2b01e', '#7fb3e6', '#1e7a46', '#b9b3a8'], tot = itens.reduce((a, x) => a + x.n, 0) || 1, r = size / 2 - 10, c = 2 * Math.PI * r, s = sv('svg', { width: size, height: size });
+  const cores = ['#6e2349', '#e8738a', '#f2b01e', '#7fb3e6', '#1e7a46', '#b9b3a8'], tot = itens.reduce((a, x) => a + x.n, 0) || 1, r = size / 2 - 10, c = 2 * Math.PI * r, s = sv('svg', { width: size, height: size });
   let acc = 0; itens.forEach((x, i) => { const f = x.n / tot; s.append(sv('circle', { cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: cores[i % cores.length], 'stroke-width': 16, 'stroke-dasharray': (c * f) + ' ' + c, 'stroke-dashoffset': -c * acc, transform: 'rotate(-90 ' + size / 2 + ' ' + size / 2 + ')' })); acc += f; });
   const lg = el('div', 'legenda'); itens.forEach((x, i) => { const d = el('div'), q = el('i'); q.style.background = cores[i % cores.length]; d.append(q, document.createTextNode(x.motivo + ' · ' + pc(x.n / tot))); lg.append(d); });
   const w = el('div'); w.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:6px'; const sw = el('div'); sw.append(s); w.append(sw, lg); return w;
@@ -1943,7 +1943,7 @@ function abrirEntradas(ref) {
         const bx = el('div', 'card'); bx.style.cssText = 'margin-top:8px;padding:10px 12px';
         if (!modoConf) { const bc = el('button', 'btn pri big', feitos.length ? '🔎 Continuar a conferência (' + feitos.length + ' de ' + its.length + ')' : '🔎 Conferir mercadoria'); bc.style.width = '100%'; bc.addEventListener('click', () => { modoConf = true; desenhar(); }); bx.append(bc, el('div', 'sub', 'Confira peça por peça o que chegou. Onde a quantidade não bater, marque a divergência. No final você assina o termo de fidelidade no próprio app.')); }
         else { const pc = its.length ? feitos.length / its.length : 0; bx.append(el('b', '', '🔎 Conferência: ' + feitos.length + ' de ' + its.length + ' itens' + (div.length ? ' · ⚠️ ' + div.length + ' divergência(s)' : '')));
-          const bar = el('div'); bar.style.cssText = 'height:8px;border-radius:4px;background:#efebf5;margin-top:6px;overflow:hidden'; const f1 = el('div'); f1.style.cssText = 'height:100%;background:#1e7a46;width:' + Math.round(pc * 100) + '%'; bar.append(f1); bx.append(bar, el('div', 'sub', 'Toque no tamanho: 1 toque = ✓ chegou certo · tocar de novo = informar a quantidade que chegou (divergência).'));
+          const bar = el('div'); bar.style.cssText = 'height:8px;border-radius:4px;background:#f6ebf0;margin-top:6px;overflow:hidden'; const f1 = el('div'); f1.style.cssText = 'height:100%;background:#1e7a46;width:' + Math.round(pc * 100) + '%'; bar.append(f1); bx.append(bar, el('div', 'sub', 'Toque no tamanho: 1 toque = ✓ chegou certo · tocar de novo = informar a quantidade que chegou (divergência).'));
           const ops = el('div'); ops.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
           const fin = el('button', 'btn pri', '✍️ Finalizar e assinar'); fin.disabled = feitos.length < its.length; fin.addEventListener('click', assinar);
           const sai = el('button', 'btn', 'Sair (fica salvo)'); sai.addEventListener('click', () => { modoConf = false; desenhar(); }); ops.append(fin, sai); bx.append(ops); }
@@ -1954,7 +1954,7 @@ function abrirEntradas(ref) {
         const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px'; h.append(el('b', '', m.nome), el('b', '', m.pecas + ' pç')); c.append(h, el('div', 'sub', 'Ref. ' + m.ref + (m.preco ? ' · ' + rs(m.preco) : '')));
         Object.keys(m.cores).forEach((cor) => { const ln = el('div'); ln.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px'; ln.append(el('span', 'sm', cor));
           Object.keys(m.cores[cor]).forEach((t) => { const q = m.cores[cor][t], k = chave(m, cor, t), mk = M[k], ok = mk && mk.rec != null, dv = ok && +mk.rec !== q;
-            const ch = el(modoConf ? 'button' : 'span', 'sm', t + ' · ' + q + (dv ? ' → ' + mk.rec : '') + (ok && !dv ? ' ✓' : '')); ch.style.cssText = 'padding:' + (modoConf ? '6px 10px' : '2px 8px') + ';border-radius:12px;border:0;font-weight:700;background:' + (dv ? '#fdecea;color:#a3271b' : ok ? '#e8f4ec;color:#1e5b38' : '#efebf5');
+            const ch = el(modoConf ? 'button' : 'span', 'sm', t + ' · ' + q + (dv ? ' → ' + mk.rec : '') + (ok && !dv ? ' ✓' : '')); ch.style.cssText = 'padding:' + (modoConf ? '6px 10px' : '2px 8px') + ';border-radius:12px;border:0;font-weight:700;background:' + (dv ? '#fdecea;color:#a3271b' : ok ? '#e8f4ec;color:#1e5b38' : '#f6ebf0');
             if (modoConf) ch.addEventListener('click', async () => { if (!ok) M[k] = { rec: q }; else { const v = await pergunta_('Quantas peças de ' + m.nome + ' ' + cor + ' ' + t + ' chegaram? (lançado: ' + q + ')', String(mk.rec)); if (v === null) return; const n = parseInt(v, 10); if (isNaN(n) || n < 0) { toast('Digite um número.'); return; } const o = n !== q ? await pergunta_('Observação da divergência (opcional): ex. veio cor trocada, peça com defeito', mk.obs || '') : ''; M[k] = { rec: n, obs: o || '' }; } salvarDepois(); desenhar(); });
             ln.append(ch); });
           c.append(ln); });
@@ -2123,8 +2123,8 @@ async function cartaoLook_(look, loja) {
   const img = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.referrerPolicy = 'no-referrer'; i.onload = () => res(i); i.onerror = () => rej(new Error('Não consegui abrir a foto do look.')); i.src = look.fotoLocal || look.foto; });
   const W = 1080, H1 = 1240, pad = 64, linhaH = 64, H2 = pad + 80 + look.pecas.length * linhaH + 110 + 60, c = document.createElement('canvas'); c.width = W; c.height = H1 + H2; const g = c.getContext('2d');
   const s = Math.max(W / img.width, H1 / img.height), sw = W / s, sh = H1 / s; g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, W, H1);
-  g.fillStyle = 'rgba(255,255,255,.88)'; const tg = 'LOOK SEPARADO PRA VOCÊ'; g.font = '600 30px Arial'; const tw = g.measureText(tg).width; g.beginPath(); g.roundRect(40, 40, tw + 48, 60, 30); g.fill(); g.fillStyle = '#5b4a7a'; g.fillText(tg, 64, 81);
-  g.fillStyle = '#faf7f3'; g.fillRect(0, H1, W, H2); let y = H1 + pad + 40; g.fillStyle = '#5b4a7a'; g.font = '52px Georgia'; g.fillText(look.nome, pad, y); y += 40;
+  g.fillStyle = 'rgba(255,255,255,.88)'; const tg = 'LOOK SEPARADO PRA VOCÊ'; g.font = '600 30px Arial'; const tw = g.measureText(tg).width; g.beginPath(); g.roundRect(40, 40, tw + 48, 60, 30); g.fill(); g.fillStyle = '#6e2349'; g.fillText(tg, 64, 81);
+  g.fillStyle = '#faf7f3'; g.fillRect(0, H1, W, H2); let y = H1 + pad + 40; g.fillStyle = '#6e2349'; g.font = '52px Georgia'; g.fillText(look.nome, pad, y); y += 40;
   g.font = '34px Arial'; let tot = 0; look.pecas.forEach((p) => { y += linhaH; g.fillStyle = '#2b2a28'; g.textAlign = 'left'; let n = (p.nome + (p.cor ? ' · ' + p.cor.toLowerCase() : '')); n = n.charAt(0) + n.slice(1).toLowerCase(); while (g.measureText(n).width > W - pad * 2 - 230 && n.length > 8) n = n.slice(0, -2); g.fillText(n, pad, y); g.font = 'bold 34px Arial'; g.textAlign = 'right'; g.fillText(brl_(p.preco), W - pad, y); g.font = '34px Arial'; tot += p.preco;
     g.strokeStyle = '#e5ddd2'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(pad, y + 22); g.lineTo(W - pad, y + 22); g.stroke(); g.setLineDash([]); });
   y += 80; g.font = 'bold 38px Arial'; g.fillStyle = '#2b2a28'; g.textAlign = 'left'; g.fillText('Look completo', pad, y); g.textAlign = 'right'; g.fillText(brl_(tot), W - pad, y);
@@ -2299,37 +2299,37 @@ function desenharAgora() {
     // meta de hoje: o porDia do servidor já desconta as vendas de hoje do que falta no mês; devolve essa parte para a meta do dia não encolher ao longo do dia
     let meta = MH && !MH.loja && !MH.folga ? MH.porDia || 0 : 0; if (meta && use > 0 && MH.falta > 0) meta = Math.round(meta + use * meta / MH.falta);
     const falta = Math.max(0, meta - vend);
-    box.append(tit('HOJE'));
+    box.append(tit('Hoje'));
     const row = el('div', 'ag-row'), kp = (v, l, cls, chave) => { const c = el('div', 'ag-k'); const q = ajudaQ(chave); if (q) c.append(q); c.append(el('div', 'v ' + (cls || ''), v), el('div', 'l', l)); row.append(c); };
     kp(rs(vend).replace(/,\d\d$/, ''), 'vendido', '', 'vendido');
     if (meta) kp(falta ? rs(falta).replace(/,\d\d$/, '') : '✅', falta ? 'falta p/ meta' : 'meta batida', falta ? 'y' : 'g', 'falta');
     kp((mh.v || 0) + ' de ' + (mh.at || 0), 'conversão', mh.at && mh.v / mh.at >= 0.5 ? 'g' : mh.at ? 'y' : '', 'conv');
     box.append(row);
-    if (TRX && TRX.raio && !(TRX.treino && TRX.treino.concluido)) { const tc = cardTreino(); tc.classList.add('ag-tr'); box.append(tit('TREINO DA SEMANA'), tc); }
+    if (TRX && TRX.raio && !(TRX.treino && TRX.treino.concluido)) { const tc = cardTreino(); tc.classList.add('ag-tr'); box.append(tit('Treino da semana'), tc); }
     // PARA FAZER: clientes, peças que chegaram, tarefas
     const fazer = [], hj = diaISO(0);
     ((CART && CART.desejos) || []).filter((d) => d.status === 'CHEGOU').slice(0, 2).forEach((d) => fazer.push(['🛍️', 'Chegou para ' + primeiroNome(d.cliente || 'a cliente'), (d.produto || d.descricao || 'peça que ela pediu') + (d.tamanho ? ' · tam. ' + d.tamanho : ''), 'Avisar ›', abrirCart_]));
     ((CART && CART.abertos) || []).filter((c) => c.atrasado || c.hoje || c.retorno <= hj).slice(0, 3).forEach((c) => fazer.push(['📞', 'Chamar ' + primeiroNome(c.nome), (c.atrasado ? 'atrasado · ' : 'hoje · ') + (c.motivo || c.interesse || 'retorno'), 'WhatsApp ›', abrirCart_]));
     ((CK && CK.tarefas) || []).filter((x) => !x.feito && (x.minha || !x.respNome)).slice(0, 3).forEach((x) => fazer.push(['✅', x.texto, x.minha ? 'sua tarefa de hoje' : 'tarefa da equipe', 'Ver ›', abrirCk_]));
-    box.append(tit('PARA FAZER', 'fazer', fazer.length || ''));
+    box.append(tit('Para fazer', 'fazer', fazer.length || ''));
     const td = el('div', 'ag-todo'); if (!fazer.length) td.append(el('div', 'ag-vazio', '✨ Nada pendente agora. Bora vender!'));
     fazer.slice(0, 5).forEach(([ic, a, b2, ac, fn]) => { const it = el('button', 'ag-it'); it.type = 'button'; const tx = el('div'); tx.append(el('b', '', a), el('small', '', b2)); it.append(el('span', 'e', ic), tx, el('span', 'a', ac)); it.addEventListener('click', fn); td.append(it); });
     box.append(td);
   } else {
     // PRECISA DE VOCÊ: as pendências da gerente
     const pd = PEND_EL || $('pend'), its = pd ? [...pd.children].filter((x) => !x.classList.contains('mais')) : [];
-    if (its.length) { box.append(tit('PRECISA DE VOCÊ', 'pend', its.length)); if (pd.parentNode !== box) box.append(pd); else box.append(pd); pd.classList.remove('hide'); }
+    if (its.length) { box.append(tit('Precisa de você', 'pend', its.length)); if (pd.parentNode !== box) box.append(pd); else box.append(pd); pd.classList.remove('hide'); }
     // LOJA AGORA: fila ao vivo (gerente de uma loja)
     if (S.cargo !== 'ADMIN' && E) {
       const nf = (e.fila || []).length, na = (e.atendendo || []).length, np = (e.fora || []).filter((x) => x.motivo && !/folga/.test(x.motivo)).length, cli = (e.atendendo || []).reduce((a, x) => a + ((x.clientes || []).length || 1), 0);
-      box.append(tit('LOJA AGORA', 'loja'));
+      box.append(tit('Loja agora', 'loja'));
       const c = el('div', 'ag-card'), ln = el('div', 'ag-chips'); [[nf, 'na fila', ''], [na, 'atendendo', ''], [np, 'em pausa', np ? 'y' : '']].forEach(([v, l, cl]) => { const ch = el('div', 'chip'); ch.append(el('b', cl, String(v)), el('span', '', l)); ln.append(ch); }); c.append(ln);
       let av = ''; if (!nf && na) av = '⚠️ Ninguém livre na fila: a próxima cliente pode ficar sem atendimento. Chame quem está em pausa ou entre na fila.'; else if (na && cli > 2 * (nf + na)) av = '⚠️ Mais de 2 clientes por vendedora agora. Segure as pausas e entre na fila para ajudar.'; else if (np >= 2 && nf <= 1) av = '⚠️ ' + np + ' em pausa ao mesmo tempo e só ' + nf + ' livre na fila. Escalone as pausas.';
       if (av) c.append(el('div', 'ag-warn', av)); c.addEventListener('click', () => mudarAba('fila')); box.append(c);
     }
     // META DE HOJE: da loja (gerente) ou da rede (administração)
     if (INI && INI.rede && INI.de === INI.ate) {
-      const R = INI.rede, k = nivelCor(R.fechaPct, R.pct); box.append(tit(S.cargo === 'ADMIN' && INI.multi ? 'META DE HOJE · REDE' : R.objDes ? 'META DE HOJE · 🔥 DESAFIO' : 'META DE HOJE', 'metaLoja'));
+      const R = INI.rede, k = nivelCor(R.fechaPct, R.pct); box.append(tit(S.cargo === 'ADMIN' && INI.multi ? 'Meta de hoje da rede' : R.objDes ? 'Meta de hoje (desafio)' : 'Meta de hoje', 'metaLoja'));
       const c = el('div', 'ag-card'), l1 = el('div', 'ag-ml'); l1.append(el('b', '', rs(R.vendido || 0).replace(/,\d\d$/, '')), el('span', 'p ' + k, R.meta ? pc(R.pct) + (R.fechaPct != null && !INI.encerrado ? ' · no ritmo fecha em ' + pc(R.fechaPct) : '') : 'sem meta lançada')); c.append(l1);
       if (R.meta) { const bar = el('div', 'ag-bar'), f = el('i'); f.style.width = Math.min(100, Math.round((R.pct || 0) * 100)) + '%'; f.className = k; bar.append(f); c.append(bar); const fal = Math.max(0, R.meta - (R.vendido || 0)); c.append(el('div', 'sm', (R.objDes ? '✅ meta do mês batida · agora rumo à meta desafio · ' : '') + (fal ? 'faltam ' + rs(fal) : '✅ meta do dia batida'))); }
       c.id = 'ag-meta'; onlMesHoje_(c); c.addEventListener('click', verResultados); box.append(c);
@@ -2341,7 +2341,7 @@ function desenharAgora() {
 const ONM = { t: 0, r: null, ld: false, k: '' };
 function onlMesHoje_(c) {
   const pinta = () => { const ls = (ONM.r && ONM.r.lojas) || []; const on = ls.reduce((a, l) => a + (l.online || 0), 0), mt = ls.reduce((a, l) => a + (l.metaOnline || 0), 0); if (!mt || !c.isConnected) return; const o = c.querySelector('.ag-onl') || el('div', 'ag-onl'); o.replaceChildren();
-    const l1 = el('div', 'ag-ml'), p = on / mt; l1.append(el('span', 'onl-t', '🛍️ ONLINE NO MÊS'), el('span', 'p', pc(p))); const v = el('div'); v.append(el('b', '', rs(on).replace(/,\d\d$/, '')), el('span', 'sm', ' de ' + rs(mt).replace(/,\d\d$/, '')));
+    const l1 = el('div', 'ag-ml'), p = on / mt; l1.append(el('span', 'onl-t', 'Online no mês'), el('span', 'p', pc(p))); const v = el('div'); v.append(el('b', '', rs(on).replace(/,\d\d$/, '')), el('span', 'sm', ' de ' + rs(mt).replace(/,\d\d$/, '')));
     const bar = el('div', 'ag-bar'), f = el('i'); f.style.width = Math.min(100, Math.round(p * 100)) + '%'; bar.append(f); const rt = Math.max.apply(null, [0].concat(ls.map((l) => l.restam || 0)));
     o.append(l1, v, bar, el('div', 'sm', on >= mt ? '✅ meta online batida' : 'faltam ' + rs(mt - on) + (rt ? ' · cerca de ' + rs((mt - on) / rt) + ' por dia' : ''))); c.append(o); };
   const l0 = (INI && INI.lojas) || [], lj = l0.length === 1 ? l0[0].loja : S.cargo === 'ADMIN' ? 'TODAS' : (S.lojas || [])[0] || 'TODAS';
@@ -2408,7 +2408,7 @@ function pecasVendidasUI(b) {
     if (!r.lista.length) { box.append(el('div', 'card', 'Nenhuma peça vendida neste dia.')); return; }
     const NOMES = { nov_bem: '🆕🔥 Novidades vendendo bem', nov: '🆕 Novidades', parada: '💤 Estavam paradas', campea: '🔥 Campeãs da semana', lenta: '🐢 Saída lenta', esgotou: '⚠️ Esgotaram', baixo: '⚠️ Estoque baixo' };
     const ch = el('div'); ch.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px';
-    const chip = (key, txt) => { const x = el('button', 'btn sm', txt); if (PV2.filtro === key) { x.style.background = 'var(--pri,#5b4a7a)'; x.style.color = '#fff'; } x.addEventListener('click', () => { PV2.filtro = PV2.filtro === key ? '' : key; desenha(); }); return x; };
+    const chip = (key, txt) => { const x = el('button', 'btn sm', txt); if (PV2.filtro === key) { x.style.background = 'var(--pri,#6e2349)'; x.style.color = '#fff'; } x.addEventListener('click', () => { PV2.filtro = PV2.filtro === key ? '' : key; desenha(); }); return x; };
     const desenha = () => { ch.replaceChildren(chip('', 'Todas (' + r.lista.length + ')')); Object.keys(NOMES).filter((x) => r.cont[x]).forEach((x) => ch.append(chip(x, NOMES[x] + ' (' + r.cont[x] + ')')));
       lst.replaceChildren(); r.lista.filter((x) => !PV2.filtro || x.tags.some((t) => t[0] === PV2.filtro)).forEach((x) => { const c = el('div', 'card'); c.style.cssText = 'padding:10px 12px;margin-bottom:8px';
         const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:baseline'; h.append(el('b', '', x.nome + ' · ref ' + x.ref), el('b', '', x.q + (x.q > 1 ? ' peças' : ' peça'))); c.append(h);
@@ -2492,7 +2492,7 @@ function cardReposicao(box) {
     ls.forEach((x) => {
       const w = el('div'); w.style.cssText = 'margin-top:10px'; const base = x.total || 0, feitas = x.feitas + x.sem, pc = base ? feitas / base : 1;
       const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px;font-size:14px'; h.append(el('b', '', ls.length > 1 || (S.lojas || []).length > 1 ? x.loja : 'Peças vendidas hoje'), el('span', '', base ? x.feitas + ' de ' + base + ' repostas' + (x.sem ? ' · ' + x.sem + ' sem peça' : '') : 'nenhuma venda hoje ainda'));
-      const bar = el('div'); bar.style.cssText = 'height:10px;border-radius:5px;background:#efebf5;margin-top:5px;overflow:hidden;display:flex'; const f1 = el('div'), f2 = el('div');
+      const bar = el('div'); bar.style.cssText = 'height:10px;border-radius:5px;background:#f6ebf0;margin-top:5px;overflow:hidden;display:flex'; const f1 = el('div'), f2 = el('div');
       f1.style.cssText = 'height:100%;background:#1e7a46;width:' + (base ? Math.round(x.feitas / base * 100) : 0) + '%'; f2.style.cssText = 'height:100%;background:#e8a29a;width:' + (base ? Math.round(x.sem / base * 100) : 0) + '%'; bar.append(f1, f2);
       w.append(h, bar);
       const st = el('div', 'sm'); st.style.marginTop = '4px'; st.textContent = (x.pendentes ? '⏳ ' + x.pendentes + ' para repor agora' : base ? '✅ tudo reposto' : '') + (x.ultima ? ' · última às ' + x.ultima.quando.slice(11, 16) + ' (' + x.ultima.nome + ')' : '') + (base && pc >= 1 ? '' : ''); w.append(st);
@@ -2509,7 +2509,7 @@ function cardReposicao(box) {
     });
   }).withFailureHandler(() => c.remove()).reposicaoPainel(S.token);
 }
-const ALB_CAPAS = { p1: 'linear-gradient(135deg,#f6c1d6,#c9a7e8 60%,#9fc3e8)', p2: 'linear-gradient(135deg,#ffd29d,#f59b7c)', p3: 'linear-gradient(135deg,#a8e6cf,#5fb4a2)' }, ALB_CORES = ['#5b4a7a', '#d6497f', '#e8862a', '#1e7a46', '#1d5fa8', '#3a3a3a'];
+const ALB_CAPAS = { p1: 'linear-gradient(135deg,#f6c1d6,#c9a7e8 60%,#9fc3e8)', p2: 'linear-gradient(135deg,#ffd29d,#f59b7c)', p3: 'linear-gradient(135deg,#a8e6cf,#5fb4a2)' }, ALB_CORES = ['#6e2349', '#d6497f', '#e8862a', '#1e7a46', '#1d5fa8', '#3a3a3a'];
 // 💜 perfil = álbum de recordações: medalhas, elogios das clientes, posts e recados de carinho da equipe
 function abrirPerfil(usuario) {
   abrirDet(usuario === S.usuario ? '📌 Meu Mural' : '📌 Mural', (b) => {
@@ -2705,7 +2705,7 @@ function abrirConferencia() {
         const top = el('div'); top.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:center';
         const tag = p.dif > 0 ? el('span', 'pill r', p.dif + (p.dif === 1 ? ' venda fora da fila' : ' vendas fora da fila')) : p.dif < 0 ? el('span', 'pill y', (-p.dif) + ' a mais na fila que no USE') : el('span', 'pill g', '✓ confere');
         top.append(el('b', '', nomeCurto(p.nome, L.pessoas)), tag); row.append(top);
-        [['🧾 USE', p.use, '#5b4a7a'], ['👥 Fila', p.fila, '#1e7a46']].forEach(([lb, v, cor]) => { const r2 = el('div', 'mini-r'), t = el('div', 'tr'), i = el('i'); i.style.width = (v / mx * 100) + '%'; i.style.background = cor; t.append(i); r2.append(el('div', 'nm', lb), t, el('div', 'v', String(v))); row.append(r2); });
+        [['🧾 USE', p.use, '#6e2349'], ['👥 Fila', p.fila, '#1e7a46']].forEach(([lb, v, cor]) => { const r2 = el('div', 'mini-r'), t = el('div', 'tr'), i = el('i'); i.style.width = (v / mx * 100) + '%'; i.style.background = cor; t.append(i); r2.append(el('div', 'nm', lb), t, el('div', 'v', String(v))); row.append(r2); });
         if (p.dias.length) row.append(el('div', 'sm', 'Dias com diferença: ' + p.dias.map((d) => d.dia.slice(8, 10) + '/' + d.dia.slice(5, 7) + ' (USE ' + d.use + ' · fila ' + d.fila + ')').join(' · ')));
         if (!p.at && p.use) row.append(el('div', 'sm', 'Não usou a fila nesses dias (ou o nome no USE é diferente do cadastro do app).'));
         c.append(row);
@@ -2878,7 +2878,7 @@ $('t-foto').addEventListener('change', async (e) => {
 // ---------- mural ----------
 let MU_TIPO = 'meta', MU_FOTO = null, MU_ABA = 'tudo', MU_R = null, MU_BPF = '';
 const MU_TIPOS = { meta: '🏆 Meta batida', venda: '🎉 Grande venda', cliente: '⭐ Cliente feliz', vitrine: '👗 Vitrine/look', equipe: '💪 Equipe', outro: '✨ Outra' };
-const BP_TIPOS = { bp_vitrine: ['🪟 Vitrine do dia', 'foto da vitrine/arara', '#e9f3ff', '#1d5fa8'], bp_ensino: ['📚 Ensinamento', 'algo que aprendi', '#f3eefb', '#5b4a7a'], bp_certo: ['✅ Deu certo', 'situação real que funcionou', '#e8f6ee', '#1e7a46'], bp_dica: ['💡 Dica de venda', 'frase, abordagem, técnica', '#fff3e3', '#a85d00'] };
+const BP_TIPOS = { bp_vitrine: ['🪟 Vitrine do dia', 'foto da vitrine/arara', '#e9f3ff', '#1d5fa8'], bp_ensino: ['📚 Ensinamento', 'algo que aprendi', '#f3eefb', '#6e2349'], bp_certo: ['✅ Deu certo', 'situação real que funcionou', '#e8f6ee', '#1e7a46'], bp_dica: ['💡 Dica de venda', 'frase, abordagem, técnica', '#fff3e3', '#a85d00'] };
 function chipsMural() { const b = $('mu-tipos'); b.replaceChildren(); const bp = MU_ABA === 'bp';
   if (bp && !BP_TIPOS[MU_TIPO]) MU_TIPO = 'bp_vitrine'; if (!bp && !MU_TIPOS[MU_TIPO]) MU_TIPO = 'meta';
   b.classList.toggle('bp-g', bp); $('mu-res').classList.toggle('hide', !bp); $('mu-sum').textContent = bp ? '✨ Compartilhar uma boa prática' : '✨ Compartilhar uma conquista';
@@ -3197,7 +3197,7 @@ document.addEventListener('visibilitychange', () => { const w = pvCobrarTap.espe
   setTimeout(() => conf(0), 1500); });
 // link curto do pagamento (…/amorata-equipe/?pg=código): a cliente abre e vai direto para o checkout da InfinitePay
 (function () { const pg = new URLSearchParams(location.search).get('pg'); if (!pg) return;
-  const tela = (ic, t, s2) => { let o = document.getElementById('pg-tela'); if (!o) { o = document.createElement('div'); o.id = 'pg-tela'; o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f7f4f1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#1f1e1d'; (document.body || document.documentElement).append(o); } o.innerHTML = '<div style="font-family:Georgia,serif;letter-spacing:6px;color:#5b4a7a;margin-bottom:18px">AMORATA</div><div style="font-size:54px">' + ic + '</div><h2 style="margin:10px 0 6px">' + t + '</h2><p style="color:#6b6862;max-width:340px">' + (s2 || '') + '</p>'; };
+  const tela = (ic, t, s2) => { let o = document.getElementById('pg-tela'); if (!o) { o = document.createElement('div'); o.id = 'pg-tela'; o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f7f4f1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#1f1e1d'; (document.body || document.documentElement).append(o); } o.innerHTML = '<div style="font-family:Georgia,serif;letter-spacing:6px;color:#6e2349;margin-bottom:18px">AMORATA</div><div style="font-size:54px">' + ic + '</div><h2 style="margin:10px 0 6px">' + t + '</h2><p style="color:#6b6862;max-width:340px">' + (s2 || '') + '</p>'; };
   const ir = () => { tela('💳', 'Abrindo o pagamento…', 'Você vai pagar com segurança pela InfinitePay (Pix ou cartão).');
     google.script.run.withSuccessHandler((r) => { if (r && r.url) location.replace(r.url); else tela('💜', 'Este pedido já está pago', 'Obrigada pela compra!'); }).withFailureHandler((e) => tela('⚠️', 'Não foi possível abrir o pagamento', String((e && e.message) || e).replace(/^Error:\s*/, ''))).pvAbrirPagamento(pg); };
   if (document.body) ir(); else document.addEventListener('DOMContentLoaded', ir); })();
@@ -3317,7 +3317,7 @@ function pvPedirCanc_(p) { escolher('Pedir cancelamento de ' + p.num, 'A gerente
 // 📣 compartilhar uma conquista (foguete, meta do dia, medalha) no mural ou no status, com uma imagem pronta
 function imgConquista(c) {
   const W = 1080, H = 1500, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#5b4a7a'); gr.addColorStop(1, '#a3588a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#6e2349'); gr.addColorStop(1, '#a3588a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 70; i++) { g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 3 + 1, 0, 7); g.fill(); }
   const F = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif', T = (t, y, sz, cor, peso, fam) => { g.font = (peso || 400) + ' ' + sz + 'px ' + (fam || F); g.fillStyle = cor; g.textAlign = 'center'; g.fillText(t, W / 2, y); };
   const quebra = (t, sz, peso, max) => { g.font = (peso || 400) + ' ' + sz + 'px ' + F; const out = []; let l = ''; String(t).split(' ').forEach((w) => { const tt = l ? l + ' ' + w : w; if (g.measureText(tt).width > max && l) { out.push(l); l = w; } else l = tt; }); if (l) out.push(l); return out; };
@@ -3374,7 +3374,7 @@ function cardMetaBatida() {
   if (!CAMP || !CAMP.lista) return; if ($('festa') || $('caminho')) { clearTimeout(cardMetaBatida.t); cardMetaBatida.t = setTimeout(cardMetaBatida, 4000); return; } const eu = CAMP.lista.find((p) => p.eu); if (!eu) return;
   const k = 'metaBatida_' + CAMP.d + '|' + (CAMP.id || ''); try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; }
   try { navigator.vibrate && navigator.vibrate([100, 60, 100, 60, 400]); } catch (x) {}
-  const f = el('div'); f.id = 'festa'; const cores = ['#5b4a7a', '#f2b01e', '#e8738a', '#1e7a46', '#7fb3e6', '#ff9f43'];
+  const f = el('div'); f.id = 'festa'; const cores = ['#6e2349', '#f2b01e', '#e8738a', '#1e7a46', '#7fb3e6', '#ff9f43'];
   for (let i = 0; i < 40; i++) { const c = el('i', 'cf'); c.style.left = Math.random() * 100 + '%'; c.style.background = cores[i % cores.length]; c.style.animationDuration = 2 + Math.random() * 2.5 + 's'; c.style.animationDelay = Math.random() * 0.8 + 's'; f.append(c); }
   const fc = el('div', 'fc'), DS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], wd = DS[new Date(CAMP.d + 'T12:00:00').getDay()];
   fc.append(el('div', 'em', '🏆'), el('div', 'mini', 'Meta do dia batida!'), el('h3', '', 'Parabéns, ' + primeiroNome(S.nome) + '!'),
@@ -3425,7 +3425,7 @@ function abrirAparencia() {
 // ---------- 🧑‍💼 boneco (avatar) do chefe e das gerentes ----------
 function avatarSVG(o) {
   o = o || {}; const P = { clara: ['#f6d2b5', '#ecbd9c'], media: ['#e2ae86', '#d39a71'], morena: ['#b97c55', '#a66b46'], negra: ['#7b4a2e', '#6a3e26'] }[o.pele] || ['#f6d2b5', '#ecbd9c'];
-  const hx = (c, d) => /^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : d, hc = hx(o.cabeloCor, '#5a3f2b'), bc = hx(o.barbaCor, hc), roupa = hx(o.roupa, '#5b4a7a');
+  const hx = (c, d) => /^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : d, hc = hx(o.cabeloCor, '#5a3f2b'), bc = hx(o.barbaCor, hc), roupa = hx(o.roupa, '#6e2349');
   const cab = ({
     topete: '<path d="M29 52 C25 30 36 14 58 12 C70 9 86 13 92 24 C96 32 94 44 91 52 C89 42 84 36 78 34 C70 26 52 30 40 34 C35 38 31 45 29 52 Z" fill="' + hc + '"/><path d="M44 22 C56 8 82 10 90 22 C80 16 64 16 52 26 Z" fill="' + hc + '" opacity=".85"/>',
     curto: '<path d="M30 50 C28 26 44 16 62 17 C80 17 93 28 90 50 C86 38 78 33 70 33 C60 37 46 36 38 32 C34 38 32 44 30 50 Z" fill="' + hc + '"/>',
@@ -3479,7 +3479,7 @@ function abrirMeuAvatar() {
   abrirDet('🧑‍💼 Meu avatar', (b) => {
     b.append(el('div', 'sub', 'Carregando…'));
     rodar('meuAvatar', [S.token], (r) => {
-      const A = Object.assign({ tipo: 'boneco', pele: 'clara', cabelo: 'curto', cabeloCor: '#5a3f2b', barba: '', oculos: false, batom: false, roupa: '#5b4a7a' }, r.avatar || {}); b.replaceChildren();
+      const A = Object.assign({ tipo: 'boneco', pele: 'clara', cabelo: 'curto', cabeloCor: '#5a3f2b', barba: '', oculos: false, batom: false, roupa: '#6e2349' }, r.avatar || {}); b.replaceChildren();
       const pv = el('div', 'card'); pv.style.textAlign = 'center'; const pvb = el('div'); pv.append(pvb, el('div', 'sub', 'É assim que você aparece nos avisos para a equipe. Ele acena e pisca.'));
       const ed = el('div', 'card'); const atual = () => { pvb.replaceChildren(avatarEl(A.tipo === 'foto' ? { tipo: 'foto', foto: (S.foto || '') } : A, 'grande')); };
       const linha = (t, ops, k, rot) => { ed.append(el('div', 'ap-lb', t)); const g = el('div', 'ap-g'); ops.forEach((v) => { const x = el('button', 'btn' + (A[k] === v ? ' pri' : ''), rot ? rot(v) : v); x.type = 'button'; x.addEventListener('click', () => { A[k] = v; monta(); }); g.append(x); }); ed.append(g); };
@@ -3492,7 +3492,7 @@ function abrirMeuAvatar() {
           linha('Pele', ['clara', 'media', 'morena', 'negra'], 'pele', (v) => ({ clara: 'Clara', media: 'Média', morena: 'Morena', negra: 'Negra' })[v]);
           linha('Rosto', ['', 'cheia', 'cavanhaque'], 'barba', (v) => ({ '': 'Sem barba', cheia: '🧔 Barba', cavanhaque: 'Cavanhaque' })[v]);
           ed.append(el('div', 'ap-lb', 'Detalhes')); const g = el('div', 'ap-g'); [['oculos', '👓 Óculos'], ['batom', '💋 Batom']].forEach(([k, t]) => { const x = el('button', 'btn' + (A[k] ? ' pri' : ''), t); x.type = 'button'; x.addEventListener('click', () => { A[k] = !A[k]; monta(); }); g.append(x); }); ed.append(g);
-          cores('Roupa', ['#5b4a7a', '#1e7a46', '#e8738a', '#1f1e1d', '#4a3f3a', '#f2b01e', '#7fb3e6', '#ffffff'], 'roupa'); }
+          cores('Roupa', ['#6e2349', '#1e7a46', '#e8738a', '#1f1e1d', '#4a3f3a', '#f2b01e', '#7fb3e6', '#ffffff'], 'roupa'); }
         const sv = el('button', 'btn pri big', 'Salvar meu avatar'); sv.type = 'button'; sv.style.marginTop = '12px'; sv.addEventListener('click', () => rodar('salvarAvatar', [S.token, A], () => toast('Avatar salvo 💜'))); ed.append(sv); };
       monta(); b.append(pv, ed);
       // recado pelo boneco
@@ -3678,7 +3678,7 @@ async function audPDF(r) {
 // ---------- 🧭 nova organização: 5 casas por cargo, "Precisa de você" no Hoje, configurações na foto e busca ----------
 const HUB = { k: '' };
 const novoNav_ = () => !!S && ['VENDEDORA', 'GERENTE', 'ADMIN'].indexOf(S.cargo) >= 0;
-const HUB_X = { looks: ['Looks prontos 🧪', 'monte e mande looks para a cliente', 'cb', () => abrirLooks()], chegou: ['Chegou mercadoria 🧪', 'novidades e clientes para avisar', 'cb', () => abrirChegou()], pdesc: ['Promoções e defeitos', 'peças liberadas para desconto', 'cb', () => abrirDescontos()], anotar: ['Anotar cliente', 'lista de desejos e retorno', 'mural', () => anotarCliente('', '', 3)], estq: ['Estoque', 'tem na loja? e nas outras?', 'est', () => abrirEstoqueFila()], filas: ['Filas ao vivo', 'todas as lojas', 'fila', () => irAba_('fila')],
+const HUB_X = { looks: ['Looks prontos (teste)', 'monte e mande looks para a cliente', 'cb', () => abrirLooks()], chegou: ['Chegou mercadoria (teste)', 'novidades e clientes para avisar', 'cb', () => abrirChegou()], pdesc: ['Promoções e defeitos', 'peças liberadas para desconto', 'cb', () => abrirDescontos()], anotar: ['Anotar cliente', 'lista de desejos e retorno', 'mural', () => anotarCliente('', '', 3)], estq: ['Estoque', 'tem na loja? e nas outras?', 'est', () => abrirEstoqueFila()], filas: ['Filas ao vivo', 'todas as lojas', 'fila', () => irAba_('fila')],
   gesc: ['Escala e folgas', 'dias de trabalho, folgas e feriados', 'dia', () => gSub_('sg-esc')], gmet: ['Lançar metas', 'meta do mês de cada consultora', 'meta', () => gSub_('sg-met')], gck: ['Tarefas da loja', 'checklist do dia', 'gest', () => gSub_('sg-ck')], gimp: ['Vendas e fechamento', 'importar do USE e fechar o dia', 'rel', () => gSub_('sg-imp')],
   gpla: ['Planos de evolução', 'objetivos e conversas com cada uma', 'pde', () => gSub_('sg-pla')], geq: ['Cadastro da equipe', 'pessoas, banco de horas e treinos', 'avat', () => gSub_('sg-eq')], gtudo: ['Mais da gestão', 'comunicados, conquistas, prêmios', 'gest', () => irAba_('gest')],
   rgeral: ['Resultados da loja', 'visão geral e cada vendedora', 'rel', () => { RSV.sec = 'geral'; abrirHub('resultados'); }], rperdas: ['Perdas e horários de pico', 'motivos, horários, o que procuravam', 'res', () => { RSV.sec = 'perdas'; abrirHub('resultados'); }], rprod: ['Produtos', 'mais vendidos, acabando e parados', 'prod', () => { RSV.sec = 'prod'; abrirHub('resultados'); }], rpdf: ['Relatório em PDF', 'para a reunião', 'rel', () => { RSV.sec = 'pdf'; abrirHub('resultados'); }],
@@ -3695,7 +3695,7 @@ function hubsDoCargo_() {
       resultados: { t: 'Resultados', s: 'meu mês', g: [['Meu mês', ['meta', 'pde']]] },
       eu: { t: 'Eu', s: 'minha rotina e meu crescimento', g: [['Minha rotina', ['mesc', 'mpla', 'mural']], ['Crescer', ['apr']], ['Meu RH', ['rh']]] } } };
   if (S.cargo === 'GERENTE') return { nav: [['casa', 'Hoje', 'ini'], ['fila', 'Fila', 'fila'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest']],
-    hubs: { vender: { t: 'Vender', s: 'igual ao das consultoras', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq', 'chegou', 'looks']]] },
+    hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'anotar', 'cb']], ['Venda', ['pv', 'pdesc']], ['Peças', ['estq', 'chegou', 'looks']]] },
       resultados: { t: 'Resultados', s: 'todos os números da loja', g: [['Números', ['rgeral', 'rperdas', 'rprod', 'rpdf', 'meta']], ['Fechamento', ['gimp']]] },
       equipe: { t: 'Equipe', s: 'organizar e acompanhar', g: [['Organizar', ['gesc', 'gmet', 'gck', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde', 'aud', 'sac', 'rh']], ['Mais', ['geq', 'gtudo']]] } } };
   return { nav: [['casa', 'Hoje', 'ini'], ['vender', 'Vender', 'pv'], ['resultados', 'Resultados', 'rel'], ['equipe', 'Equipe', 'gest'], ['controle', 'Controle', 'ctl']],
@@ -3715,7 +3715,7 @@ function abrirHub(k) {
   h.g.forEach(([rot, ks]) => { const it = ks.filter((x) => x === 'estq' ? !$('tab-est').classList.contains('hide') : HUB_X[x] ? true : abaVisivel_(x)); if (!it.length) return; v.append(el('div', 'hub-lb', rot)); const g = el('div', 'hub-g');
     it.forEach((x) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); let nome, sub, cls = '', n = 0, fn;
       if (HUB_X[x]) { [nome, sub] = HUB_X[x]; ic.append(icoSvg(HUB_X[x][2])); fn = HUB_X[x][3]; } else { nome = MENU_TXT[x] || x; const ms = menuSub_(x); sub = ms[0]; cls = ms[1] || ''; n = ms[2] || 0; ic.append(icoSvg(x)); fn = () => irAba_(x); }
-      b.append(ic, el('b', '', nome), el('small', cls, sub || '')); if (n) b.append(el('span', 'mn', String(n))); b.addEventListener('click', () => { const de = k; fn(); VOLTA = { k: de, t: String(nome).replace(/\s*🧪/, '') }; setTimeout(mostrarVolta_, 90); }); g.append(b); });
+      b.append(ic, el('b', '', nome), el('small', cls, sub || '')); if (n) b.append(el('span', 'mn', String(n))); b.addEventListener('click', () => { const de = k; fn(); VOLTA = { k: de, t: String(nome).replace(/\s*\(teste\)/, '') }; setTimeout(mostrarVolta_, 90); }); g.append(b); });
     v.append(g); });
 }
 function navNovo_() {
@@ -3745,8 +3745,8 @@ function abrirPessoa_(c0, per0) {
   const nm = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(), pri = (t) => nm(t).split(/\s+/)[0];
   const mesmo = (a, b) => nm(a) === nm(b) || (pri(a) && pri(a) === pri(b));
   let per = ['hoje', '7d', 'mes'].indexOf(per0) >= 0 ? per0 : 'mes', de = '', ate = ''; const loja0 = c0.loja, mesAt = diaISO(0).slice(0, 7);
-  abrirDet('👩 ' + primeiroNome(c0.nome), (b) => {
-    const topo = el('div', 'card'); topo.append(el('h2', 'cli-nome', tcN ? tcN(c0.nome) : c0.nome), el('div', 'sub', 'Consultora · ' + loja0));
+  abrirDet(primeiroNome(tcN(c0.nome)), (b) => {
+    const topo = el('div', 'sub'); topo.style.margin = '-4px 2px 4px'; topo.textContent = tcN(c0.nome) + ', consultora da ' + loja0;
     const ch = el('div', 'chips'), corpo = el('div'), plano = el('div'); b.append(topo, ch, corpo, plano);
     const chips = () => { ch.replaceChildren(); [['hoje', 'Hoje'], ['7d', '7 dias'], ['mes', 'Mês'], ['custom', de && per === 'custom' ? isoBR(de).slice(0, 5) + '–' + isoBR(ate).slice(0, 5) : 'Escolher datas']].forEach(([k, t]) => { const x = el('button', per === k ? 'on' : '', t); x.type = 'button'; x.addEventListener('click', () => { if (k === 'custom') { escolherDatas_(); return; } per = k; numeros(); }); ch.append(x); }); };
     const escolherDatas_ = () => { $('sh-t').textContent = 'Escolher datas'; $('sh-s').textContent = 'De qual dia até qual dia?'; const o = $('sh-o'); o.replaceChildren(); const a = el('input'), z = el('input'); a.type = z.type = 'date'; a.value = de || mesAt + '-01'; z.value = ate || diaISO(0); a.style.cssText = z.style.cssText = 'width:100%;margin-bottom:8px';
@@ -3757,7 +3757,7 @@ function abrirPessoa_(c0, per0) {
     const desenhar = (M, R) => { corpo.replaceChildren(); if (!M) return;
       const eq = (M.consultoras || []).filter((x) => x.loja === loja0 && (x.venda || (x.fila && x.fila.at))), c = eq.find((x) => mesmo(x.nome, c0.nome));
       const fv = ((R && R.vendedoras) || []).find((x) => mesmo(x.nome, c0.nome) && (!x.loja || x.loja === loja0)) || null;
-      corpo.append(el('div', 'hub-lb', 'NÚMEROS · ' + String(M.titulo || '').toUpperCase()));
+      corpo.append(el('div', 'hub-lb', 'Números · ' + String(M.titulo || '').toLowerCase()));
       if (!c) { corpo.append(el('div', 'card sub', 'Sem vendas importadas para ela neste período.')); }
       const med = (f) => { const v = eq.map(f).filter((x) => x != null && isFinite(x)); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
       const mTk = med((x) => x.tkm), mPa = med((x) => x.pa), mCv = med((x) => x.fila && x.fila.at >= 5 ? x.fila.conv : null), mOn = med((x) => x.pctOnline);
@@ -3780,7 +3780,7 @@ function abrirPessoa_(c0, per0) {
         if (ruins[0]) L.push(['bg-ba', 'Dificuldade', ruins[0][3], ruins[0][0]]); if (ruins[1]) L.push(['bg-wa', 'Melhorar', ruins[1][3], ruins[1][0]]);
         if (c.meta && c.pct < 1 && c.fechaPct != null && !M.encerrado) L.push([c.fechaPct >= 1 ? 'bg-ok' : 'bg-wa', 'Ritmo', 'no ritmo atual fecha em ' + pc(c.fechaPct) + ' da meta' + (c.porDia ? ' · precisa de ' + rs(c.porDia) + ' por dia' : '')]); }
       if (fv && fv.perdas > 0) L.push(['bg-wa', 'Perdas', fv.perdas + ' atendimento(s) sem venda' + (fv.topPerda ? ' · motivo mais comum: "' + fv.topPerda + '"' : '')]);
-      corpo.append(el('div', 'hub-lb', 'O QUE O APP PERCEBEU')); const pc0 = el('div', 'card'); if (!L.length) pc0.append(el('div', 'sub', 'Poucos dados neste período para comparar. Tente "Mês".'));
+      corpo.append(el('div', 'hub-lb', 'O que o app percebeu')); const pc0 = el('div', 'card'); if (!L.length) pc0.append(el('div', 'sub', 'Poucos dados neste período para comparar. Tente "Mês".'));
       L.forEach(([cl, t, x, tipo]) => { const li = el('div', 'ps-li'); const tx = el('span'); tx.append(el('b', '', t + ': '), x);
         if (tipo) { const bo = el('button', 'btn sm', '🌱 Virar objetivo do plano'); bo.type = 'button'; bo.style.cssText = 'display:block;margin-top:6px'; bo.addEventListener('click', () => { const pp = PLA && (PLA.equipe || []).find((q) => mesmo(q.nomeCompleto || q.nome, c0.nome)); if (!pp) { toast('Carregando o plano… tente de novo em instantes.'); return; } if (pp.objetivos.length >= 3) { toast('Ela já tem 3 objetivos no mês. Remova um para criar outro.'); return; } novoObjetivo(Object.assign({}, pp, { _tipo: tipo === 'on' ? 'livre' : tipo, _texto: tipo === 'on' ? 'Chegar à meta online: retornos e looks pelo WhatsApp' : '' }), desPlanoRef); }); tx.append(bo); }
         li.append(el('span', 'ps-dot ' + cl), tx); pc0.append(li); }); corpo.append(pc0);
@@ -3791,11 +3791,11 @@ function abrirPessoa_(c0, per0) {
         if (c.metaOnline && (c.pctOnline || 0) < 1) sug.push('Separar 15 min por dia para retornos no WhatsApp: clientes da lista de desejos e looks novos.');
         if (fv && fv.topPerda) sug.push('Motivo de perda mais comum: "' + fv.topPerda + '". Ver com ela o que dá para fazer nesses casos (anotar a cliente, pedir em outra loja, sugerir outra peça).');
         if (!sug.length) sug.push('Está acima da média da loja: reconhecer na reunião e propor a meta desafio.'); }
-      if (sug.length) { corpo.append(el('div', 'hub-lb', 'SUGESTÕES PARA A CONVERSA')); const sc = el('div', 'card'); sug.forEach((x) => { const li = el('div', 'ps-li'); li.append(el('span', '', '💡'), el('span', '', x)); sc.append(li); }); corpo.append(sc); } };
+      if (sug.length) { corpo.append(el('div', 'hub-lb', 'Sugestões para a conversa')); const sc = el('div', 'card'); sug.forEach((x) => { const li = el('div', 'ps-li'); li.append(el('span', '', '💡'), el('span', '', x)); sc.append(li); }); corpo.append(sc); } };
     let desPlanoRef = null;
-    const planoDe = () => { plano.replaceChildren(el('div', 'hub-lb', 'PLANO DE EVOLUÇÃO · ' + mesAt.slice(5, 7) + '/' + mesAt.slice(0, 4)), el('div', 'sub', 'Carregando o plano…'));
+    const planoDe = () => { plano.replaceChildren(el('div', 'hub-lb', 'Plano de evolução · ' + mesAt.slice(5, 7) + '/' + mesAt.slice(0, 4)), el('div', 'sub', 'Carregando o plano…'));
       rodar('planosLoja', [S.token, loja0, mesAt], (r) => { PLA = r; desPlano(r); }, () => { plano.replaceChildren(); }); };
-    const desPlano = (r) => { plano.replaceChildren(el('div', 'hub-lb', 'PLANO DE EVOLUÇÃO · ' + r.mes.slice(5, 7) + '/' + r.mes.slice(0, 4)));
+    const desPlano = (r) => { plano.replaceChildren(el('div', 'hub-lb', 'Plano de evolução · ' + r.mes.slice(5, 7) + '/' + r.mes.slice(0, 4)));
       const p = (r.equipe || []).find((x) => mesmo(x.nomeCompleto || x.nome, c0.nome)); const cd = el('div', 'card'); plano.append(cd);
       if (!p) { cd.append(el('div', 'sub', 'Ela não aparece na equipe ativa desta loja para o plano.')); return; }
       cd.append(el('div', 'sub', 'Até 3 objetivos no mês. O app acompanha sozinho e ela vê no "Eu › Meu plano de evolução".'));
@@ -3807,7 +3807,7 @@ function abrirPessoa_(c0, per0) {
       nb.addEventListener('click', () => novoObjetivo(p, desPlano)); cv.addEventListener('click', () => registrarConv({ loja: r.loja, nome: p.nomeCompleto }, planoDe));
       if (p.objetivos.length >= 3) nb.disabled = true; a.append(nb, cv); cd.append(a);
       // acompanhamento: conversas registradas
-      plano.append(el('div', 'hub-lb', 'ACOMPANHAMENTO · CONVERSAS')); const hc = el('div', 'card'); hc.append(el('div', 'sub', 'Carregando…')); plano.append(hc);
+      plano.append(el('div', 'hub-lb', 'Conversas registradas')); const hc = el('div', 'card'); hc.append(el('div', 'sub', 'Carregando…')); plano.append(hc);
       google.script.run.withSuccessHandler((l) => { hc.replaceChildren(); if (!l || !l.length) { hc.append(el('div', 'sub', 'Nenhuma conversa registrada ainda. Use "📝 Registrar conversa" depois de cada acompanhamento.')); return; } l.slice(0, 6).forEach((x) => { const d = el('div', 'ps-li'); const t = el('span'); t.append(el('b', '', x.quando + ' · ' + x.por + ': '), x.texto); d.append(el('span', '', '📝'), t); hc.append(d); }); }).withFailureHandler(() => { hc.replaceChildren(el('div', 'sub', 'Não deu para carregar as conversas.')); }).conversasDe(S.token, r.loja, p.nomeCompleto); };
     desPlanoRef = desPlano;
     numeros(); planoDe();
@@ -3830,31 +3830,31 @@ function telaResultados_(v) {
   const per = RSV.per, de = per === 'custom' ? RSV.de : '', ate = per === 'custom' ? RSV.ate : '', lj = vend ? 'TODAS' : RSV.loja || (multi ? 'TODAS' : lojas[0] || 'TODAS');
   const rs0 = (x) => rs(x || 0).replace(/,\d\d$/, ''), cor = (p) => p == null ? 'var(--muted)' : p >= 1 ? 'var(--ok)' : p >= 0.85 ? 'var(--warn)' : 'var(--bad)';
   const barra = (p, on) => { const b = el('div', 'rs-bar' + (on ? ' on' : '')), i = el('i'); i.style.width = Math.min(100, Math.round((p || 0) * 100)) + '%'; if (!on) i.style.background = cor(p); b.append(i); return b; };
-  google.script.run.withSuccessHandler((r) => { if (!corpo.isConnected || HUB.k !== 'resultados') return; corpo.replaceChildren(); const tit = String(r.titulo || '').replace(/^Mês atual \((.*)\)$/, '$1').toUpperCase();
+  google.script.run.withSuccessHandler((r) => { if (!corpo.isConnected || HUB.k !== 'resultados') return; corpo.replaceChildren(); const tit = String(r.titulo || '').replace(/^Mês atual \((.*)\)$/, '$1');
     if (vend) {
       const c = (r.consultoras || []).find((x) => x.eu);
       if (!c) { corpo.append(el('div', 'rs-card rs-sm', 'Ainda sem vendas importadas ou meta sua neste período. Os números aparecem assim que a gerente importar as vendas do USE.')); }
       else {
-        corpo.append(el('div', 'hub-lb', 'META NA LOJA · ' + tit)); const k = el('div', 'rs-card'), t = el('div', 'rs-top'), p = el('span', '', c.meta ? pc(c.pct) : 'sem meta'); p.style.color = cor(c.pct); t.append(el('b', '', rs0(c.venda)), p); k.append(t, barra(c.pct));
+        corpo.append(el('div', 'hub-lb', 'Meta na loja em ' + tit.toLowerCase())); const k = el('div', 'rs-card'), t = el('div', 'rs-top'), p = el('span', '', c.meta ? pc(c.pct) : 'sem meta'); p.style.color = cor(c.pct); t.append(el('b', '', rs0(c.venda)), p); k.append(t, barra(c.pct));
         k.append(el('div', 'rs-sm', c.meta ? (c.pct >= 1 ? 'Meta ' + rs0(c.meta) + ' batida' + (c.metaDesafio ? ' · desafio ' + rs0(c.metaDesafio) + ' (' + pc(c.pctDesafio) + ')' : '') : 'faltam ' + rs0(c.falta) + ' de ' + rs0(c.meta) + (c.porDia && !r.encerrado ? ' · ' + rs0(c.porDia) + ' por dia' : '')) : 'A gerente ainda não lançou sua meta.')); corpo.append(k);
-        if (c.metaOnline) { const lb = el('div', 'hub-lb', 'META ONLINE'); lb.style.color = '#1d5f8a'; corpo.append(lb); const o = el('div', 'rs-card'), t2 = el('div', 'rs-top'), p2 = el('span', '', pc(c.pctOnline)); p2.style.color = '#1d5f8a'; o.style.borderColor = '#c9dcea'; t2.append(el('b', '', rs0(c.online)), p2); o.append(t2, barra(c.pctOnline, true), el('div', 'rs-sm', c.online >= c.metaOnline ? '✅ meta online batida' : 'faltam ' + rs0(c.metaOnline - c.online) + ' de ' + rs0(c.metaOnline) + (c.porDiaOnline > 0 && !r.encerrado ? ' · ' + rs0(c.porDiaOnline) + ' por dia' : ''))); corpo.append(o); }
-        corpo.append(el('div', 'hub-lb', 'COMO ESTOU')); const kk = el('div', 'rs-k'); [['Ticket médio', c.tkm == null ? '—' : rs(c.tkm)], ['Peças por venda', c.pa == null ? '—' : DEC1.format(c.pa)], ['Conversão na fila', c.fila && c.fila.at ? pc(c.fila.conv) : '—'], ['Atendimentos na fila', String((c.fila && c.fila.at) || 0)]].forEach(([a, b]) => { const d = el('div'); d.append(el('small', '', a), el('b', '', b)); kk.append(d); }); corpo.append(kk);
+        if (c.metaOnline) { const lb = el('div', 'hub-lb', 'Meta online'); lb.style.color = 'var(--onl)'; corpo.append(lb); const o = el('div', 'rs-card'), t2 = el('div', 'rs-top'), p2 = el('span', '', pc(c.pctOnline)); p2.style.color = 'var(--onl)'; o.style.borderColor = 'var(--onl-line)'; t2.append(el('b', '', rs0(c.online)), p2); o.append(t2, barra(c.pctOnline, true), el('div', 'rs-sm', c.online >= c.metaOnline ? '✅ meta online batida' : 'faltam ' + rs0(c.metaOnline - c.online) + ' de ' + rs0(c.metaOnline) + (c.porDiaOnline > 0 && !r.encerrado ? ' · ' + rs0(c.porDiaOnline) + ' por dia' : ''))); corpo.append(o); }
+        corpo.append(el('div', 'hub-lb', 'Como estou')); const kk = el('div', 'rs-k'); [['Ticket médio', c.tkm == null ? '—' : rs(c.tkm)], ['Peças por venda', c.pa == null ? '—' : DEC1.format(c.pa)], ['Conversão na fila', c.fila && c.fila.at ? pc(c.fila.conv) : '—'], ['Atendimentos na fila', String((c.fila && c.fila.at) || 0)]].forEach(([a, b]) => { const d = el('div'); d.append(el('small', '', a), el('b', '', b)); kk.append(d); }); corpo.append(kk);
       }
     } else {
       const ls = r.lojas || [], L = ls.reduce((a, l) => ({ v: a.v + (l.vendido || 0), m: a.m + (l.meta || 0), on: a.on + (l.online || 0), mo: a.mo + (l.metaOnline || 0), d: a.d + (l.metaDesafio || 0), f: a.f + (l.falta || 0), pd: a.pd + (l.porDia || 0) }), { v: 0, m: 0, on: 0, mo: 0, d: 0, f: 0, pd: 0 });
-      corpo.append(el('div', 'hub-lb', (lj === 'TODAS' && multi ? 'REDE' : 'LOJA') + ' · ' + tit)); const k = el('div', 'rs-card'), t = el('div', 'rs-top'), pct = L.m ? L.v / L.m : null, p = el('span', '', L.m ? pc(pct) : 'sem meta'); p.style.color = cor(pct); t.append(el('b', '', rs0(L.v)), p); k.append(t, barra(pct));
+      corpo.append(el('div', 'hub-lb', (lj === 'TODAS' && multi ? 'Rede' : 'Loja') + ' em ' + tit.toLowerCase())); const k = el('div', 'rs-card'), t = el('div', 'rs-top'), pct = L.m ? L.v / L.m : null, p = el('span', '', L.m ? pc(pct) : 'sem meta'); p.style.color = cor(pct); t.append(el('b', '', rs0(L.v)), p); k.append(t, barra(pct));
       k.append(el('div', 'rs-sm', L.m ? (pct >= 1 ? 'Meta ' + rs0(L.m) + ' batida' + (L.d ? ' · desafio ' + rs0(L.d) + ' (' + pc(L.v / L.d) + ')' : '') : 'faltam ' + rs0(L.m - L.v) + ' de ' + rs0(L.m) + (L.pd && !r.encerrado ? ' · ' + rs0(L.pd) + ' por dia' : '')) : 'Metas do período ainda não lançadas.'));
-      if (L.mo) { const o = el('div', 'rs-onl'), t2 = el('div', 'rs-top'), on = el('span', 'onl-t', 'ONLINE'), vv = el('span'); vv.append(el('b', '', rs0(L.on)), el('span', 'rs-sm', ' de ' + rs0(L.mo) + ' · ' + pc(L.on / L.mo))); vv.firstChild.style.fontSize = '18px'; t2.append(on, vv); o.append(t2, barra(L.on / L.mo, true)); k.append(o); }
+      if (L.mo) { const o = el('div', 'rs-onl'), t2 = el('div', 'rs-top'), on = el('span', 'onl-t', 'Online'), vv = el('span'); vv.append(el('b', '', rs0(L.on)), el('span', 'rs-sm', ' de ' + rs0(L.mo) + ' · ' + pc(L.on / L.mo))); vv.firstChild.style.fontSize = '18px'; t2.append(on, vv); o.append(t2, barra(L.on / L.mo, true)); k.append(o); }
       corpo.append(k);
-      if (lj === 'TODAS' && ls.length > 1) { corpo.append(el('div', 'hub-lb', 'LOJAS · TOQUE PARA ABRIR')); const c = el('div', 'rs-card'), h = el('div', 'rs-p rs-ph'); h.append(el('span'), el('span', '', 'meta'), el('span', '', 'loja'), el('span', 'o', 'online')); c.append(h);
+      if (lj === 'TODAS' && ls.length > 1) { corpo.append(el('div', 'hub-lb', 'Lojas')); const c = el('div', 'rs-card'), h = el('div', 'rs-p rs-ph'); h.append(el('span'), el('span', '', 'meta'), el('span', '', 'loja'), el('span', 'o', 'online')); c.append(h);
         ls.slice().sort((a, b) => (b.pct || 0) - (a.pct || 0)).forEach((l) => { const b = el('button', 'rs-p'); b.type = 'button'; const br = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, Math.round((l.pct || 0) * 100)) + '%'; i.style.background = cor(l.pct); br.append(i); b.append(el('span', 'nm', l.loja), br, el('b', '', l.meta ? pc(l.pct) : '—'), el('b', 'o', l.metaOnline ? pc(l.online / l.metaOnline) : '—')); b.addEventListener('click', () => { RSV.loja = l.loja; abrirHub('resultados'); }); c.append(b); }); corpo.append(c); }
       const eq = (r.consultoras || []).filter((x) => !x.folgaPer || x.venda).sort((a, b) => (b.pct || 0) - (a.pct || 0) || b.venda - a.venda);
-      if (eq.length) { corpo.append(el('div', 'hub-lb', 'CADA UMA · TOQUE NO NOME')); const c = el('div', 'rs-card'), h = el('div', 'rs-p rs-ph'); h.append(el('span'), el('span', '', 'meta do período'), el('span', '', 'loja'), el('span', 'o', 'online')); c.append(h);
+      if (eq.length) { corpo.append(el('div', 'hub-lb', 'Cada vendedora')); const c = el('div', 'rs-card'), h = el('div', 'rs-p rs-ph'); h.append(el('span'), el('span', '', 'meta do período'), el('span', '', 'loja'), el('span', 'o', 'online')); c.append(h);
         eq.forEach((x) => { const b = el('button', 'rs-p'); b.type = 'button'; const br = el('div', 'bar'), i = el('i'); i.style.width = Math.min(100, Math.round((x.pct || 0) * 100)) + '%'; i.style.background = cor(x.pct); br.append(i); b.append(el('span', 'nm', primeiroNome(x.nome) + (lj === 'TODAS' && ls.length > 1 ? ' · ' + String(x.loja).slice(0, 3) : '')), br, el('b', '', x.meta ? pc(x.pct) : '—'), el('b', 'o', x.metaOnline ? pc(x.pctOnline) : '—')); b.addEventListener('click', () => abrirPessoa_(x, per === 'custom' ? 'mes' : per)); c.append(b); }); corpo.append(c); }
     }
     // aprofundar
     const it = vend ? [['meta', 'Desafios, medalhas e prêmios', 'o que dá prêmio e as suas medalhas'], ['pde', 'PDE · premiação', 'meus pontos e quanto falta para o prêmio']] : [['meta', 'Desafios, prêmios e medalhas', 'da loja e de cada uma']].concat(S.cargo === 'ADMIN' ? [['filas', 'Filas ao vivo', 'todas as lojas agora']] : []);
-    const vis = it.filter(([x]) => HUB_X[x] || abaVisivel_(x)); if (vis.length) { corpo.append(el('div', 'hub-lb', 'APROFUNDAR')); const g = el('div', 'hub-g');
+    const vis = it.filter(([x]) => HUB_X[x] || abaVisivel_(x)); if (vis.length) { corpo.append(el('div', 'hub-lb', 'Mais detalhes')); const g = el('div', 'hub-g');
       vis.forEach(([x, nm, sb]) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); ic.append(icoSvg(HUB_X[x] ? HUB_X[x][2] : x)); b.append(ic, el('b', '', nm), el('small', '', sb)); b.addEventListener('click', () => { if (HUB_X[x]) HUB_X[x][3](); else irAba_(x); VOLTA = { k: 'resultados', t: nm }; setTimeout(mostrarVolta_, 90); }); g.append(b); }); corpo.append(g); }
   }).withFailureHandler((e) => { if (corpo.isConnected) corpo.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + amigavel(String((e && e.message) || e)))); }).metas(S.token, lj, per, de, ate);
 }
@@ -3876,7 +3876,7 @@ function atalhosHoje_(box, tit) {
     : a ? [['res', 'Resultados', 'rel', () => abrirHub('resultados')], ['filas', 'Filas ao vivo', 'fila', () => HUB_X.filas[3]()], ['aud', 'Auditoria', 'aud', () => irAba_('aud')], ['fin', 'Financeiro', 'fin', () => irAba_('fin')], ['gmet', 'Metas', 'meta', () => HUB_X.gmet[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]]
     : [['res', 'Cada uma', 'rel', () => abrirHub('resultados')], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['gesc', 'Escala', 'dia', () => HUB_X.gesc[3]()], ['gck', 'Tarefas', 'gest', () => HUB_X.gck[3]()], ['gpla', 'Planos', 'pde', () => HUB_X.gpla[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]];
   const g = el('div', 'atalhos'); L.filter(([k]) => k === 'res' || HUB_X[k] || abaVisivel_(k)).slice(0, 6).forEach(([k, t, ic, fn]) => { const b = el('button'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('span', '', t)); b.addEventListener('click', fn); g.append(b); });
-  if (g.childElementCount) { box.append(tit('ATALHOS'), g); }
+  if (g.childElementCount) { box.append(tit('Atalhos'), g); }
 }
 // seções de Resultados: o conteúdo das telas antigas (Relatórios, Produtos) entra aqui, sem abrir outra tela por cima
 function secResultados_(v, sec, multi, lojas) {
@@ -3939,6 +3939,17 @@ function dlg_(texto, padrao, campo, botao, tipo) {
 }
 const pergunta_ = (texto, padrao, tipo) => dlg_(texto, padrao, true, 'OK', tipo);
 const confirma_ = (texto, botao) => dlg_(texto, '', false, botao || 'Confirmar');
+// ✨ visual profissional: tira o emoji do começo de títulos, botões, rótulos e opções da interface (o conteúdo das pessoas — mural, recados, comunicados — fica como foi escrito)
+(function () {
+  const RE = /^\s*(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{3030}\u{303D}\u{3297}\u{3299}\u{00A9}\u{00AE}\u{2122}\u{2139}\u{24C2}\u{2934}\u{2935}\u{25AA}-\u{25FE}](?:️|‍[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]|[\u{1F3FB}-\u{1F3FF}])*\s*)+/u;
+  const SEL = 'h1, h2, h3, summary, summary span, button, .btn, .hub-lb, .ag-lb, .cli-lb, .ap-lb, .pv-lb2, .dt, .sub > b, .card > b:first-child, label, .tab, option, #sh-t, .dhead h1, .bnc-q, .att b, .rs-chips button, .seg button';
+  const FORA = '#mu-lista, #cmn-lista, #rec-area, #con-area, .coment, .cmn p, #festa, #fog, #tour .tip p, .dlg p, .mural, .post, .pv-cod, .ff, .atalhos, #bnav, .ptr, .chip';
+  const limpa = (e) => { if (!e || e.nodeType !== 1 || (e.closest && e.closest(FORA))) return; let t = e.firstChild; while (t && t.nodeType === 3 && !t.nodeValue.trim()) t = t.nextSibling; if (!t || t.nodeType !== 3) { if (t && t.nodeType === 1 && t.tagName === 'SPAN' && t.childNodes.length === 1 && t.firstChild.nodeType === 3 && e.matches && e.matches('summary, h2')) limpa(t); return; }
+    const v = t.nodeValue, n = v.replace(RE, ''); if (n !== v && n.trim()) t.nodeValue = (v.match(/^\s*/)[0] ? '' : '') + n; };
+  const varre = (r) => { if (!r || r.nodeType !== 1) return; if (r.matches && r.matches(SEL)) limpa(r); if (r.querySelectorAll) r.querySelectorAll(SEL).forEach(limpa); };
+  const go = () => { varre(document.body); try { new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') { const p = m.target.parentElement; if (p && p.matches && p.matches(SEL)) limpa(p); continue; } if (m.target && m.target.matches && m.target.matches(SEL)) limpa(m.target); m.addedNodes.forEach((x) => varre(x)); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {} };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
   q = String(q || '').trim(); if (!q) return; const H = hubsDoCargo_(), n = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = n(q);
@@ -3950,7 +3961,7 @@ function buscaGeral_(q) {
 }
 function montarBusca_() {
   if (!novoNav_()) { const o = $('busca-g'); if (o) o.remove(); return; } if ($('busca-g')) return;
-  const f = el('form', ''); f.id = 'busca-g'; const i = el('input'); i.type = 'search'; i.placeholder = '🔎 O que você procura? cliente, peça, tela…'; i.setAttribute('aria-label', 'Buscar'); i.enterKeyHint = 'search'; f.append(i);
+  const f = el('form', ''); f.id = 'busca-g'; const i = el('input'); i.type = 'search'; i.placeholder = 'Buscar cliente, peça ou tela'; i.setAttribute('aria-label', 'Buscar'); i.enterKeyHint = 'search'; f.append(i);
   f.addEventListener('submit', (e) => { e.preventDefault(); buscaGeral_(i.value); i.blur(); });
   const top = document.querySelector('#v-app > .top'); if (top) top.after(f);
 }
@@ -4007,7 +4018,7 @@ function pvCombina(box, loja, itens) {
 // 🏆 PDE: card animado para as premiadas do mês (e para gerentes/ADMIN, com parabéns) — uma vez por mês publicado
 let PDEV = null;
 function carregarPdeVenc() { if (!S || telaLoja()) return; google.script.run.withSuccessHandler((r) => { PDEV = r; cardPde(); }).withFailureHandler(() => {}).pdeVencedoras(S.token); }
-function confete(f, n) { const cores = ['#f2b01e', '#ffd36b', '#5b4a7a', '#e8738a', '#1e7a46', '#7fb3e6']; for (let i = 0; i < (n || 60); i++) { const c = el('i', 'cf'); c.style.left = Math.random() * 100 + '%'; c.style.background = cores[i % cores.length]; c.style.animationDuration = 2 + Math.random() * 3 + 's'; c.style.animationDelay = Math.random() * 1.2 + 's'; f.append(c); } }
+function confete(f, n) { const cores = ['#f2b01e', '#ffd36b', '#6e2349', '#e8738a', '#1e7a46', '#7fb3e6']; for (let i = 0; i < (n || 60); i++) { const c = el('i', 'cf'); c.style.left = Math.random() * 100 + '%'; c.style.background = cores[i % cores.length]; c.style.animationDuration = 2 + Math.random() * 3 + 's'; c.style.animationDelay = Math.random() * 1.2 + 's'; f.append(c); } }
 function cardPde(forcar) {
   if (!PDEV || !PDEV.lista) return; if (!forcar && ($('festa') || $('caminho'))) { clearTimeout(cardPde.t); cardPde.t = setTimeout(cardPde, 4000); return; }
   const eu = PDEV.lista.find((p) => p.eu); if (!eu && !PDEV.chefe) return;
@@ -4139,7 +4150,7 @@ async function gravarStatus(tipo) {
   });
 }
 // status de texto: fundo colorido com a frase (vira uma imagem, como no WhatsApp)
-const ST_CORES = [['#5b4a7a', '#7a64a0'], ['#e8738a', '#f2a07b'], ['#1e7a46', '#3fae6a'], ['#1f3c88', '#3f7fd1'], ['#c2410c', '#f59e0b'], ['#1f1e1d', '#4b4744']];
+const ST_CORES = [['#6e2349', '#7a64a0'], ['#e8738a', '#f2a07b'], ['#1e7a46', '#3fae6a'], ['#1f3c88', '#3f7fd1'], ['#c2410c', '#f59e0b'], ['#1f1e1d', '#4b4744']];
 function textoStatus() {
   let cor = 0; const w = el('div'); w.id = 'strec'; const top = el('div', 'top'), x = el('button', 'x', '×'); top.append(el('b', '', '✍️ Status de texto'), el('span', '', '')); top.lastChild.style.flex = '1'; top.append(x);
   const cont = el('div', 'cont'); const ta = el('textarea'); ta.maxLength = 200; ta.placeholder = 'Escreva aqui…'; ta.style.cssText = 'width:88%;max-width:480px;min-height:40%;background:none;border:0;color:#fff;font:500 28px/1.3 Inter,system-ui,sans-serif;text-align:center;resize:none;outline:none';
@@ -5454,7 +5465,7 @@ function desenharBH(r) {
     // evolução do saldo (do mais antigo ao atual)
     const pts = p.hist.slice().reverse().map((x) => x.saldo).filter((x) => x != null);
     if (pts.length > 1) { const W = 300, H = 46, mx = Math.max(...pts, 60), mn = Math.min(0, ...pts), X = (i) => 4 + i * (W - 8) / (pts.length - 1), Y = (v) => H - 6 - (v - mn) / (mx - mn || 1) * (H - 12);
-      const sg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H }); sg.append(sv('polyline', { points: pts.map((v, i) => X(i) + ',' + Y(v)).join(' '), fill: 'none', stroke: '#5b4a7a', 'stroke-width': 2 })); if (mn < 0) sg.append(sv('line', { x1: 0, x2: W, y1: Y(0), y2: Y(0), stroke: '#c0392b', 'stroke-dasharray': '3 3' })); sg.append(sv('circle', { cx: X(pts.length - 1), cy: Y(pts[pts.length - 1]), r: 3.5, fill: '#5b4a7a' })); c.append(sg); }
+      const sg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H }); sg.append(sv('polyline', { points: pts.map((v, i) => X(i) + ',' + Y(v)).join(' '), fill: 'none', stroke: '#6e2349', 'stroke-width': 2 })); if (mn < 0) sg.append(sv('line', { x1: 0, x2: W, y1: Y(0), y2: Y(0), stroke: '#c0392b', 'stroke-dasharray': '3 3' })); sg.append(sv('circle', { cx: X(pts.length - 1), cy: Y(pts[pts.length - 1]), r: 3.5, fill: '#6e2349' })); c.append(sg); }
     const ops = el('div'); ops.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';
     const bc = el('button', 'btn sm pri', '➖ Marcar compensação'); bc.addEventListener('click', () => formBH(p, 'COMP')); ops.append(bc);
     if (r.admin) { const bs = el('button', 'btn sm', '📝 Saldo do DPATEC'); bs.addEventListener('click', () => formBH(p, 'SALDO')); ops.append(bs); }
@@ -6312,10 +6323,10 @@ function cardObjetivo(o, y, foco) {
   fcT(g, o.objDes ? '🔥 Meta desafio da loja hoje' : 'Meta da loja hoje', 128, 170, 13, 'rgba(255,255,255,.85)'); fcT(g, rs(o.objetivo), 128, 206, 32, '#fff', 800);
   fcT(g, (o.especial ? '⭐ ' + o.especial.nome + ' · ' : '') + (o.objetivoOnline ? 'dentro dele, online: ' + rs(o.objetivoOnline) : 'Bora juntas! 💜'), 128, 230, 13, 'rgba(255,255,255,.92)', 600);
   let yy = 270;
-  if (hP) { fcSec(g, yy, '👩 Meta de hoje de cada uma'); pes.forEach((p, i) => { const x = 28 + (i % 2) * 247, y2 = yy + 44 + Math.floor(i / 2) * 52; fcR(g, x, y2, 237, 44, 12, p.batida ? '#e8f4ec' : '#f7f6f3'); if (p.batida || !(p.online > 0)) fcT(g, p.nome, x + 14, y2 + 28, 15, '#1f1e1d', 700); if (!p.batida && p.online > 0) { fcT(g, p.nome, x + 14, y2 + 22, 15, '#1f1e1d', 700); fcT(g, 'online ' + rs(p.online), x + 14, y2 + 38, 11, '#6b6862'); } fcT(g, p.batida ? 'mês batido 🏆' : rs(p.meta), x + 223, y2 + 28, p.batida ? 13 : 16, p.batida ? '#1e5b38' : '#5b4a7a', 800, 'right'); }); yy += hP; }
+  if (hP) { fcSec(g, yy, '👩 Meta de hoje de cada uma'); pes.forEach((p, i) => { const x = 28 + (i % 2) * 247, y2 = yy + 44 + Math.floor(i / 2) * 52; fcR(g, x, y2, 237, 44, 12, p.batida ? '#e8f4ec' : '#f7f6f3'); if (p.batida || !(p.online > 0)) fcT(g, p.nome, x + 14, y2 + 28, 15, '#1f1e1d', 700); if (!p.batida && p.online > 0) { fcT(g, p.nome, x + 14, y2 + 22, 15, '#1f1e1d', 700); fcT(g, 'online ' + rs(p.online), x + 14, y2 + 38, 11, '#6b6862'); } fcT(g, p.batida ? 'mês batido 🏆' : rs(p.meta), x + 223, y2 + 28, p.batida ? 13 : 16, p.batida ? '#1e5b38' : '#6e2349', 800, 'right'); }); yy += hP; }
   if (hI) { fcSec(g, yy, '📈 Indicadores para melhorar hoje'); ind.forEach((k, i) => { const w = 154, x = 28 + i * (w + 11), y2 = yy + 44; fcR(g, x, y2, w, 104, 12, k.ruim ? '#fff4e5' : '#f7f6f3'); fcT(g, k.nome + (k.ruim ? ' ⚠️' : ' ✅'), x + 12, y2 + 22, 12, '#6b6862', 700); fcT(g, 'Ontem ' + k.ont, x + 12, y2 + 46, 13, '#1f1e1d'); fcT(g, 'Mês ' + k.mes, x + 12, y2 + 66, 13, '#6b6862'); fcT(g, k.alvo, x + 12, y2 + 92, 14, k.ruim ? '#a85d00' : '#1e7a46', 800); }); yy += hI; }
-  fcSec(g, yy, '💡 Dicas para hoje'); let yd = yy + 44; D.forEach(([e, t], i) => { const h = hDi[i]; fcR(g, 28, yd, 484, h, 12, '#efebf5'); fcT(g, e, 46, yd + h / 2 + 7, 20); const nl = nL(t); fcWrap(g, t, 78, yd + h / 2 - (nl - 1) * 9 + 5, 420, 18, 13, '#1f1e1d'); yd += h + 8; }); yy += hD;
-  fcR(g, 28, yy + 14, 484, 44, 12, '#5b4a7a'); fcT(g, '💜 Bora fazer acontecer, equipe!', 270, yy + 42, 15, '#fff', 800, 'center'); yy += 72;
+  fcSec(g, yy, '💡 Dicas para hoje'); let yd = yy + 44; D.forEach(([e, t], i) => { const h = hDi[i]; fcR(g, 28, yd, 484, h, 12, '#f6ebf0'); fcT(g, e, 46, yd + h / 2 + 7, 20); const nl = nL(t); fcWrap(g, t, 78, yd + h / 2 - (nl - 1) * 9 + 5, 420, 18, 13, '#1f1e1d'); yd += h + 8; }); yy += hD;
+  fcR(g, 28, yy + 14, 484, 44, 12, '#6e2349'); fcT(g, '💜 Bora fazer acontecer, equipe!', 270, yy + 42, 15, '#fff', 800, 'center'); yy += 72;
   g.fillStyle = '#eee9e1'; g.fillRect(0, yy, 540, 1); fcT(g, 'App Amorata Equipe', 28, yy + 14, 11, '#9a968f');
   return c;
 }
@@ -6345,11 +6356,11 @@ function fcCanvas(h) { const W = 540, k = 2, c = document.createElement('canvas'
 function fcT(g, t, x, y, sz, cor, peso, al) { g.font = (peso || 400) + ' ' + sz + 'px ' + FC_F; g.fillStyle = cor || '#1f1e1d'; g.textAlign = al || 'left'; g.fillText(t, x, y); g.textAlign = 'left'; }
 function fcR(g, x, y, w, h, r, cor) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = cor; g.fill(); }
 function fcWrap(g, t, x, y, w, lh, sz, cor, peso) { g.font = (peso || 400) + ' ' + sz + 'px ' + FC_F; const ps = t.split(' '); let l = '', n = 0; ps.forEach((p) => { const tt = l ? l + ' ' + p : p; if (g.measureText(tt).width > w && l) { fcT(g, l, x, y + n * lh, sz, cor, peso); n++; l = p; } else l = tt; }); if (l) { fcT(g, l, x, y + n * lh, sz, cor, peso); n++; } return n; }
-function fcTopo(g, h, titulo, sub) { const gr = g.createLinearGradient(0, 0, 540, h); gr.addColorStop(0, '#5b4a7a'); gr.addColorStop(1, '#8a5a86'); g.fillStyle = gr; g.fillRect(0, 0, 540, h); g.font = '400 15px Georgia,"Times New Roman",serif'; g.fillStyle = 'rgba(255,255,255,.85)'; let x = 28; 'AMORATA'.split('').forEach((ch) => { g.fillText(ch, x, 46); x += g.measureText(ch).width + 4; }); fcT(g, titulo, 28, 82, 27, '#fff', 800); fcT(g, sub, 28, 106, 14, 'rgba(255,255,255,.88)'); }
+function fcTopo(g, h, titulo, sub) { const gr = g.createLinearGradient(0, 0, 540, h); gr.addColorStop(0, '#6e2349'); gr.addColorStop(1, '#8a5a86'); g.fillStyle = gr; g.fillRect(0, 0, 540, h); g.font = '400 15px Georgia,"Times New Roman",serif'; g.fillStyle = 'rgba(255,255,255,.85)'; let x = 28; 'AMORATA'.split('').forEach((ch) => { g.fillText(ch, x, 46); x += g.measureText(ch).width + 4; }); fcT(g, titulo, 28, 82, 27, '#fff', 800); fcT(g, sub, 28, 106, 14, 'rgba(255,255,255,.88)'); }
 function fcAnel(g, cx, cy, pct, txt) { g.lineWidth = 10; g.strokeStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(cx, cy, 43, 0, Math.PI * 2); g.stroke(); g.strokeStyle = '#fff'; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, 43, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, Math.max(0.001, pct || 0))); g.stroke(); g.lineCap = 'butt'; fcT(g, txt, cx, cy + 8, txt.length > 4 ? 20 : 24, '#fff', 800, 'center'); }
 function fcSec(g, y, t) { g.fillStyle = '#eee9e1'; g.fillRect(0, y, 540, 1); fcT(g, t.toUpperCase(), 28, y + 30, 11, '#6b6862', 700); }
 function fcLinha(g, y, a, b, forte) { fcT(g, a, 28, y, 15, '#1f1e1d'); fcT(g, b, 512, y, forte ? 16 : 15, '#1f1e1d', forte ? 800 : 400, 'right'); }
-function fcBarra(g, y, pct, cor) { fcR(g, 28, y, 484, 8, 4, '#efebf5'); if (pct > 0) fcR(g, 28, y, Math.max(8, 484 * Math.min(1, pct)), 8, 4, cor || '#5b4a7a'); }
+function fcBarra(g, y, pct, cor) { fcR(g, 28, y, 484, 8, 4, '#f6ebf0'); if (pct > 0) fcR(g, 28, y, Math.max(8, 484 * Math.min(1, pct)), 8, 4, cor || '#6e2349'); }
 function cardLoja(o, gerado) {
   const temMeta = o.meta != null, F = o.fila, bat = o.bateram || [], mot = (F && F.motivos) || [];
   const hDest = (o.destaques || []).length ? 34 + o.destaques.length * 58 : 0, hBat = bat.length ? 44 + Math.ceil(bat.length / 3) * 46 + 6 : 0;
@@ -6384,7 +6395,7 @@ function cardLoja(o, gerado) {
     if (o.confPct != null) { fcLinha(g, yy + 18, 'Vendas registradas na fila', fcPct(o.confPct) + (o.confPct >= 0.95 ? ' ✅' : ''), true); yy += 28; }
     y += hFila;
   }
-  fcSec(g, y, '👉 Amanhã'); fcR(g, 28, y + 44, 484, 66, 12, '#efebf5'); fcT(g, 'Foco', 42, y + 68, 12, '#5b4a7a', 700); fcWrap(g, o.foco ? o.foco.charAt(0).toUpperCase() + o.foco.slice(1) : 'Manter o ritmo', 42, y + 92, 456, 18, 15, '#1f1e1d', 800);
+  fcSec(g, y, '👉 Amanhã'); fcR(g, 28, y + 44, 484, 66, 12, '#f6ebf0'); fcT(g, 'Foco', 42, y + 68, 12, '#6e2349', 700); fcWrap(g, o.foco ? o.foco.charAt(0).toUpperCase() + o.foco.slice(1) : 'Manter o ritmo', 42, y + 92, 456, 18, 15, '#1f1e1d', 800);
   if ((o.folgam || []).length) fcT(g, '📅 Folgam: ' + o.folgam.join(', '), 28, y + 136, 13, '#6b6862');
   y += hFoco;
   g.fillStyle = '#eee9e1'; g.fillRect(0, y, 540, 1); fcT(g, 'App Amorata Equipe · dados do USE e da fila', 28, y + 30, 11, '#9a968f'); fcT(g, String(gerado || '').slice(11, 16), 512, y + 30, 11, '#9a968f', 400, 'right');
@@ -6399,7 +6410,7 @@ function cardRede(r) {
   let y = 270; fcSec(g, y, '🏬 Lojas · % do objetivo do dia · mês'); y += 44;
   const ord = r.lojas.slice().sort((a, b) => (b.temVendas - a.temVendas) || ((b.pct || 0) - (a.pct || 0)));
   ord.forEach((o) => { fcT(g, o.loja + (o.parcial ? ' ⏳' : ''), 28, y + 18, 15, '#1f1e1d', 700); if (!o.temVendas) { fcT(g, 'sem vendas importadas', 512, y + 18, 13, '#9a968f', 400, 'right'); y += 66; return; }
-    fcT(g, rs(o.valor), 512, y + 18, 15, '#1f1e1d', 800, 'right'); fcR(g, 28, y + 30, 330, 10, 5, '#f0ede7'); if (o.pct) fcR(g, 28, y + 30, Math.max(10, 330 * Math.min(1, o.pct)), 10, 5, o.pct >= 1 ? '#1e7a46' : '#5b4a7a');
+    fcT(g, rs(o.valor), 512, y + 18, 15, '#1f1e1d', 800, 'right'); fcR(g, 28, y + 30, 330, 10, 5, '#f0ede7'); if (o.pct) fcR(g, 28, y + 30, Math.max(10, 330 * Math.min(1, o.pct)), 10, 5, o.pct >= 1 ? '#1e7a46' : '#6e2349');
     fcT(g, 'dia ' + fcPct(o.pct) + ' · mês ' + fcPct(o.mesPct), 512, y + 41, 12, '#6b6862', 400, 'right'); y += 66; });
   const best = ls.filter((o) => o.pct).sort((a, b) => b.pct - a.pct)[0];
   fcSec(g, y, '⭐ Destaque do dia'); if (best) { fcR(g, 28, y + 44, 484, 34, 12, '#fbf1e2'); fcT(g, '⭐ ' + best.loja + ' — ' + fcPct(best.pct) + ' do objetivo do dia', 42, y + 66, 14, '#1f1e1d', 700); } y += 90;
@@ -6624,7 +6635,7 @@ function comemorar(novas) {
   if ($('caminho')) { comemorar.pend = (comemorar.pend || []).concat(novas); return; }
   try { navigator.vibrate && navigator.vibrate([100, 60, 100, 60, 400]); } catch (x) {}
   const m = novas[0], f = el('div'); f.id = 'festa';
-  const cores = ['#5b4a7a', '#f2b01e', '#e8738a', '#1e7a46', '#7fb3e6', '#ff9f43'];
+  const cores = ['#6e2349', '#f2b01e', '#e8738a', '#1e7a46', '#7fb3e6', '#ff9f43'];
   for (let i = 0; i < 40; i++) { const c = el('i', 'cf'); c.style.left = Math.random() * 100 + '%'; c.style.background = cores[i % cores.length]; c.style.animationDuration = 2 + Math.random() * 2.5 + 's'; c.style.animationDelay = Math.random() * 0.8 + 's'; f.append(c); }
   const fc = el('div', 'fc'); fc.append(el('div', 'em', m.emoji), el('div', 'mini', novas.length > 1 ? novas.length + ' novas conquistas!' : 'Nova conquista!'), el('h3', '', m.nome), el('p', '', m.desc + (novas.length > 1 ? ' · E mais: ' + novas.slice(1).map((x) => x.emoji + ' ' + x.nome).join(', ') : '') + '.'));
   const sai = () => f.remove(); f.addEventListener('click', (ev) => { if (ev.target === f) sai(); });
