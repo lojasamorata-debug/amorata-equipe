@@ -1364,9 +1364,11 @@ window.addEventListener('unhandledrejection', (ev) => logErro('promise', (ev.rea
 // o sistema matou o app com ele aberto (falta de memória). Se estava em segundo plano, foi o iPhone/Android que descartou.
 (function () {
   const K = 'amorata_hb', t0 = Date.now(); let prev = null; try { prev = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+  let navT = ''; try { navT = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) {} const descartou = !!document.wasDiscarded;
+  if (prev && prev.t && navT === 'reload' && !descartou) { prev = null; } /* recarregou de propósito (puxou a tela, atualizou o app): não é o celular fechando */
   if (prev && prev.t) { const dt = Date.now() - prev.t, info = ' · tela ' + (prev.a || '?') + ' · aberto há ' + Math.round((prev.up || 0) / 60000) + ' min · ' + (prev.n || 0) + ' elementos' + (prev.m ? ' · memória ' + prev.m + ' MB' : '');
     if (!prev.h && dt < 20000) setTimeout(() => logErro('fechou-aberto', 'O app reiniciou com a tela aberta' + info), 8000);
-    else if (prev.h && dt < 10 * 60000) setTimeout(() => logErro('fechou-fundo', 'O sistema fechou o app em segundo plano após ' + Math.round(dt / 1000) + ' s' + info), 8000); }
+    else if (prev.h && dt < 10 * 60000 && (descartou || dt > 5000)) setTimeout(() => logErro('fechou-fundo', 'O sistema fechou o app em segundo plano após ' + Math.round(dt / 1000) + ' s' + info + (descartou ? ' · descartado pelo sistema' : '') + ' · ' + (navT || '?')), 8000); }
   const bate = (h) => { try { const sh = document.querySelector('#sheet:not(.hide) h2, .sheet:not(.hide) h2'); localStorage.setItem(K, JSON.stringify({ t: Date.now(), h: h ? 1 : 0, a: (typeof aba !== 'undefined' ? aba : '') + (sh ? ' › ' + sh.textContent.slice(0, 40) : ''), up: Date.now() - t0, n: document.getElementsByTagName('*').length, m: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0 })); } catch (e) {} };
   setInterval(() => { if (!document.hidden) bate(0); }, 5000); bate(0);
   document.addEventListener('visibilitychange', () => bate(document.hidden)); window.addEventListener('pagehide', () => bate(1));
@@ -1444,7 +1446,8 @@ function abrir() {
   nuvemFoto(); desenharMood(); setTimeout(carregarDesafios, 4000); setTimeout(checarAtas, 3000);
   const sel = $('sel-loja'); sel.replaceChildren(...S.lojas.map((l) => new Option(l, l)));
   sel.value = loja; $('sel-loja-box').classList.toggle('hide', S.lojas.length < 2);
-  prepararFiltros(); botaoAjudaAba(); { let a0 = '', d0 = null; try { a0 = sessionStorage.getItem('amorata_aba') || ''; d0 = JSON.parse(sessionStorage.getItem('amorata_det') || 'null'); } catch (e) {} const ok = a0 && $('tab-' + a0) && !$('tab-' + a0).classList.contains('hide'); mudarAba(ok ? a0 : (chefe() ? 'ini' : 'dia')); if (d0 && typeof window[d0.n] === 'function') setTimeout(() => { try { window[d0.n].apply(null, d0.a || []); } catch (e) {} }, 700); }
+  prepararFiltros(); botaoAjudaAba(); { let a0 = '', d0 = null, h0 = ''; try { a0 = sessionStorage.getItem('amorata_aba') || ''; d0 = JSON.parse(sessionStorage.getItem('amorata_det') || 'null'); const vt = JSON.parse(localStorage.getItem('amorata_volta') || 'null'); if (vt && Date.now() - vt.t < 15 * 60000 && (!a0 || a0 === vt.a)) { a0 = vt.a; h0 = vt.h || ''; } } catch (e) {} /* o celular fechou o app há pouco: volta na mesma tela */
+  if (a0 === 'hub' && h0 && novoNav_()) { try { abrirHub(h0); } catch (e) { mudarAba(chefe() ? 'ini' : 'dia'); } } else { const ok = a0 && a0 !== 'hub' && $('tab-' + a0) && !$('tab-' + a0).classList.contains('hide'); mudarAba(ok ? a0 : (chefe() ? 'ini' : 'dia')); } if (d0 && typeof window[d0.n] === 'function') setTimeout(() => { try { window[d0.n].apply(null, d0.a || []); } catch (e) {} }, 700); }
   carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCk(); carregarReuniao(); carregarPlano(); setTimeout(desenharPush, 1200); carregarCmn(); carregarMe(); carregarCart(); clearInterval(timerExtra); timerExtra = setInterval(() => { if (!document.hidden) { carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCmn(); } }, 900000);
   setTimeout(tirarSplash, 400);
   atualizar(); clearInterval(timerPoll); timerPoll = setInterval(() => { if (!document.hidden && (aba === 'fila' || (aba === casaAba_() && !chefe() && ++TICK_AG % 2 === 0))) { atualizar(); if (S && S.cargo === 'ADMIN' && ++TICK_REDE % 3 === 0) carregarRedeFila(); } }, 5000);
@@ -2142,7 +2145,7 @@ function mudarAba(a) {
   if (a === 'fila') carregarStatus();
   if (a === 'apr') carregarAprender();
   if (a === 'gest') carregarGestao();
-  desenharMenu(); if (a !== aba0_) { rolarTopo_(); } aba0_ = a; try { sessionStorage.setItem('amorata_aba', a); } catch (e) {}
+  desenharMenu(); if (a !== aba0_) { rolarTopo_(); } aba0_ = a; try { sessionStorage.setItem('amorata_aba', a); localStorage.setItem('amorata_volta', JSON.stringify({ a: a, h: a === 'hub' ? HUB.k : '', t: Date.now() })); } catch (e) {}
 }
 // ---------- relatório para reunião: PDF com mapa mental ----------
 let RR_P = null, RR = null;
@@ -5118,6 +5121,17 @@ function telaResultados_(v) {
       vis.forEach(([x, nm, sb]) => { const b = el('button', 'hub-c'); b.type = 'button'; const ic = el('span', 'mi'); ic.append(icoSvg(HUB_X[x] ? HUB_X[x][2] : x)); b.append(ic, el('b', '', nm), el('small', '', sb)); b.addEventListener('click', () => { if (HUB_X[x]) HUB_X[x][3](); else irAba_(x); }); g.append(b); }); corpo.append(g); }
   }).withFailureHandler((e) => { if (corpo.isConnected) corpo.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + amigavel(String((e && e.message) || e)))); }).metas(S.token, lj, per, de, ate);
 }
+// ✍️ rascunho: o que a pessoa digita numa janela (motivo, valor, observação, pré-venda) fica guardado no aparelho
+// e volta preenchido se o celular fechar o app no meio; some quando a janela é fechada normalmente
+(function () {
+  const K = 'amorata_rasc', ler = () => { try { const o = JSON.parse(localStorage.getItem(K) || 'null'); return o && Date.now() - o.t < 30 * 60000 ? o : null; } catch (e) { return null; } };
+  const titulo = () => { const t = $('sh-t'); return t ? t.textContent.trim() : ''; };
+  const campos = () => [...document.querySelectorAll('#sh-o input:not([type=password]):not([type=file]):not([type=checkbox]):not([type=radio]), #sh-o textarea')];
+  document.addEventListener('input', (e) => { const x = e.target; if (!x.closest || !x.closest('#sh-o') || x.type === 'password') return; try { const cs = campos(); localStorage.setItem(K, JSON.stringify({ t: Date.now(), tit: titulo(), v: cs.map((c) => c.value) })); } catch (er) {} }, true);
+  const repor = () => { const o = ler(); if (!o || o.tit !== titulo() || $('sheet').classList.contains('hide')) return; const cs = campos(); if (!cs.length || cs.some((c) => c.value && c.value !== c.defaultValue)) return; let n = 0; cs.forEach((c, i) => { if (o.v[i] != null && o.v[i] !== '' && o.v[i] !== c.value) { c.value = o.v[i]; c.dispatchEvent(new Event('input', { bubbles: true })); n++; } }); if (n) toast('✍️ Voltamos com o que você estava digitando.'); };
+  try { new MutationObserver(() => { clearTimeout(repor.t); repor.t = setTimeout(repor, 120); }).observe($('sh-o'), { childList: true }); } catch (e) {}
+  const fe = window.fechar; window.fechar = fechar = function () { try { localStorage.removeItem(K); } catch (e) {} return fe.apply(this, arguments); };
+})();
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
   q = String(q || '').trim(); if (!q) return; const H = hubsDoCargo_(), n = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = n(q);
