@@ -262,6 +262,7 @@ html, body, .wrap, #det { overscroll-behavior-y: contain; }
 .ag-card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px; cursor:pointer; } .ag-chips { display:flex; gap:6px; } .ag-chips .chip { flex:1; text-align:center; border-radius:12px; padding:8px 2px; background:var(--bg); } .ag-chips b { display:block; font-size:20px; } .ag-chips span { font-size:12px; color:var(--muted); }
 .ag-warn { margin-top:10px; background:var(--warnbg); color:var(--warn); border-radius:10px; padding:8px 10px; font-size:13px; font-weight:600; }
 body.nnav #v-dia #me, body.nnav #v-dia #plano-card { display:none !important; } .sec-chips { margin-top:12px; }
+.dlg-bg { position:fixed; inset:0; z-index:10000; background:rgba(20,18,16,.45); display:flex; align-items:flex-end; justify-content:center; padding:16px; padding-bottom:calc(16px + env(safe-area-inset-bottom)); } @media (min-width:700px) { .dlg-bg { align-items:center; } } .dlg { width:100%; max-width:440px; background:var(--panel); color:var(--fg); border-radius:20px; padding:18px; box-shadow:0 10px 40px rgba(0,0,0,.25); } .dlg p { margin:0 0 12px; font-size:16px; line-height:1.4; } .dlg input { width:100%; box-sizing:border-box; font-size:17px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--fg); margin-bottom:12px; } .dlg-ac { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .dlg-ac .btn { margin:0; }
 #volta { margin:6px 2px 10px; } #volta .vb { border:0; background:transparent; color:var(--accent); font:inherit; font-size:15px; font-weight:600; padding:6px 0; cursor:pointer; } #volta h2 { margin:2px 0 0; font-family:'Source Serif 4',Georgia,serif; font-size:28px; font-weight:400; color:var(--fg); text-transform:none; letter-spacing:0; }
 body.g-foco #v-gest .seg.grade { display:none !important; } body.g-foco .g-um { display:none !important; }
 .atalhos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:4px 0 6px; } .atalhos button { border:1px solid var(--line); background:var(--panel); border-radius:16px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:6px; font:inherit; font-size:12.5px; font-weight:600; color:var(--fg); cursor:pointer; min-height:78px; -webkit-tap-highlight-color:transparent; } .atalhos button:active { background:var(--accentbg); } .atalhos .mi { width:38px; height:38px; border-radius:12px; background:var(--accentbg); color:var(--accent); display:flex; align-items:center; justify-content:center; } .atalhos .mi svg { width:21px; height:21px; }
@@ -1290,7 +1291,9 @@ const VERSAO = 'v35';
 const HOSPEDADO = !(window.google && google.script && google.script.run);
 if (HOSPEDADO) {
   const API = window.API_URL || 'https://script.google.com/macros/s/AKfycbzLVCL9V3HFNC1oovEF80GHdZbCNIsIdBqm8CFZ3ZBSjFAeXrarzUg19-z9go2MgGJuUw/exec';
-  const chamar = (fn, args, ok, falha) => {
+  const chamar = (fn, args, ok0, falha) => {
+    // resposta que chega depois de sair da conta (ou de trocar de usuária) não desenha nada: era a causa de vários erros "tela …"
+    const tk0 = S && S.token, ok = ok0 && tk0 && args && args.indexOf(tk0) >= 0 ? (r) => { if (!S || S.token !== tk0) return; ok0(r); } : ok0;
     // limite de 90 s: sem isso um servidor travado deixava botões em "Enviando…" por minutos
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl ? setTimeout(() => ctl.abort(), (fn === 'postarVideo' || fn === 'finDRE' || fn === 'finConciliacao' || fn === 'finBuscarDrive') ? 300000 : 90000) : null;
     fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args, pq: 1 }), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
@@ -1454,7 +1457,7 @@ function abrir() {
   if (a0 === 'hub' && h0 && novoNav_()) { try { abrirHub(h0); } catch (e) { mudarAba(chefe() ? 'ini' : 'dia'); } } else { const ok = a0 && a0 !== 'hub' && $('tab-' + a0) && !$('tab-' + a0).classList.contains('hide'); mudarAba(ok ? a0 : (chefe() ? 'ini' : 'dia')); } if (d0 && typeof window[d0.n] === 'function') setTimeout(() => { try { window[d0.n].apply(null, d0.a || []); } catch (e) {} }, 700); }
   carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCk(); carregarReuniao(); carregarPlano(); setTimeout(desenharPush, 1200); carregarCmn(); carregarMe(); carregarCart(); clearInterval(timerExtra); timerExtra = setInterval(() => { if (!document.hidden) { carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCmn(); } }, 900000);
   setTimeout(tirarSplash, 400);
-  atualizar(); clearInterval(timerPoll); timerPoll = setInterval(() => { if (!document.hidden && (aba === 'fila' || (aba === casaAba_() && !chefe() && ++TICK_AG % 2 === 0))) { atualizar(); if (S && S.cargo === 'ADMIN' && ++TICK_REDE % 3 === 0) carregarRedeFila(); } }, 5000);
+  atualizar(); clearInterval(timerPoll); timerPoll = setInterval(() => { if (!document.hidden && (aba === 'fila' || (aba === casaAba_() && !chefe() && ++TICK_AG % 2 === 0))) { atualizarAuto_(); if (S && S.cargo === 'ADMIN' && ++TICK_REDE % 3 === 0) carregarRedeFila(); } }, 5000);
 }
 // ---------- checklist ----------
 let CK = null, CK_T = null;
@@ -1471,7 +1474,7 @@ function listaTarefas(box, r, marcarT, conferir) {
     const cf = t.conf; if (cf) { const st = el('small', 'ck-cf ' + (cf.status === 'CONFERIDO' ? 'ok' : cf.status === 'REFAZER' ? 'bad' : 'esp'), cf.status === 'CONFERIDO' ? '✅ conferido por ' + cf.nome + ' ' + cf.hora : cf.status === 'REFAZER' ? '↩️ refazer (' + cf.nome + '): ' + cf.motivo : '🔎 aguardando conferência'); tx.append(st);
       if (conferir && r.podeEditar && cf.status === 'AGUARDANDO') { const bx = el('span', 'ck-cfb'), ok = el('button', 'btn sm ok', '✅ Conferido'), nv = el('button', 'btn sm', '↩️ Refazer');
         ok.addEventListener('click', (ev) => { ev.stopPropagation(); conferir(t.id, true, ''); });
-        nv.addEventListener('click', (ev) => { ev.stopPropagation(); const m = prompt('O que precisa refazer? (ela recebe um aviso)'); if (m && m.trim()) conferir(t.id, false, m.trim()); });
+        nv.addEventListener('click', async (ev) => { ev.stopPropagation(); const m = await pergunta_('O que precisa refazer? (ela recebe um aviso)'); if (m && m.trim()) conferir(t.id, false, m.trim()); });
         bx.append(ok, nv); tx.append(bx); } }
     d.addEventListener('click', () => marcarT(t.id, !t.feito)); box.append(d);
   });
@@ -1726,7 +1729,11 @@ function desenharRedeFila() {
   b.append(g, el('div', 'sub', 'Abaixo, a fila de ' + loja + ' ao vivo. Toque em outra loja para trocar.'));
   b.lastChild.style.margin = '8px 2px 0';
 }
-function atualizar() { if (!S || ocupado) return; rodar('estado', [S.token, loja], desenhar); }
+// fila: quando nada muda por um tempo, pergunta ao servidor com menos frequência (5 s → 10 s); qualquer mudança ou toque volta a 5 s
+let EST_ULT = '', EST_IGUAL = 0, EST_PULA = 0;
+function atualizar(forcar) { if (!S || ocupado) return; rodar('estado', [S.token, loja], (r) => { try { const h = JSON.stringify(Object.assign({}, r, { agora: 0 })); if (h === EST_ULT) EST_IGUAL++; else { EST_IGUAL = 0; EST_ULT = h; } } catch (e) {} desenhar(r); }); }
+function atualizarAuto_() { const pular = EST_IGUAL >= 4 ? 1 : 0; if (EST_PULA < pular) { EST_PULA++; return; } EST_PULA = 0; atualizar(); }
+document.addEventListener('pointerdown', () => { EST_IGUAL = 0; EST_PULA = 0; }, { passive: true, capture: true });
 
 // ---------- ações ----------
 // botão tocado por último: mostra "carregando" nele na hora, enquanto o servidor responde
@@ -2115,7 +2122,7 @@ $('ls').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); })
 try { const tu = $('t-user'), tl = $('t-loja'); [tu, tl].forEach((x) => { if (x) { x.style.cursor = 'pointer'; x.addEventListener('click', () => { if (S) abrirAjudaConta_(); }); } }); } catch (e) {}
 try { const bn = $('bnav'); if (bn && bn.parentNode !== document.body) document.body.appendChild(bn); } catch (e) {} // barra de baixo direto no body: fica presa no rodapé ao rolar
 try { if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) { const ai = $('a-inst'); if (ai) ai.style.display = 'none'; } } catch (e) {}
-$('b-sair').addEventListener('click', () => { if (confirm('Sair da sua conta neste aparelho?')) sair(''); });
+$('b-sair').addEventListener('click', async () => { if (await confirma_('Sair da sua conta neste aparelho?', 'Sair')) sair(''); });
 $('b-rh').addEventListener('click', abrirMeuRH);
 $('b-ajuda').addEventListener('click', abrirAjudaConta_);
 function abrirAjudaConta_() {
@@ -2493,7 +2500,7 @@ function pdeDesenhar(b) {
     const perda = Object.keys(PDE_NOME).filter((x) => x !== 'mg').map((x) => { const mx = Math.max(...r.cfg.faixas[x].map((f) => f[1])), w = x === 'mg' || x === 'on' || x === 'iri' ? r.cfg.pesos.fin / r.cfg.max.fin : x === 'pa' || x === 'tkm' ? r.cfg.pesos.ef / r.cfg.max.ef : r.cfg.pesos.ex / r.cfg.max.ex; return { x: x, p: lista.reduce((a, y) => a + (mx - y.k.pts[x]) * w, 0) / lista.length }; }).sort((a, b2) => b2.p - a.p).slice(0, 3);
     perda.forEach((p) => { const d = el('div', 'pde-ind'); d.append(el('span', '', PDE_NOME[p.x]), el('b', '', '−' + n1p(p.p) + ' pts em média')); c3.append(d); }); b.append(c3); }
   if (r.encerrado && r.admin && PDE.loja === 'TODAS') { const c4 = el('div', 'card'), pb = el('button', 'btn pri big', '📣 Divulgar premiadas de ' + mesNomePde(PDE.mes)); c4.append(el('h3', '', 'Divulgar no app'), el('div', 'sm', 'As premiadas recebem um card animado (com compartilhar) e um aviso; gerentes e ADM recebem a lista para parabenizar.'), pb);
-    pb.addEventListener('click', () => { if (!confirm('Divulgar as premiadas do PDE de ' + mesNomePde(PDE.mes) + ' para as premiadas, gerentes e ADM?')) return; pb.disabled = true; toast('Divulgando…'); rodar('pdePublicar', [S.token, PDE.mes], (x) => { toast(x.lista.length + ' premiada(s) divulgada(s) 🎉'); google.script.run.withSuccessHandler((v) => { PDEV = v; if (v) cardPde(true); }).pdeVencedoras(S.token); }, () => { pb.disabled = false; }); }); b.append(c4); }
+    pb.addEventListener('click', async () => { if (!await confirma_('Divulgar as premiadas do PDE de ' + mesNomePde(PDE.mes) + ' para as premiadas, gerentes e ADM?')) return; pb.disabled = true; toast('Divulgando…'); rodar('pdePublicar', [S.token, PDE.mes], (x) => { toast(x.lista.length + ' premiada(s) divulgada(s) 🎉'); google.script.run.withSuccessHandler((v) => { PDEV = v; if (v) cardPde(true); }).pdeVencedoras(S.token); }, () => { pb.disabled = false; }); }); b.append(c4); }
   if (PDEV && PDEV.mes === PDE.mes) { const v = el('button', 'btn big', '🏆 Ver premiadas e parabenizar'); v.addEventListener('click', cardPdeLista); b.append(v); }
   pdeRegras(b, r, true);
 }
@@ -2546,7 +2553,7 @@ function pdeRegras(b, r, resumo) {
   if (!resumo) { c.append(el('div', 'sm', 'Para participar: ' + cfg.faixas.mg[0][0] + '% da meta do mês' + (cfg.paMin ? ', PA mínimo de ' + String(cfg.paMin.toFixed(2)).replace('.', ',') : '') + ' e nenhuma advertência ativa. Pilares: Financeiro (meta geral + online + IRI) vale ' + cfg.pesos.fin + ', Eficiência (PA + ticket) vale ' + cfg.pesos.ef + ' e Expansão (foguetes + regularidade online) vale ' + cfg.pesos.ex + '. As faixas valem "a partir de".'));
     Object.keys(PDE_NOME).forEach((k) => { const d = el('div', 'pde-ind'); d.append(el('span', '', PDE_NOME[k]), el('span', 'sm', cfg.faixas[k].map((f) => (k === 'tkm' ? 'R$' + f[0] : k === 'pa' || k === 'iri' ? String(f[0]).replace('.', ',') : f[0] + '%') + '→' + f[1]).join(' · '))); c.append(d); }); }
   c.append(el('div', 'fin-lb', 'PRÊMIO (' + cfg.pagamento + ')')); cfg.premios.forEach((p, i) => { const nx = cfg.premios[i + 1]; c.append(el('div', 'sm', p[0] + (nx ? ' a ' + (nx[0] - 0.1).toString().replace('.', ',') : ' ou mais') + ' pontos → ' + rs(p[1]))); });
-  if (r.admin) { const e = el('button', 'btn sm', '✏️ Editar faixas do prêmio'); e.addEventListener('click', () => { const t = prompt('Pontos mínimos = valor, separados por ponto e vírgula:', cfg.premios.map((p) => p[0] + '=' + p[1]).join('; ')); if (t == null) return; const ps = t.split(';').map((x) => x.split('=').map((y) => +String(y).trim().replace(',', '.'))).filter((x) => x.length === 2); rodar('pdeSalvarPremios', [S.token, ps], (c2) => { r.cfg = c2; toast('Faixas salvas'); pdeDesenhar(b.closest('.dbody') || b); }); }); c.append(e); }
+  if (r.admin) { const e = el('button', 'btn sm', '✏️ Editar faixas do prêmio'); e.addEventListener('click', async () => { const t = await pergunta_('Pontos mínimos = valor, separados por ponto e vírgula:', cfg.premios.map((p) => p[0] + '=' + p[1]).join('; ')); if (t == null) return; const ps = t.split(';').map((x) => x.split('=').map((y) => +String(y).trim().replace(',', '.'))).filter((x) => x.length === 2); rodar('pdeSalvarPremios', [S.token, ps], (c2) => { r.cfg = c2; toast('Faixas salvas'); pdeDesenhar(b.closest('.dbody') || b); }); }); c.append(e); }
   b.append(c);
 }
 function abrirCashback() {
@@ -2680,10 +2687,10 @@ function abrirContrato(rh) {
       desenharChips();
     }
     desenharSig();
-    env.addEventListener('click', () => {
+    env.addEventListener('click', async () => {
       if (!C.b64) { toast('Escolha o PDF.'); return; }
       const resumo = C.sig.map((x) => '• ' + x.papel + ': ' + x.nome + ' (' + x.email + ')' + (x.selfie ? ' — com selfie' : '') + ' — ' + C.pos.filter((p) => p.s === C.sig.indexOf(x)).length + ' assinatura(s)').join('\n');
-      if (!confirm('Enviar "' + (nm.value || 'documento') + '" pela ZapSign da ' + conta.value + '?\n\n' + resumo + '\n\nCada pessoa recebe o link por e-mail.')) return;
+      if (!await confirma_('Enviar "' + (nm.value || 'documento') + '" pela ZapSign da ' + conta.value + '?\n\n' + resumo + '\n\nCada pessoa recebe o link por e-mail.')) return;
       env.disabled = true; env.textContent = 'Enviando…';
       google.script.run.withSuccessHandler((r) => {
         env.textContent = 'Enviado ✅'; const e = C.sig.find((x) => x.papel === 'Empresa'); if (e) google.script.run.zsSalvarEmpresa(S.token, conta.value, e);
@@ -3178,7 +3185,7 @@ function abrirReposicao(desdeUlt, lojaIni) {
       if (r.chefe && pend.length) { const be = el('button', 'btn', '➡️ Passar o que falta para a estoquista'); be.style.cssText = 'margin-top:8px;margin-right:6px'; be.addEventListener('click', () => { be.disabled = true; google.script.run.withSuccessHandler((q) => { be.disabled = false; toast('Lista enviada para ' + q.para + ' (' + q.pendentes + ' peças) ✅'); }).withFailureHandler((e) => { be.disabled = false; toast((e && e.message) || 'erro'); }).reposicaoRedirecionar(S.token, sl.value, ''); }); res.append(be); }
       // gerente/ADMIN: a lista fica com a responsável da escala (recebe no celular); aqui ela fica escondida, com opção de abrir se precisar
       let alvo = res; if (r.chefe && !desdeUlt && r.lista.length) { const dl = el('details', 'card'); dl.style.marginTop = '8px'; dl.open = !!LISTA_REPO_ABERTA; dl.addEventListener('toggle', () => { LISTA_REPO_ABERTA = dl.open; }); dl.append(el('summary', '', '📋 Ver a lista de peças (' + r.pendentes + ' pendentes)'), el('div', 'sub', 'A responsável da escala recebe esta lista no celular, no horário dela. Abra só se precisar acompanhar ou marcar por ela.')); res.append(dl); alvo = dl; }
-      if (pend.length > 1) { const all = el('button', 'btn pri', '✓ Marcar todas como repostas (' + r.pendentes + ')'); all.style.marginTop = '8px'; all.addEventListener('click', () => { if (confirm('Marcar as ' + r.pendentes + ' peças como repostas?')) marcar([].concat(...pend.map((x) => x.linhas)), 'FEITO'); }); alvo.append(all); }
+      if (pend.length > 1) { const all = el('button', 'btn pri', '✓ Marcar todas como repostas (' + r.pendentes + ')'); all.style.marginTop = '8px'; all.addEventListener('click', async () => { if (await confirma_('Marcar as ' + r.pendentes + ' peças como repostas?')) marcar([].concat(...pend.map((x) => x.linhas)), 'FEITO'); }); alvo.append(all); }
       r.lista.forEach((x) => {
         const c = el('div', 'card'); c.style.cssText = 'margin-top:8px;padding:10px 12px;' + (x.status === 'FEITO' ? 'background:#eef7f0;border-left:4px solid #1e7a46;' : x.status === 'SEM' ? 'border-left:4px solid #c0392b;' : '');
         const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start';
@@ -3234,7 +3241,7 @@ function abrirEntradas(ref) {
         Object.keys(m.cores).forEach((cor) => { const ln = el('div'); ln.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px'; ln.append(el('span', 'sm', cor));
           Object.keys(m.cores[cor]).forEach((t) => { const q = m.cores[cor][t], k = chave(m, cor, t), mk = M[k], ok = mk && mk.rec != null, dv = ok && +mk.rec !== q;
             const ch = el(modoConf ? 'button' : 'span', 'sm', t + ' · ' + q + (dv ? ' → ' + mk.rec : '') + (ok && !dv ? ' ✓' : '')); ch.style.cssText = 'padding:' + (modoConf ? '6px 10px' : '2px 8px') + ';border-radius:12px;border:0;font-weight:700;background:' + (dv ? '#fdecea;color:#a3271b' : ok ? '#e8f4ec;color:#1e5b38' : '#efebf5');
-            if (modoConf) ch.addEventListener('click', () => { if (!ok) M[k] = { rec: q }; else { const v = prompt('Quantas peças de ' + m.nome + ' ' + cor + ' ' + t + ' chegaram? (lançado: ' + q + ')', String(mk.rec)); if (v === null) return; const n = parseInt(v, 10); if (isNaN(n) || n < 0) { toast('Digite um número.'); return; } const o = n !== q ? prompt('Observação da divergência (opcional): ex. veio cor trocada, peça com defeito', mk.obs || '') : ''; M[k] = { rec: n, obs: o || '' }; } salvarDepois(); desenhar(); });
+            if (modoConf) ch.addEventListener('click', async () => { if (!ok) M[k] = { rec: q }; else { const v = await pergunta_('Quantas peças de ' + m.nome + ' ' + cor + ' ' + t + ' chegaram? (lançado: ' + q + ')', String(mk.rec)); if (v === null) return; const n = parseInt(v, 10); if (isNaN(n) || n < 0) { toast('Digite um número.'); return; } const o = n !== q ? await pergunta_('Observação da divergência (opcional): ex. veio cor trocada, peça com defeito', mk.obs || '') : ''; M[k] = { rec: n, obs: o || '' }; } salvarDepois(); desenhar(); });
             ln.append(ch); });
           c.append(ln); });
         if (modoConf) { const all = el('button', 'btn sm', '✓ Modelo inteiro chegou certo'); all.style.marginTop = '6px'; all.addEventListener('click', () => { Object.keys(m.cores).forEach((cor) => Object.keys(m.cores[cor]).forEach((t) => { const k = chave(m, cor, t); if (!M[k] || M[k].rec == null) M[k] = { rec: m.cores[cor][t] }; })); salvarDepois(); desenhar(); }); c.append(all); }
@@ -3295,7 +3302,7 @@ function desenharPd_(b, foco) {
       const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start'; h.append(el('b', '', (x.nome || 'Ref ' + x.ref) + (x.cor ? ' · ' + x.cor : '') + (x.tam ? ' · ' + x.tam : '')), el('b', '', 'até ' + x.desconto + '%')); c.append(h);
       c.append(el('div', 'sub', 'Ref ' + x.ref + ' · ' + (x.lojas === 'TODAS' ? 'todas as lojas' : x.lojas.replace(/,/g, ', ')) + ' · ' + (x.fim ? 'de ' + dmPd_(x.inicio) + ' até ' + dmPd_(x.fim) : 'desde ' + dmPd_(x.inicio) + ', sem data para acabar') + ' · ' + x.statusTxt));
       if (x.obs) c.append(el('div', 'sub', '📝 ' + x.obs));
-      if (r.adm && x.status === 'ativa') { const e = el('button', 'btn', 'Encerrar promoção'); e.style.cssText = 'width:100%;margin-top:8px'; e.addEventListener('click', () => { if (!confirm('Encerrar a promoção de ' + (x.nome || x.ref) + '? A partir de hoje o desconto nessa peça volta a ser conferido.')) return; rodar('pdEncerrar', [S.token, x.id], (rr) => { PD.r = rr; toast('Promoção encerrada'); desenharPd_(b); }); }); c.append(e); }
+      if (r.adm && x.status === 'ativa') { const e = el('button', 'btn', 'Encerrar promoção'); e.style.cssText = 'width:100%;margin-top:8px'; e.addEventListener('click', async () => { if (!await confirma_('Encerrar a promoção de ' + (x.nome || x.ref) + '? A partir de hoje o desconto nessa peça volta a ser conferido.')) return; rodar('pdEncerrar', [S.token, x.id], (rr) => { PD.r = rr; toast('Promoção encerrada'); desenharPd_(b); }); }); c.append(e); }
       lista.append(c); });
   } else {
     if (!r.defeitos.length) lista.append(el('div', 'sub', 'Nenhuma peça com defeito registrada.'));
@@ -3308,7 +3315,7 @@ function desenharPd_(b, foco) {
         const ob = el('input'); ob.placeholder = 'Observação (opcional)'; ob.style.cssText = 'flex:1;min-width:0'; ln.append(inp, ob); c.append(ln);
         const bt = el('div'); bt.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px'; const ap = el('button', 'btn pri', '✅ Aprovar'), rc = el('button', 'btn', '❌ Recusar');
         ap.addEventListener('click', () => { const v = Number(inp.value); if (!(v > 0 && v <= 90)) { toast('Defina o desconto (1 a 90%).'); inp.focus(); return; } ap.disabled = true; rodar('pdDefeitoDecidir', [S.token, x.id, true, v, ob.value], (rr) => { PD.r = rr; toast('Aprovada com ' + v + '% ✓'); desenharPd_(b); try { carregarPendencias(); } catch (e) {} }, () => { ap.disabled = false; }); });
-        rc.addEventListener('click', () => { if (!confirm('Recusar o desconto dessa peça?')) return; rodar('pdDefeitoDecidir', [S.token, x.id, false, 0, ob.value], (rr) => { PD.r = rr; toast('Recusada'); desenharPd_(b); try { carregarPendencias(); } catch (e) {} }); });
+        rc.addEventListener('click', async () => { if (!await confirma_('Recusar o desconto dessa peça?')) return; rodar('pdDefeitoDecidir', [S.token, x.id, false, 0, ob.value], (rr) => { PD.r = rr; toast('Recusada'); desenharPd_(b); try { carregarPendencias(); } catch (e) {} }); });
         bt.append(ap, rc); c.append(bt); }
       lista.append(c); });
   }
@@ -3435,7 +3442,7 @@ function verLook_(b, x) {
   const im = el('img'); im.src = x.foto; im.referrerPolicy = 'no-referrer'; im.alt = x.nome; im.style.cssText = 'width:100%;max-height:380px;object-fit:cover;border-radius:14px;margin:8px 0'; b.append(im, el('h2', '', x.nome), el('div', 'sub', 'por ' + x.quem + ' em ' + x.quando + (x.envios ? ' · enviado ' + x.envios + 'x' : '')));
   x.pecas.forEach((p) => { const c = el('div', 'card'); c.style.cssText = 'margin:6px 0;padding:10px 12px'; const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px'; h.append(el('b', '', p.nome), el('b', '', brl_(p.preco))); c.append(h, el('div', 'sub', 'Ref ' + p.ref + (p.cor ? ' · ' + p.cor : '') + (p.tams ? ' · tamanhos: ' + p.tams : ''))); b.append(c); });
   const en = el('button', 'btn pri', '💬 Enviar para uma cliente'); en.style.cssText = 'width:100%;margin-top:8px'; en.addEventListener('click', () => enviarLook_(b, x)); b.append(en);
-  if (x.meu || S.cargo === 'ADMIN' || S.cargo === 'GERENTE') { const ap = el('button', 'btn', '🗑️ Apagar look'); ap.style.cssText = 'width:100%;margin-top:8px'; ap.addEventListener('click', () => { if (!confirm('Apagar o look "' + x.nome + '"?')) return; rodar('lookApagar', [S.token, x.id], () => { toast('Look apagado'); galeriaLooks_(b); }); }); b.append(ap); }
+  if (x.meu || S.cargo === 'ADMIN' || S.cargo === 'GERENTE') { const ap = el('button', 'btn', '🗑️ Apagar look'); ap.style.cssText = 'width:100%;margin-top:8px'; ap.addEventListener('click', async () => { if (!await confirma_('Apagar o look "' + x.nome + '"?')) return; rodar('lookApagar', [S.token, x.id], () => { toast('Look apagado'); galeriaLooks_(b); }); }); b.append(ap); }
 }
 function montarLook_(b) {
   const st = { foto: '', pecas: [], tags: [] }; b.replaceChildren(); const vt = el('button', 'btn', '‹ Looks'); vt.addEventListener('click', () => galeriaLooks_(b)); b.append(vt, el('h2', '', '👗 Novo look'));
@@ -4420,7 +4427,7 @@ function pvPecasUI(b) {
     c.append(g); if (ed) { const cx = el('button', 'btn big', 'Cancelar alteração'); cx.addEventListener('click', () => { const p0 = PVD.editP; PVD.itens = []; PVD.cliente = null; PVD.usarCash = null; PVD.editId = ''; PVD.editP = null; pvCaixaUI(b, p0); }); c.append(cx); } car.append(c); try { pvCombina(car, PVD.loja, PVD.itens); } catch (e) {} };
   const escolherTam = (m) => { const cores = Object.keys(m.cores); let cor = cores[0]; const c = el('div', 'card'), ch = el('div', 'pv-chips'), tz = el('div', 'pv-chips'); c.append(el('b', '', m.nome), el('div', 'sub', 'ref ' + m.ref + ' · ' + rs(m.preco)), el('div', 'pv-lb2', 'Cor'), ch, el('div', 'pv-lb2', 'Tamanho'), tz);
     const des = () => { ch.replaceChildren(); cores.forEach((k) => { const bt = el('button', 'chip' + (k === cor ? ' on' : ''), k); bt.addEventListener('click', () => { cor = k; des(); }); ch.append(bt); });
-      tz.replaceChildren(); Object.keys(m.cores[cor]).forEach((t) => { const q = m.cores[cor][t], bt = el('button', 'chip' + (q > 0 ? '' : ' off'), t + ' · ' + q); bt.addEventListener('click', () => { if (q <= 0 && !confirm('Sem saldo no sistema. Colocar mesmo assim?')) return;
+      tz.replaceChildren(); Object.keys(m.cores[cor]).forEach((t) => { const q = m.cores[cor][t], bt = el('button', 'chip' + (q > 0 ? '' : ' off'), t + ' · ' + q); bt.addEventListener('click', async () => { if (q <= 0 && !await confirma_('Sem saldo no sistema. Colocar mesmo assim?')) return;
         const ex = PVD.itens.find((i) => i.ref === m.ref && i.cor === cor && i.tam === t); if (ex) ex.qt++; else PVD.itens.push({ ref: m.ref, nome: m.nome, cor: cor, tam: t, preco: m.preco, qt: 1 }); toast('✓ ' + m.nome + ' · ' + cor + ' · ' + t); res.replaceChildren(); inp.value = ''; desCar(); }); tz.append(bt); }); };
     des(); res.replaceChildren(c); };
   const buscar = () => { const t = inp.value.trim(); if (!t) return; res.replaceChildren(el('div', 'sub', 'Buscando…'));
@@ -4496,7 +4503,7 @@ function pvPixUI(p, b) {
   const ta = el('textarea'); ta.readOnly = true; ta.rows = 3; ta.value = cod; ta.style.cssText = 'width:100%;box-sizing:border-box;font:12px monospace;border:1px solid var(--line);border-radius:10px;padding:8px;resize:none';
   const cp = el('button', 'btn pri big', '📋 Copiar o código Pix'), wa = el('button', 'btn big', '📲 Enviar o código no WhatsApp da cliente'), x = el('button', 'btn sm', 'Fechar'); x.style.cssText = 'margin:4px auto 0;border:0;background:none;color:var(--muted)';
   cp.addEventListener('click', () => { try { navigator.clipboard.writeText(cod).then(() => toast('Código copiado ✓')); } catch (e) { ta.select(); document.execCommand('copy'); toast('Código copiado ✓'); } });
-  wa.addEventListener('click', () => { let fone = String(p.fone || '').replace(/\D/g, ''); if (fone.length < 10) { const n = prompt('Celular da cliente com DDD:', ''); if (n == null) return; fone = String(n).replace(/\D/g, ''); if (fone.length < 10) { toast('Celular inválido.'); return; } p.fone = fone; }
+  wa.addEventListener('click', async () => { let fone = String(p.fone || '').replace(/\D/g, ''); if (fone.length < 10) { const n = await pergunta_('Celular da cliente com DDD:', ''); if (n == null) return; fone = String(n).replace(/\D/g, ''); if (fone.length < 10) { toast('Celular inválido.'); return; } p.fone = fone; }
     // só o código na mensagem: a cliente copia a mensagem inteira e cola no banco
     abrirWhats(fone, cod); });
   x.addEventListener('click', () => f.remove()); f.addEventListener('click', (ev) => { if (ev.target === f) f.remove(); });
@@ -4509,8 +4516,8 @@ function pvPixUI(p, b) {
 function pvEnviarLink(b, p, bt) {
   let fone = String(p.fone || '').replace(/\D/g, '');
   // sem celular na pré-venda: com CPF, o servidor puxa do cadastro do USE; só pergunta se o cadastro também não tiver
-  const pedir = () => { const f = prompt('Celular da cliente com DDD (o link vai direto para o WhatsApp dela):', ''); if (f == null) return false; const n = String(f).replace(/\D/g, ''); if (n.length < 10 || n.length > 13) { toast('Celular inválido: coloque o DDD e o número.'); return false; } p.fone = fone = n; return true; };
-  if (fone.length < 10 && !p.cpf && !pedir()) return;
+  const pedir = async () => { const f = await pergunta_('Celular da cliente com DDD (o link vai direto para o WhatsApp dela):', '', 'tel'); if (f == null) return false; const n = String(f).replace(/\D/g, ''); if (n.length < 10 || n.length > 13) { toast('Celular inválido: coloque o DDD e o número.'); return false; } p.fone = fone = n; return true; };
+  if (fone.length < 10 && !p.cpf) { pedir().then((ok) => { if (ok) pvEnviarLink(b, p, bt); }); return; }
   if (p.acr) { escolher('Link de pagamento · ' + p.num, 'Black: no parcelado (' + p.acr.min + 'x a ' + (p.acr.maxLink || p.acr.max) + 'x) a cliente paga +' + p.acr.pct + '%. Combine com ela antes de mandar.', [['À vista · ' + rs(p.total) + ' (Pix, débito ou crédito 1x)', 'pri', () => { fechar(); pvGerarLink_(b, p, bt, fone, false); }], ['Parcelado até ' + (p.acr.maxLink || p.acr.max) + 'x · ' + rs(pvTotAcr_(p)) + ' (+' + p.acr.pct + '%)', '', () => { fechar(); pvGerarLink_(b, p, bt, fone, true); }]]); return; }
   pvGerarLink_(b, p, bt, fone, false);
 }
@@ -4524,7 +4531,7 @@ function pvGerarLink_(b, p, bt, fone, parcelado) {
     if (fone.length >= 10) { abrirWhats(fone, tx); return; }
     if (navigator.share) { navigator.share({ text: tx }).catch(() => {}); return; }
     try { navigator.clipboard.writeText(tx); toast('Link copiado: cole no WhatsApp da cliente.'); } catch (e) { escolher('Link de pagamento', r.url, []); }
-  }, (m) => { bt.disabled = false; bt.textContent = t0; if (/SEM_CELULAR/.test(String(m)) && pedir()) pvEnviarLink(b, p, bt); });
+  }, (m) => { bt.disabled = false; bt.textContent = t0; if (/SEM_CELULAR/.test(String(m))) pedir().then((ok) => { if (ok) pvEnviarLink(b, p, bt); }); });
 }
 function pvTagsUI(b) {
   rodar('pvTagsCfg', [S.token, null], (r) => { b.replaceChildren(); const c = el('div', 'card'); c.append(el('b', '', '⚙️ InfiniteTag de cada loja'), el('div', 'sub', 'O @ da conta InfinitePay de cada CNPJ (sem o $). O link de pagamento cai na conta da loja da pré-venda.')); const ins = {};
@@ -5007,7 +5014,7 @@ function navNovo_() {
 function abrirPerfilConfig_() {
   const op = [['📷 Trocar minha foto', '', () => { fechar(); $('t-foto').click(); }], ['🎨 Aparência', '', () => { fechar(); abrirAparencia(); }]];
   if (S && (S.cargo === 'ADMIN' || S.cargo === 'GERENTE')) op.push(['🧑‍💼 Meu avatar e recados', '', () => { fechar(); abrirMeuAvatar(); }]);
-  op.push(['🔑 Trocar minha senha', '', () => { fechar(); trocarSenhaUI('', false); }], ['😊 Entrar com ' + bioNome(), '', () => { fechar(); bioConfig(); }], ['🔔 Notificações', '', () => { fechar(); verNotificacoes(); }], ['❓ Ajuda, tour e guia', '', () => { fechar(); abrirAjudaConta_(); }], ['🚪 Sair', '', () => { fechar(); if (confirm('Sair da sua conta neste aparelho?')) sair(''); }]);
+  op.push(['🔑 Trocar minha senha', '', () => { fechar(); trocarSenhaUI('', false); }], ['😊 Entrar com ' + bioNome(), '', () => { fechar(); bioConfig(); }], ['🔔 Notificações', '', () => { fechar(); verNotificacoes(); }], ['❓ Ajuda, tour e guia', '', () => { fechar(); abrirAjudaConta_(); }], ['🚪 Sair', '', async () => { fechar(); if (await confirma_('Sair da sua conta neste aparelho?', 'Sair')) sair(''); }]);
   escolher(primeiroNome(S.nome), S.cargo === 'ADMIN' ? 'Administração · todas as lojas' : cargoTxt(S.cargo) + (S.lojas && S.lojas[0] ? ' · ' + S.lojas.join(', ') : ''), op);
 }
 // 🧭 aviso único: "o app mudou de lugar"
@@ -5207,6 +5214,16 @@ function telaEu_(v) {
     if (typeof casaAba_ === 'function' && (aba !== casaAba_() || document.body.classList.contains('ini-res'))) { try { if (novoNav_()) abrirHub('casa'); else mudarAba(casaAba_()); } catch (e) {} armar(); return; }
     if (Date.now() - sair < 2500) { history.back(); return; } sair = Date.now(); toast('Toque em voltar de novo para sair do app'); armar(); });
 })();
+// 💬 janelas do app no lugar das caixinhas do navegador (prompt/confirm): maiores, bonitas e não travam o iPhone
+function dlg_(texto, padrao, campo, botao, tipo) {
+  return new Promise((res) => { const bg = el('div', 'dlg-bg'), bx = el('div', 'dlg'); bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); const p = el('p', '', texto); p.style.whiteSpace = 'pre-line'; bx.append(p);
+    let inp = null; if (campo) { inp = el('input'); inp.value = padrao == null ? '' : String(padrao); if (tipo === 'tel') { inp.type = 'tel'; inp.inputMode = 'tel'; } else if (/quantas|horas|n[úu]mero/i.test(texto)) inp.inputMode = 'decimal'; bx.append(inp); }
+    const ac = el('div', 'dlg-ac'), nao = el('button', 'btn big', 'Cancelar'), sim = el('button', 'btn pri big', botao || 'OK'); nao.type = sim.type = 'button'; ac.append(nao, sim); bx.append(ac); bg.append(bx); document.body.append(bg);
+    const fim = (v) => { bg.remove(); res(v); }; nao.addEventListener('click', () => fim(campo ? null : false)); sim.addEventListener('click', () => fim(campo ? inp.value : true)); bg.addEventListener('click', (e) => { if (e.target === bg) fim(campo ? null : false); });
+    if (inp) { inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sim.click(); } }); setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 60); } });
+}
+const pergunta_ = (texto, padrao, tipo) => dlg_(texto, padrao, true, 'OK', tipo);
+const confirma_ = (texto, botao) => dlg_(texto, '', false, botao || 'Confirmar');
 // 🔎 busca: tela, cliente ou peça
 function buscaGeral_(q) {
   q = String(q || '').trim(); if (!q) return; const H = hubsDoCargo_(), n = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), nq = n(q);
@@ -5260,7 +5277,7 @@ function abrirSacolas() {
       r.lojas.forEach((e) => { const c = el('div', 'card'); c.append(el('h3', '', (e.alerta ? '⚠️ ' : '🛍️ ') + e.loja));
         if (e.erro) c.append(el('div', 'aviso-meta', e.erro)); else if (e.semContagem) c.append(el('div', 'sub', 'Ainda sem contagem. Conte as sacolas e lance abaixo para começar.'));
         else { const kp = el('div', 'cli-kp'); [[String(e.saldo), 'no estoque (estimado)'], [e.dura != null ? e.dura + ' dias' : '—', 'devem durar'], [String(e.porDia).replace('.', ','), 'por dia']].forEach(([v, t]) => { const d = el('div'); d.append(el('b', '', v), el('span', '', t)); kp.append(d); }); c.append(kp, el('div', 'sub', 'Contagem de ' + isoBR(e.contadaEm) + ': ' + e.contagem + (e.chegou ? ' · chegaram ' + e.chegou : '') + ' · usadas ~' + e.usadas + (e.vendido ? ' (vendeu ' + rs(e.vendido) + ')' : ''))); }
-        const g = el('div', 'ap-g'); g.style.gridTemplateColumns = '1fr 1fr'; [['contagem', '🔢 Contei agora'], ['chegou', '📦 Chegaram']].forEach(([t, nm]) => { const x = el('button', 'btn', nm); x.type = 'button'; x.addEventListener('click', () => { const q = prompt(t === 'contagem' ? 'Quantas sacolas tem agora na ' + e.loja + '?' : 'Quantas sacolas chegaram na ' + e.loja + '?'); if (q == null || !String(q).trim()) return; rodar('sacolasLancar', [S.token, e.loja, t, String(q).replace(/\D/g, '')], () => { toast('Lançado ✓'); carrega(); }); }); g.append(x); }); c.append(g); b.append(c); });
+        const g = el('div', 'ap-g'); g.style.gridTemplateColumns = '1fr 1fr'; [['contagem', '🔢 Contei agora'], ['chegou', '📦 Chegaram']].forEach(([t, nm]) => { const x = el('button', 'btn', nm); x.type = 'button'; x.addEventListener('click', async () => { const q = await pergunta_(t === 'contagem' ? 'Quantas sacolas tem agora na ' + e.loja + '?' : 'Quantas sacolas chegaram na ' + e.loja + '?'); if (q == null || !String(q).trim()) return; rodar('sacolasLancar', [S.token, e.loja, t, String(q).replace(/\D/g, '')], () => { toast('Lançado ✓'); carrega(); }); }); g.append(x); }); c.append(g); b.append(c); });
     }, (e) => b.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + ((e && e.message) || e)))); }; carrega(); });
 }
 // 👗 pré-venda: "combina com" (quem levou estas peças também levou…)
@@ -5920,7 +5937,7 @@ function desenharRHAdm(r) {
   if (RH_SEL) { // pasta do Drive da funcionária
     const pb = el('div', 'sub'); pb.style.cssText = 'margin-top:6px;padding:8px 10px;border-radius:10px;background:' + (r.pasta ? 'var(--accentbg)' : '#fff4ec');
     pb.append(document.createTextNode(r.pasta ? '📂 Pasta no Drive: ' + r.pasta.nome + ' ' : '⚠️ Esta funcionária ainda não tem pasta do Drive vinculada. '));
-    const tr = el('a', '', r.pasta ? 'trocar' : 'vincular pasta'); tr.href = '#'; tr.addEventListener('click', (ev) => { ev.preventDefault(); const lk = prompt('Cole o link da pasta dela no Google Drive:'); if (lk) rodar('rhVincularPasta', [S.token, RH_SEL, lk], (r2) => { toast('Pasta vinculada 📂'); desenharRHAdm(r2); }); }); pb.append(tr); card.append(pb);
+    const tr = el('a', '', r.pasta ? 'trocar' : 'vincular pasta'); tr.href = '#'; tr.addEventListener('click', async (ev) => { ev.preventDefault(); const lk = await pergunta_('Cole o link da pasta dela no Google Drive:'); if (lk) rodar('rhVincularPasta', [S.token, RH_SEL, lk], (r2) => { toast('Pasta vinculada 📂'); desenharRHAdm(r2); }); }); pb.append(tr); card.append(pb);
   }
   card.append(lin('Tipo', tp), lin('Mês de referência', mes), lin('Descrição', ti), lin('Arquivo (PDF ou foto, até 10 MB — pode escolher vários)', fi));
   env.style.marginTop = '10px'; card.append(env, el('div', 'sub', 'O arquivo vai para a pasta dela no Drive (na subpasta do tipo, ex.: HOLERITE, PONTO). Ela recebe um aviso no celular e vê em 📁 Meu RH. Você acompanha aqui quando ela abriu.'));
@@ -6713,7 +6730,7 @@ function desenharBH(r) {
     h.append(nm, sd); c.append(h);
     { const hs = p.horario || [], DSn = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], sa = [...new Set(hs.map((x) => x.saida))], ger = hs.some((x) => x.fonte === 'gerente');
       const lh = el('div', 'sub bh-hor', hs.length ? '🕘 Saída ' + (sa.length === 1 ? 'às ' + sa[0] : hs.slice().sort((a, b) => a.dow - b.dow).map((x) => DSn[x.dow] + ' ' + x.saida).join(' · ')) + (ger ? ' (definido pela gerente)' : ' (do espelho de ponto)') + ' · aviso para sair da fila 15 min antes' : '🕘 Horário de saída ainda não cadastrado — sem aviso para sair da fila');
-      const eb = el('button', 'btn sm', hs.length ? 'Alterar saída' : 'Definir saída'); eb.style.marginLeft = '6px'; eb.addEventListener('click', () => { const v = prompt('Horário de saída de ' + p.nome + ' (ex.: 22:00). Deixe vazio para usar o do espelho de ponto.', ger ? sa[0] : ''); if (v === null) return; rodar('salvarSaida', [S.token, p.usuario, v.trim()], () => { toast('Horário de saída salvo'); rodar('bhLista', [S.token, BH.loja], desenharBH); }); });
+      const eb = el('button', 'btn sm', hs.length ? 'Alterar saída' : 'Definir saída'); eb.style.marginLeft = '6px'; eb.addEventListener('click', async () => { const v = await pergunta_('Horário de saída de ' + p.nome + ' (ex.: 22:00). Deixe vazio para usar o do espelho de ponto.', ger ? sa[0] : ''); if (v === null) return; rodar('salvarSaida', [S.token, p.usuario, v.trim()], () => { toast('Horário de saída salvo'); rodar('bhLista', [S.token, BH.loja], desenharBH); }); });
       lh.append(eb); c.append(lh); }
     // evolução do saldo (do mais antigo ao atual)
     const pts = p.hist.slice().reverse().map((x) => x.saldo).filter((x) => x != null);
@@ -6724,7 +6741,7 @@ function desenharBH(r) {
     if (r.admin) { const bs = el('button', 'btn sm', '📝 Saldo do DPATEC'); bs.addEventListener('click', () => formBH(p, 'SALDO')); ops.append(bs); }
     const bv = el('button', 'btn sm', (BH.aberto[p.usuario] ? 'Esconder' : 'Ver') + ' histórico (' + p.hist.length + ')'); bv.addEventListener('click', () => { BH.aberto[p.usuario] = !BH.aberto[p.usuario]; desenharBH(BH.r); }); if (p.hist.length) ops.append(bv); c.append(ops);
     if (BH.aberto[p.usuario]) { const l = el('div', 'bh-hist'); p.hist.forEach((x) => { const ln = el('div', 'bh-ln'), t = BH_TIPO[x.tipo] || ['•', x.tipo]; ln.append(el('span', 'd', isoBR(x.data).slice(0, 5)), el('span', 'tx', t[0] + ' ' + t[1] + (x.tipo === 'SALDO' ? ' ' + hm(x.min) : ' ' + hm(Math.abs(x.min))) + (x.obs ? ' · ' + x.obs : '') + ' · ' + x.porNome), el('b', 'sd', hm(x.saldo)));
-      if (r.admin || (x.meu && x.tipo !== 'SALDO')) { const a = el('button', 'xb', '×'); a.title = 'Apagar'; a.addEventListener('click', () => { if (confirm('Apagar este lançamento?')) rodar('bhApagar', [S.token, x.id, BH.loja], (rr) => { desenharBH(rr); toast('Lançamento apagado'); }); }); ln.append(a); } l.append(ln); }); c.append(l); }
+      if (r.admin || (x.meu && x.tipo !== 'SALDO')) { const a = el('button', 'xb', '×'); a.title = 'Apagar'; a.addEventListener('click', async () => { if (await confirma_('Apagar este lançamento?')) rodar('bhApagar', [S.token, x.id, BH.loja], (rr) => { desenharBH(rr); toast('Lançamento apagado'); }); }); ln.append(a); } l.append(ln); }); c.append(l); }
     b.append(c);
   });
 }
@@ -6782,8 +6799,8 @@ function formBHSaldo(p, tipo) {
   const mot = el('select'); (tipo === 'COMP' ? ['Folga (dia inteiro)', 'Saída antecipada', 'Entrada mais tarde', 'Intervalo maior', 'Outro'] : tipo === 'CRED' ? ['Hora extra', 'Evento / inventário', 'Domingo / feriado', 'Outro'] : ['Fechamento do mês no DPATEC']).forEach((x) => mot.append(new Option(x, x)));
   const obs = el('input'); obs.placeholder = 'observação (opcional)'; obs.maxLength = 80;
   const vai = el('button', 'btn pri', 'Salvar'), nao = el('button', 'btn', 'Cancelar');
-  vai.addEventListener('click', () => { const m = lerHoras(hr.value); if (m == null || (tipo !== 'SALDO' && m <= 0)) { toast('Informe as horas (ex.: 2:00, 1h30 ou 1,5)'); return; }
-    if (tipo === 'COMP' && p.saldo != null && m > p.saldo && !confirm('A compensação (' + hm(m) + ') é maior que o saldo (' + hm(p.saldo) + '). O que passar vai ser descontado na folha. Salvar mesmo assim?')) return;
+  vai.addEventListener('click', async () => { const m = lerHoras(hr.value); if (m == null || (tipo !== 'SALDO' && m <= 0)) { toast('Informe as horas (ex.: 2:00, 1h30 ou 1,5)'); return; }
+    if (tipo === 'COMP' && p.saldo != null && m > p.saldo && !await confirma_('A compensação (' + hm(m) + ') é maior que o saldo (' + hm(p.saldo) + '). O que passar vai ser descontado na folha. Salvar mesmo assim?')) return;
     vai.disabled = true; rodar('bhSalvar', [S.token, { usuario: p.usuario, data: dt.value, tipo: tipo, minutos: m, obs: (mot.value + (obs.value.trim() ? ' — ' + obs.value.trim() : '')), lojaVer: BH.loja }], (rr) => { escolherFechar(); desenharBH(rr); toast(t[0] + ' ' + t[1] + ' de ' + p.nome + ' salva'); }, () => { vai.disabled = false; }); });
   nao.addEventListener('click', escolherFechar);
   const lab = (x, i) => { const l = el('label', 'sub', x); l.style.cssText = 'display:block;margin-top:8px'; l.append(i); return l; };
@@ -6802,7 +6819,7 @@ function desenharTarefasEd(r) {
   const b = $('gt-lista'); b.replaceChildren(); const ts = r.todasTarefas || [], hoje = {}; (r.tarefas || []).forEach((t) => { hoje[t.id] = t; });
   if (!ts.length) { b.append(el('div', 'vazio', 'Nenhuma tarefa ainda. Toque em "+ Nova tarefa".')); return; }
   ts.forEach((t) => { const d = el('div', 'pess eq'), x = el('div'), h = hoje[t.id]; x.append(el('b', '', t.texto), el('span', '', quandoTar(t) + ' · ' + (TURNO_TXT[t.turno] || '') + ' · ' + (t.respNome ? '👤 ' + primeiroNome(t.respNome) : '👥 qualquer pessoa') + (h ? (h.feito ? ' · ✅ feita hoje ' + h.feito.hora : ' · ⏳ hoje') : '')));
-    const ops = el('div', 'ops'), e = el('button', 'btn sm', 'Editar'), a = el('button', 'btn sm', 'Apagar'); e.addEventListener('click', () => formTarefa(t)); a.addEventListener('click', () => { if (confirm('Apagar a tarefa "' + t.texto + '"?')) rodar('apagarTarefa', [S.token, $('g-loja').value, t.id], (r2) => { desenharCkEd(r2); toast('Tarefa apagada'); }); }); ops.append(e, a); d.append(x, ops); b.append(d); });
+    const ops = el('div', 'ops'), e = el('button', 'btn sm', 'Editar'), a = el('button', 'btn sm', 'Apagar'); e.addEventListener('click', () => formTarefa(t)); a.addEventListener('click', async () => { if (await confirma_('Apagar a tarefa "' + t.texto + '"?')) rodar('apagarTarefa', [S.token, $('g-loja').value, t.id], (r2) => { desenharCkEd(r2); toast('Tarefa apagada'); }); }); ops.append(e, a); d.append(x, ops); b.append(d); });
 }
 function formTarefa(t) {
   const lj = $('g-loja').value; if (!lj || lj === 'TODAS') { toast('Escolha a loja no topo da Gestão.'); return; }
@@ -7509,7 +7526,7 @@ function desenharDistrib(r) {
   const h = el('h2'); h.append(el('span', '', '⭐ Datas especiais'), el('span', '', '')); c.append(h);
   if (!r.especiais.length) c.append(el('div', 'sub', 'Nenhuma data especial neste mês.'));
   r.especiais.forEach((e) => { const d = el('div', 'pess eq'), x = el('div'); x.append(el('b', '', e.nome + ' · ' + String(e.mult).replace('.', ',') + 'x'), el('span', '', isoBR(e.de).slice(0, 5) + (e.ate !== e.de ? ' a ' + isoBR(e.ate).slice(0, 5) : '') + (e.loja === 'TODAS' ? ' · todas as lojas' : '') + (e.abre ? ' · abre no domingo' : '') + (e.por ? ' · ' + e.por : ''))); d.append(x);
-    if (r.podeEditar) { const ops = el('div', 'ops'), ed = el('button', 'btn sm', 'Editar'), ap = el('button', 'btn sm', 'Apagar'); ed.addEventListener('click', () => formEspecial(r, e)); ap.addEventListener('click', () => { if (confirm('Apagar "' + e.nome + '"?')) rodar('apagarDataEspecial', [S.token, r.loja, e.id, r.mes], desenharDistrib); }); ops.append(ed, ap); d.append(ops); } c.append(d); });
+    if (r.podeEditar) { const ops = el('div', 'ops'), ed = el('button', 'btn sm', 'Editar'), ap = el('button', 'btn sm', 'Apagar'); ed.addEventListener('click', () => formEspecial(r, e)); ap.addEventListener('click', async () => { if (await confirma_('Apagar "' + e.nome + '"?')) rodar('apagarDataEspecial', [S.token, r.loja, e.id, r.mes], desenharDistrib); }); ops.append(ed, ap); d.append(ops); } c.append(d); });
   if (r.podeEditar) { const nb = el('button', 'btn sm', '+ Data especial'); nb.style.marginTop = '8px'; nb.addEventListener('click', () => formEspecial(r, null)); c.append(nb); }
   // calendário do mês
   const h2 = el('h2'); h2.append(el('span', '', 'Objetivo de cada dia' + (r.meta ? ' · meta ' + rs(r.meta) : '')), el('span', '', '')); c.append(h2);
@@ -7677,8 +7694,8 @@ function statusFinalTxt(r) {
   if (st && st.espera) t += ' 🎉 Status das campeãs espera: ' + st.espera.join(', ') + '.'; else if (st && st.postado) { t += ' 🎉 Status das campeãs postado (' + st.nomes.join(', ') + ').'; try { carregarStatus(); } catch (e) {} } else if (st && st.postado === 0) t += ' Ninguém bateu a meta do dia.';
   return t;
 }
-$('gt-marcar').addEventListener('click', () => {
-  const d = $('gt-data').value || diaISO(0); if (!confirm('Marcar as vendas de ' + isoBR(d) + ' como o relatório FINAL do dia em todas as lojas já importadas?')) return;
+$('gt-marcar').addEventListener('click', async () => {
+  const d = $('gt-data').value || diaISO(0); if (!await confirma_('Marcar as vendas de ' + isoBR(d) + ' como o relatório FINAL do dia em todas as lojas já importadas?')) return;
   $('gt-marcar').disabled = true; $('gt-marcar-res').textContent = 'Marcando…';
   google.script.run.withSuccessHandler((r) => { $('gt-marcar').disabled = false; $('gt-marcar-res').textContent = statusFinalTxt(r); try { carregarPendencias(); } catch (e) {} })
     .withFailureHandler((e) => { $('gt-marcar').disabled = false; $('gt-marcar-res').textContent = '⚠️ ' + ((e && e.message) || 'erro'); }).marcarFinalDia(S.token, [], d);
@@ -7720,7 +7737,7 @@ function importarGI(modo, gi, d, loja) {
       pts.forEach((t) => c.append(el('div', 'sub', '• ' + t)));
       if (mz.mantidas.length || mz.menores.length) {
         const b = el('button', 'btn', 'Usar só este arquivo para ' + isoBR(im.data).slice(0, 5)); b.style.marginTop = '8px';
-        b.addEventListener('click', () => { if (confirm('Apagar a importação anterior de ' + isoBR(im.data) + ' e ficar só com este arquivo?')) importarGI('substituir', gi, d, loja); });
+        b.addEventListener('click', async () => { if (await confirma_('Apagar a importação anterior de ' + isoBR(im.data) + ' e ficar só com este arquivo?')) importarGI('substituir', gi, d, loja); });
         c.append(b);
       }
       box.append(c);
