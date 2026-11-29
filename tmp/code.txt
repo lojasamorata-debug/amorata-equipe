@@ -7429,25 +7429,26 @@ function avisoChegou_() {
 }
 
 // ---------- 📅 comparativo com o ano passado (vendas pela API do USE; o ano passado fica guardado 12 h) ----------
-function vendasPeriodoApi_(loja, de, ate, guarda) {
-  const ln = lojaNumDe_(loja), k = 'cmpa_' + ln + '_' + de + '_' + ate, c = CacheService.getScriptCache(), hit = c.get(k); if (hit) return Number(hit);
-  let tot = 0, pag = 1, n = 0, total = null;
+function vendasDiasApi_(loja, de, ate, guarda) { // vendas por dia pela API do USE (soma valorTotal, como o resto do app)
+  const ln = lojaNumDe_(loja), k = 'cmpd_' + ln + '_' + de + '_' + ate, c = CacheService.getScriptCache(), hit = c.get(k); if (hit) return JSON.parse(hit);
+  const m = {}; let pag = 1, n = 0, total = null;
   do { const r = dsGet_('/api/v1/vendas', { dataVendaInicio: de, dataVendaFim: ate, loja: ln, itensPorPagina: 1000, pagina: pag }); if (r.status === 204) break; if (r.status !== 200 || !r.json) throw new Error('A API do USE respondeu ' + r.status + ' (' + loja + ').');
-    const it = r.json.itens || []; total = r.json.totalItens || it.length; n += it.length;
-    if (!it.length) break; it.forEach((v) => { if (Number(v.excluido) === 1 || String(v.loja) !== String(ln)) return; const vt = Number(v.valorTotal) || 0; if (vt > 0) tot += vt; }); pag++; } while (n < total && pag <= 40);
-  tot = Math.round(tot * 100) / 100; try { c.put(k, String(tot), guarda || 3600); } catch (e) {} return tot;
+    const it = r.json.itens || []; total = r.json.totalItens || it.length; n += it.length; if (!it.length) break;
+    it.forEach((v) => { if (Number(v.excluido) === 1 || String(v.loja) !== String(ln)) return; const vt = Number(v.valorTotal) || 0; if (vt > 0) { const d = String(v.emissao).slice(0, 10); m[d] = Math.round(((m[d] || 0) + vt) * 100) / 100; } }); pag++; } while (n < total && pag <= 60);
+  try { c.put(k, JSON.stringify(m), guarda || 3600); } catch (e) {} return m;
 }
 function comparativoAno(token, lojaSel) {
   const u = sessao_(token); if (!chefe_(u)) throw new Error('Só gerente e administração.');
   const lojas = lojaSel && lojaSel !== 'TODAS' ? [lojaCanon_(lojaSel)].filter((l) => lojasDe_(u).indexOf(l) >= 0) : lojasDe_(u);
   const hoje = dia_(LOJAS[0]), ont = somaDia_(hoje, -1), ini = hoje.slice(0, 8) + '01', ano = (d) => (+d.slice(0, 4) - 1) + d.slice(4);
+  const fimMes = somaDia_(somaDia_(ini, 32).slice(0, 8) + '01', -1), aIni = ano(ini), aFim = ano(somaDia_(hoje, 29)) > ano(fimMes) ? ano(somaDia_(hoje, 29)) : ano(fimMes);
+  const soma = (m, de, ate) => Object.keys(m).reduce((a, d) => d >= de && d <= ate ? a + m[d] : a, 0), r2 = (x) => Math.round(x * 100) / 100;
   const out = lojas.map((l) => { try {
-    const atual = ont >= ini ? vendasPeriodoApi_(l, ini, ont, 3600) : 0, ant = ont >= ini ? vendasPeriodoApi_(l, ano(ini), ano(ont), 43200) : 0;
-    const prox = vendasPeriodoApi_(l, ano(hoje), ano(somaDia_(hoje, 29)), 43200);
-    const mesAnt = vendasPeriodoApi_(l, ano(ini), ano(somaDia_(somaDia_(ini, 32).slice(0, 8) + '01', -1)), 43200);
-    return { loja: l, atual: atual, anterior: ant, var: ant > 0 ? atual / ant - 1 : null, prox30: prox, mesAnoPassado: mesAnt };
+    const pa = vendasDiasApi_(l, aIni, aFim, 43200), at = ont >= ini ? vendasDiasApi_(l, ini, ont, 3600) : {};
+    const atual = soma(at, ini, ont), ant = soma(pa, aIni, ano(ont));
+    return { loja: l, atual: r2(atual), anterior: r2(ant), var: ant > 0 && ont >= ini ? atual / ant - 1 : null, prox30: r2(soma(pa, ano(hoje), ano(somaDia_(hoje, 29)))), mesAnoPassado: r2(soma(pa, aIni, ano(fimMes))) };
   } catch (e) { return { loja: l, erro: e.message }; } });
-  return { de: ini, ate: ont, deAnt: ano(ini), ateAnt: ano(ont), lojas: out };
+  return { de: ini, ate: ont, deAnt: aIni, ateAnt: ano(ont), lojas: out };
 }
 // ---------- ⏱️ alerta das 14h: loja abaixo do ritmo ----------
 function alerta14(e) { soGatilho_(e); return alerta14_(); }
@@ -7460,6 +7461,7 @@ function alerta14_() {
     const f = fr.find((x) => x.loja === l.loja) || {}, falta = l.metaDia && l.estimativa != null ? Math.max(0, l.metaDia - l.estimativa) : null;
     const txt = '⏱️ ' + l.loja + ' abaixo do ritmo às 14h: ' + l.vendasHoje + (l.vendasHoje === 1 ? ' venda' : ' vendas') + ' pela fila, o normal até agora é ' + l.esperado + '.' + (falta ? ' Faltam cerca de ' + brl_(falta) + ' para a meta de hoje.' : '') + (f.fila != null ? ' Agora: ' + f.fila + ' na fila, ' + f.at + ' atendendo' + (f.pausa ? ', ' + f.pausa + ' em pausa' : '') + '.' : '') + ' Que tal chamar clientes da lista e da carteira?';
     usuarios_().filter((x) => x.ativo && x.cargo === 'GERENTE' && x.loja === l.loja).forEach((g) => { try { avisar_(g.usuario, 'ritmo', txt, '', ''); } catch (x) {} }); out.push(txt); });
+  try { comparativoAno(t, 'TODAS'); } catch (x) {} // deixa o ano passado pronto (guardado 12 h) para a tela abrir na hora
   return out.join('\n');
 }
 // ---------- 📸 fotos das peças (uma por referência; quem estiver com a peça na mão tira a foto) ----------
