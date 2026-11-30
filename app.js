@@ -3863,7 +3863,7 @@ function telaResultados_(v) {
   const lojas = (S.lojas && S.lojas.length ? S.lojas : []), multi = S.cargo === 'ADMIN' || lojas.length > 1;
   if (multi && !vend && RSV.sec !== 'liga') { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat((S.cargo === 'ADMIN' ? LOJAS_TODAS : lojas).map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', RSV.loja === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.loja = k; abrirHub('resultados'); }); ch.append(b); }); v.append(ch); }
   if (vend) { const sc = el('div', 'rs-chips'); [['geral', 'Meu mês'], ['liga', 'Liga da semana']].forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc); if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); secLiga_(bx); return; } }
-  if (!vend) { const sc = el('div', 'rs-chips'); [['geral', 'Visão geral'], ['liga', 'Liga da semana'], ['ano', 'Ano passado'], ['perdas', 'Perdas e horários'], ['prod', 'Produtos'], ['pdf', 'Relatório PDF']].filter(([k]) => k !== 'prod' || abaVisivel_('prod')).forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc);
+  if (!vend) { const sc = el('div', 'rs-chips'); [['geral', 'Visão geral'], ['termo', 'Termômetro'], ['espelho', 'Loja-espelho'], ['liga', 'Liga da semana'], ['ano', 'Ano passado'], ['perdas', 'Perdas e horários'], ['prod', 'Produtos'], ['pdf', 'Relatório PDF']].filter(([k]) => k !== 'prod' || abaVisivel_('prod')).forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc);
     if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); if (S.cargo === 'ADMIN') { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat(LOJAS_TODAS.map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', (JOGO.loja || '') === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { JOGO.loja = k; if (k) carregarJogo_(() => abrirHub('resultados'), true); else abrirHub('resultados'); }); ch.append(b); }); bx.append(ch); if (!JOGO.loja) { const r2 = el('div'); bx.append(r2); secLigaRede_(r2); return; } } const r3 = el('div'); bx.append(r3); secLiga_(r3); return; }
     if (RSV.sec !== 'geral') { secResultados_(v, RSV.sec, multi, lojas); return; } }
   const corpo = el('div'); corpo.append(el('div', 'hub-lb', 'Carregando…')); v.append(corpo);
@@ -3930,6 +3930,8 @@ function secResultados_(v, sec, multi, lojas) {
     emprestar_(box, [...$('v-prod').children].filter((n) => n.id !== 'p-filtro-box')); try { carregarProdutos(); } catch (e) {}
   } else if (sec === 'pdf') { emprestar_(box, [$('rr-card')]); try { carregarRelPessoas(); } catch (e) {} }
   else if (sec === 'ano') secAno_(box, lj);
+  else if (sec === 'termo') secTermometro_(box, lj);
+  else if (sec === 'espelho') secEspelho_(box, lj);
 }
 // 🎚️ Equipe (gerente/admin) e 👤 Eu (vendedora): botões no topo, a parte escolhida aparece logo abaixo — sem telas por cima nem grade repetida
 const EQS = { sec: 'esc' }, EUS = { sec: 'mural' };
