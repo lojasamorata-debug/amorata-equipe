@@ -402,7 +402,7 @@ function desenharGradeMes_() {
 function desenharEscMesBox_(r) {
     const cx = $('me-ass'); if (!cx || !r || !r.temEscala) return;
     [...cx.children].filter((x) => x.dataset.mes === r.mes).forEach((x) => x.remove());
-    const a = r.assinatura || {}, pend = a.status !== 'ASSINADA', c = el('div', 'esc-ass' + (pend ? ' pend' : '')); c.dataset.mes = r.mes;
+    const a = r.assinatura || {}, pend = a.status !== 'ASSINADA', c = el('div', 'esc-ass' + (pend ? ' falta' : '')); c.dataset.mes = r.mes;
     const tx = el('div'); tx.append(el('b', '', '📝 Escala de ' + mesNome_(r.mes)), el('div', 'sub', a.status === 'ASSINADA' ? '✅ assinada em ' + a.quando : a.status === 'ALTERADA' ? '⚠️ a escala mudou: confira e assine de novo' : '⏳ confira os dias e horários e assine'));
     const bt = el('button', 'btn sm' + (pend ? ' pri' : ''), pend ? '✍️ Conferir e assinar' : 'Ver'); bt.addEventListener('click', () => abrirEscMes_(r));
     c.append(tx, bt); const ord = [...cx.children].find((x) => x.dataset.mes > r.mes); if (ord) cx.insertBefore(c, ord); else cx.append(c);
@@ -442,7 +442,7 @@ function desenharEscAss_(r) {
   if (!r.pessoas.length) box.append(el('div', 'vazio', 'Ninguém com escala cadastrada nesta loja.'));
   r.pessoas.forEach((p) => {
     const a = p.assinatura || {}; if (a.status !== 'ASSINADA') pend++;
-    const c = el('div', 'esc-ass' + (a.status === 'ASSINADA' ? '' : ' pend')), tx = el('div');
+    const c = el('div', 'esc-ass' + (a.status === 'ASSINADA' ? '' : ' falta')), tx = el('div');
     tx.append(el('b', '', primeiroNome(p.nome)), el('div', 'sub', a.status === 'ASSINADA' ? '✅ assinou em ' + a.quando : a.status === 'ALTERADA' ? '⚠️ a escala mudou depois da assinatura de ' + a.quando : '⏳ ainda não assinou'));
     const bs = el('div'); bs.style.cssText = 'display:flex;gap:6px;flex-shrink:0';
     const ver = el('button', 'btn sm', 'Ver'); ver.addEventListener('click', () => abrirDet('🗓️ ' + primeiroNome(p.nome) + ' · ' + mesNome_(r.mes), (b) => b.append(tabelaEscMes_(p.dias)))); bs.append(ver);
