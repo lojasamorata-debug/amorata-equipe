@@ -356,12 +356,12 @@ function desenharMe(r) {
   $('me').classList.remove('hide'); const b = $('me-box'); b.replaceChildren();
   const fol = r.dias.slice(0, 7).filter((d) => d.status && d.status !== 'TRABALHA').map((d) => DS2[new Date(d.data + 'T12:00:00').getDay()]);
   $('me-n').textContent = fol.length ? 'folga: ' + fol.join(', ') : '';
-  const g = el('div', 'esc-d');
+  const g = el('div', 'esc-d'); g.id = 'me-grade';
   r.dias.slice(0, 14).forEach((d, i) => { const dd = new Date(d.data + 'T12:00:00'), c = el('div', (d.status === 'TRABALHA' ? 't' : d.status ? 'f' : '') + (d.feriado ? ' fe' : '') + (i === 0 ? ' h' : '')); c.append(document.createTextNode(DS2[dd.getDay()]), el('b', '', String(dd.getDate())), document.createTextNode(d.feriado ? 'feriado' : d.status === 'TRABALHA' ? 'trabalha' : d.status ? d.status.toLowerCase().replace('folga de feriado', 'folga') : '—')); c.title = d.feriado || ''; g.append(c); });
   b.append(g);
   r.pedidos.forEach((p) => b.append(el('div', 'ped', (p.status === 'PENDENTE' ? '⏳ ' : p.status === 'APROVADA' ? '✅ ' : '❌ ') + 'Troca: folgar ' + isoBR(p.folgar).slice(0, 5) + ', trabalhar ' + isoBR(p.trabalhar).slice(0, 5) + ' · ' + p.status.toLowerCase())));
   const bt2 = el('button', 'btn sm', '🔁 Pedir troca de folga'); bt2.style.marginTop = '10px'; bt2.addEventListener('click', () => pedirTrocaUI(r)); b.append(bt2);
-  const cx = el('div'); cx.id = 'me-ass'; b.append(cx); carregarEscMes_();
+  const cx = el('div'); cx.id = 'me-ass'; b.append(cx); ME_MES = {}; carregarEscMes_();
 }
 // ---------- ✍️ escala do mês: a funcionária confere dia a dia e assina na tela; a gerência acompanha ----------
 const MESES_ = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -377,11 +377,27 @@ function tabelaEscMes_(dias) {
   });
   return t;
 }
-// até o dia 19 mostra a escala do mês; a partir do dia 20, a do mês seguinte
+// mostra o mês inteiro; a partir do dia 20 também o mês seguinte. Assinatura: até o dia 19 a do mês, depois a do mês seguinte
+let ME_MES = {}, ME_VER = '';
+const mesAssinar_ = () => mesISO_(new Date().getDate() >= 20 ? 1 : 0);
 function carregarEscMes_() {
   if (!S || S.cargo === 'ADMIN') return;
-  const meses = [mesISO_(new Date().getDate() >= 20 ? 1 : 0)];
-  meses.forEach((m) => google.script.run.withSuccessHandler(desenharEscMesBox_).withFailureHandler(() => {}).minhaEscalaMes(S.token, m));
+  const meses = [mesISO_(0)].concat(new Date().getDate() >= 20 ? [mesISO_(1)] : []); if (meses.indexOf(ME_VER) < 0) ME_VER = mesAssinar_();
+  meses.forEach((m) => google.script.run.withSuccessHandler((r) => { if (!r || !r.temEscala) return; ME_MES[r.mes] = r; desenharGradeMes_(); if (r.mes === mesAssinar_()) desenharEscMesBox_(r); }).withFailureHandler(() => {}).minhaEscalaMes(S.token, m));
+}
+// calendário do mês inteiro: dia, folga/feriado ou horário de entrada e saída
+function desenharGradeMes_() {
+  const g = $('me-grade'), r = ME_MES[ME_VER]; if (!g || !r) return;
+  const w = el('div'); w.id = 'me-grade';
+  const ms = Object.keys(ME_MES).sort();
+  if (ms.length > 1) { const ab = el('div', 'esc-abas'); ms.forEach((m) => { const x = el('button', 'btn sm' + (m === ME_VER ? ' on' : ''), MESES_[+m.slice(5, 7) - 1]); x.addEventListener('click', () => { ME_VER = m; desenharGradeMes_(); }); ab.append(x); }); w.append(ab); }
+  else w.append(el('div', 'sub', 'Escala de ' + mesNome_(r.mes)));
+  const cal = el('div', 'esc-d esc-cal'); DS2.forEach((d) => cal.append(el('i', '', d)));
+  const ini = new Date(r.dias[0].data + 'T12:00:00').getDay(); for (let i = 0; i < ini; i++) cal.append(el('span'));
+  const hj = diaISO(0);
+  r.dias.forEach((d) => { const dd = new Date(d.data + 'T12:00:00'), tr = d.status === 'TRABALHA', c = el('div', (tr ? 't' : d.status ? 'f' : '') + (d.feriado ? ' fe' : '') + (d.data === hj ? ' h' : ''));
+    c.append(el('b', '', String(dd.getDate())), document.createTextNode(tr ? (d.entrada && d.saida ? d.entrada + ' ' + d.saida : 'trabalha') : d.status ? d.status.toLowerCase().replace('folga de feriado', 'folga') : '—')); c.title = d.feriado || ''; cal.append(c); });
+  w.append(cal); g.replaceWith(w);
 }
 function desenharEscMesBox_(r) {
     const cx = $('me-ass'); if (!cx || !r || !r.temEscala) return;
