@@ -7509,7 +7509,7 @@ function secTermometro_(box, lj) {
       box.append(el('div', 'hub-lb', L.loja + ' · agora ' + r.quando));
       const c = el('div', 'card'); const cor = L.score == null ? '#8a6e7c' : L.score >= 75 ? 'var(--ok)' : L.score >= 55 ? 'var(--warn)' : 'var(--bad)';
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.setAttribute('viewBox', '0 0 140 86'); g.setAttribute('class', 'termo-g');
-      const frac = (L.score || 0) / 100, ang = Math.PI * (1 - frac), x = 70 + 50 * Math.cos(ang), y = 80 - 50 * Math.sin(ang), big = frac > 0.5 ? 1 : 0;
+      const frac = Math.max(0, Math.min(1, (L.score || 0) / 100)), ang = Math.PI * (1 - frac), x = 70 + 50 * Math.cos(ang), y = 80 - 50 * Math.sin(ang), big = 0;
       g.innerHTML = '<path d="M20 80 A50 50 0 0 1 120 80" fill="none" stroke="#efe6ec" stroke-width="14" stroke-linecap="round"/>' + (L.score == null ? '' : '<path d="M20 80 A50 50 0 ' + big + ' 1 ' + x.toFixed(1) + ' ' + y.toFixed(1) + '" fill="none" stroke="' + cor + '" stroke-width="14" stroke-linecap="round"/>') + '<text x="70" y="64" font-size="30" font-weight="900" text-anchor="middle" fill="var(--ink)" font-family="Nunito">' + (L.score == null ? '—' : L.score) + '</text><text x="70" y="80" font-size="11" text-anchor="middle" fill="' + cor + '" font-weight="800" font-family="Nunito">' + (L.score == null ? 'loja fechada' : 'loja ' + L.nivel) + '</text>';
       const w = el('div'); w.style.textAlign = 'center'; w.append(g); c.append(w);
       const tb = el('div'); L.partes.forEach((p) => { const row = el('div', 'kv2'); const b = el('b', '', p.txt); if (p.cor) b.style.color = p.cor; row.append(el('span', '', p.nome), b); tb.append(row); }); c.append(tb);
