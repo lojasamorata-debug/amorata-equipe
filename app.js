@@ -361,6 +361,79 @@ function desenharMe(r) {
   b.append(g);
   r.pedidos.forEach((p) => b.append(el('div', 'ped', (p.status === 'PENDENTE' ? '⏳ ' : p.status === 'APROVADA' ? '✅ ' : '❌ ') + 'Troca: folgar ' + isoBR(p.folgar).slice(0, 5) + ', trabalhar ' + isoBR(p.trabalhar).slice(0, 5) + ' · ' + p.status.toLowerCase())));
   const bt2 = el('button', 'btn sm', '🔁 Pedir troca de folga'); bt2.style.marginTop = '10px'; bt2.addEventListener('click', () => pedirTrocaUI(r)); b.append(bt2);
+  const cx = el('div'); cx.id = 'me-ass'; b.append(cx); carregarEscMes_();
+}
+// ---------- ✍️ escala do mês: a funcionária confere dia a dia e assina na tela; a gerência acompanha ----------
+const MESES_ = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesISO_ = (k) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + (k || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); };
+const mesNome_ = (m) => MESES_[+m.slice(5, 7) - 1] + '/' + m.slice(0, 4);
+function tabelaEscMes_(dias) {
+  const t = el('div', 'esc-mes');
+  dias.forEach((d) => {
+    const dd = new Date(d.data + 'T12:00:00'), tr = d.status === 'TRABALHA', l = el('div', 'esc-ln' + (tr || !d.status ? '' : ' fol'));
+    l.append(el('b', '', isoBR(d.data).slice(0, 5)), el('span', '', DS2[dd.getDay()]), el('span', '', tr ? (d.entrada && d.saida ? d.entrada + ' às ' + d.saida : 'trabalha') : d.status ? d.status.charAt(0) + d.status.slice(1).toLowerCase() : '—'));
+    if (d.feriado) l.append(el('span', 'fe', '🎉 ' + d.feriado));
+    t.append(l);
+  });
+  return t;
+}
+// até o dia 19 mostra a escala do mês; a partir do dia 20, a do mês seguinte
+function carregarEscMes_() {
+  if (!S || S.cargo === 'ADMIN') return;
+  const meses = [mesISO_(new Date().getDate() >= 20 ? 1 : 0)];
+  meses.forEach((m) => google.script.run.withSuccessHandler(desenharEscMesBox_).withFailureHandler(() => {}).minhaEscalaMes(S.token, m));
+}
+function desenharEscMesBox_(r) {
+    const cx = $('me-ass'); if (!cx || !r || !r.temEscala) return;
+    [...cx.children].filter((x) => x.dataset.mes === r.mes).forEach((x) => x.remove());
+    const a = r.assinatura || {}, pend = a.status !== 'ASSINADA', c = el('div', 'esc-ass' + (pend ? ' pend' : '')); c.dataset.mes = r.mes;
+    const tx = el('div'); tx.append(el('b', '', '📝 Escala de ' + mesNome_(r.mes)), el('div', 'sub', a.status === 'ASSINADA' ? '✅ assinada em ' + a.quando : a.status === 'ALTERADA' ? '⚠️ a escala mudou: confira e assine de novo' : '⏳ confira os dias e horários e assine'));
+    const bt = el('button', 'btn sm' + (pend ? ' pri' : ''), pend ? '✍️ Conferir e assinar' : 'Ver'); bt.addEventListener('click', () => abrirEscMes_(r));
+    c.append(tx, bt); const ord = [...cx.children].find((x) => x.dataset.mes > r.mes); if (ord) cx.insertBefore(c, ord); else cx.append(c);
+    if (pend) { $('me').open = true; $('me-n').textContent = '✍️ assinar escala'; }
+}
+function abrirEscMes_(r) {
+  abrirDet('🗓️ Escala de ' + mesNome_(r.mes), (b) => {
+    const a = r.assinatura || {}, tr = r.dias.filter((d) => d.status === 'TRABALHA').length, fo = r.dias.filter((d) => d.status && d.status !== 'TRABALHA').length;
+    b.append(el('div', 'motiva', r.loja + ' · ' + tr + ' dias de trabalho · ' + fo + ' folgas e feriados'));
+    b.append(tabelaEscMes_(r.dias));
+    if (a.status === 'ASSINADA') {
+      b.append(el('div', 'motiva', '✅ Você assinou esta escala em ' + a.quando + '.'));
+      if (a.url) { const p = el('button', 'btn big', '📄 Ver o documento assinado'); p.style.cssText = 'width:100%;margin-top:10px'; p.addEventListener('click', () => window.open(a.url, '_blank')); b.append(p); }
+      return;
+    }
+    if (a.status === 'ALTERADA') b.append(el('div', 'aviso-meta', '⚠️ Sua escala mudou depois da assinatura de ' + a.quando + '. Confira de novo e assine.'));
+    const tx = el('p', 'sm', r.termo); tx.style.cssText = 'text-align:justify;background:#f7f6f3;padding:10px;border-radius:10px;margin-top:12px'; b.append(tx);
+    const pad = padAssinatura('✍️ Sua assinatura (com o dedo)'); b.append(pad.el);
+    const ac = el('label', 'sm'); ac.style.cssText = 'display:flex;gap:8px;align-items:flex-start;margin-top:10px'; const ck = el('input'); ck.type = 'checkbox'; ck.style.width = 'auto'; ac.append(ck, document.createTextNode('Conferi os dias e horários acima e estou de acordo com a minha escala.'));
+    const ok = el('button', 'btn pri big', '✍️ Assinar a escala'); ok.style.cssText = 'width:100%;margin-top:10px';
+    ok.addEventListener('click', () => {
+      if (!ck.checked) { toast('Marque que conferiu e está de acordo.'); return; } if (!pad.ok()) { toast('Faça a sua assinatura no quadro.'); return; }
+      ok.disabled = true; ok.textContent = 'Assinando…';
+      rodar('assinarEscala', [S.token, r.mes, pad.img(), navigator.userAgent], (r2) => { const ds = document.querySelectorAll('#det'); if (ds.length) ds[ds.length - 1].remove(); toast('Escala assinada ✅'); desenharEscMesBox_(r2); }, () => { ok.disabled = false; ok.textContent = '✍️ Assinar a escala'; });
+    });
+    b.append(ac, ok);
+  });
+}
+let EA_T = 0;
+function carregarEscAss_(forca) {
+  const m = $('gea-mes'); if (!m || !S) return; if (!m.value) m.value = mesISO_(new Date().getDate() >= 20 ? 1 : 0);
+  const k = $('g-loja').value + m.value; if (!forca && EA_T && EA_T.k === k && Date.now() - EA_T.t < 5000) return; EA_T = { k: k, t: Date.now() };
+  rodar('escalaEquipeMes', [S.token, $('g-loja').value, m.value], desenharEscAss_);
+}
+function desenharEscAss_(r) {
+  const box = $('gea-lista'); box.replaceChildren(); let pend = 0;
+  if (!r.pessoas.length) box.append(el('div', 'vazio', 'Ninguém com escala cadastrada nesta loja.'));
+  r.pessoas.forEach((p) => {
+    const a = p.assinatura || {}; if (a.status !== 'ASSINADA') pend++;
+    const c = el('div', 'esc-ass' + (a.status === 'ASSINADA' ? '' : ' pend')), tx = el('div');
+    tx.append(el('b', '', primeiroNome(p.nome)), el('div', 'sub', a.status === 'ASSINADA' ? '✅ assinou em ' + a.quando : a.status === 'ALTERADA' ? '⚠️ a escala mudou depois da assinatura de ' + a.quando : '⏳ ainda não assinou'));
+    const bs = el('div'); bs.style.cssText = 'display:flex;gap:6px;flex-shrink:0';
+    const ver = el('button', 'btn sm', 'Ver'); ver.addEventListener('click', () => abrirDet('🗓️ ' + primeiroNome(p.nome) + ' · ' + mesNome_(r.mes), (b) => b.append(tabelaEscMes_(p.dias)))); bs.append(ver);
+    if (a.url) { const pdf = el('button', 'btn sm', '📄'); pdf.title = 'Documento assinado'; pdf.addEventListener('click', () => window.open(a.url, '_blank')); bs.append(pdf); }
+    c.append(tx, bs); box.append(c);
+  });
+  $('gea-n').textContent = r.pessoas.length ? (r.pessoas.length - pend) + ' de ' + r.pessoas.length + ' assinaram' : '';
 }
 function pedirTrocaUI(r) {
   $('sh-t').textContent = 'Pedir troca de folga'; $('sh-s').textContent = 'A gerente recebe o pedido e aprova ou não. Se aprovar, sua escala muda sozinha.';
@@ -6727,6 +6800,7 @@ $('gm-ok').addEventListener('click', () => {
 // --- escala ---
 const DS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 function desenharEscala(r) {
+  try { carregarEscAss_(); } catch (e) {}
   GE = r; const box = $('ge-lin'); box.replaceChildren();
   r.pessoas.forEach((p) => {
     const c = el('div', 'pess-esc'); c.dataset.nome = p.nome; c.append(el('b', '', primeiroNome(p.nome) + (p.novo ? ' · sem escala cadastrada' : '')));
@@ -6749,7 +6823,7 @@ $('ge-ok').addEventListener('click', () => {
   $('ge-lin').querySelectorAll('.pess-esc').forEach((c) => { const dias = Array.from(c.querySelectorAll('.dsem button')).map((b) => (b.classList.contains('on') ? '1' : '0')).join(''); const ck = c.querySelector('input[type=checkbox]').checked, ref = c.querySelector('input[type=date]').value; if (ck && !ref) erro = 'Informe o domingo trabalhado de ' + primeiroNome(c.dataset.nome) + '.'; if (ck && ref && new Date(ref + 'T12:00:00').getDay() !== 0) erro = 'A data de referência de ' + primeiroNome(c.dataset.nome) + ' precisa ser um domingo.'; ps.push({ nome: c.dataset.nome, dias: dias, domingo: ck ? 'alternado' : 'segue', ref: ref }); });
   if (erro) { toast(erro); return; }
   $('ge-ok').disabled = true;
-  rodar('salvarEscala', [S.token, $('g-loja').value, ps], (r) => { $('ge-ok').disabled = false; desenharEscala(r); toast('Escala salva 🗓️'); }, () => { $('ge-ok').disabled = false; });
+  rodar('salvarEscala', [S.token, $('g-loja').value, ps], (r) => { $('ge-ok').disabled = false; EA_T = 0; desenharEscala(r); toast('Escala salva 🗓️'); }, () => { $('ge-ok').disabled = false; });
 });
 const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 function rotFer(f) { return !f.decisao ? ['a confirmar', ''] : f.decisao === 'FECHA' ? ['loja fecha', 'bad'] : f.decisao === 'NAO' ? ['não é feriado aqui', 'ok'] : ['loja abre', 'ok']; }
@@ -6775,7 +6849,9 @@ $('gf-ok').addEventListener('click', () => {
   if (!$('gf-data').value || !$('gf-nome').value.trim()) { toast('Informe a data e o nome do feriado.'); return; }
   rodar('decidirFeriado', [S.token, $('g-loja').value, $('gf-data').value, $('gf-dec').value, $('gf-nome').value.trim(), ''], (r) => { $('gf-nome').value = ''; desenharFeriados(r); toast('Feriado adicionado 🎉'); rodar('escala', [S.token, $('g-loja').value], desenharEscala); });
 });
-$('gx-ok').addEventListener('click', () => rodar('salvarExcecao', [S.token, $('g-loja').value, $('gx-data').value, $('gx-nome').value, $('gx-st').value], (r) => { desenharEscala(r); toast('Exceção salva'); }));
+$('gx-ok').addEventListener('click', () => rodar('salvarExcecao', [S.token, $('g-loja').value, $('gx-data').value, $('gx-nome').value, $('gx-st').value], (r) => { EA_T = 0; desenharEscala(r); toast('Exceção salva'); }));
+$('gea-mes').addEventListener('change', () => carregarEscAss_(true));
+$('gea-cob').addEventListener('click', () => rodar('cobrarEscala', [S.token, $('g-loja').value, $('gea-mes').value], (n) => toast(n ? 'Aviso enviado para ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' 🔔' : 'Todas já assinaram ✅')));
 // ---------- recados ----------
 let REC_COM = null;
 function abaMural(qual) { $('sg-mural').classList.toggle('on', qual === 'mural'); $('sg-rec').classList.toggle('on', qual === 'rec'); $('sg-cmn').classList.toggle('on', qual === 'cmn'); $('sg-con').classList.toggle('on', qual === 'con'); $('mu-area').classList.toggle('hide', qual !== 'mural'); $('rec-area').classList.toggle('hide', qual !== 'rec'); $('cmn-area').classList.toggle('hide', qual !== 'cmn'); $('con-area').classList.toggle('hide', qual !== 'con'); if (qual === 'rec') carregarRecados(); if (qual === 'cmn') carregarCmn(); if (qual === 'con') carregarConquistas(); }

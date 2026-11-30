@@ -479,6 +479,11 @@ details.dob > summary::after { content:' ›'; color:var(--muted); } details.dob
 .leit { font-size:12px; margin-top:6px; } .leit .ok { color:var(--ok); } .leit .no { color:var(--bad); }
 .esc-d { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:8px; }
 .esc-d div { border-radius:8px; padding:5px 2px; text-align:center; font-size:11px; background:#f3f1ec; color:var(--muted); line-height:1.25; }
+.esc-mes { margin-top:8px; border-radius:10px; overflow:hidden; border:1px solid rgba(0,0,0,.08); }
+.esc-mes .esc-ln { display:grid; grid-template-columns:48px 34px 1fr; gap:6px; padding:6px 8px; font-size:14px; border-top:1px solid rgba(0,0,0,.06); align-items:baseline; }
+.esc-mes .esc-ln:first-child { border-top:0; } .esc-mes .esc-ln.fol { background:var(--okbg); color:var(--ok); } .esc-mes .esc-ln .fe { grid-column:3; font-size:11px; color:var(--muted); }
+.esc-ass { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; padding:10px; border-radius:12px; background:#f3f1ec; }
+.esc-ass.pend { background:#fff4e5; border:1px solid #f0b45b; }
 .esc-d div b { display:block; font-size:14px; color:var(--fg); } .esc-d div.t { background:var(--okbg); color:var(--ok); } .esc-d div.t b { color:var(--ok); }
 .esc-d div.f { background:var(--accentbg); color:var(--accent); } .esc-d div.h { outline:2px solid var(--accent); } .esc-d div.fe { background:#fff6e5; color:var(--warn); }
 .ped { font-size:13px; margin-top:6px; }
@@ -1394,6 +1399,10 @@ details.card > summary { font-weight:800; }
         <div id="gt-lista" style="margin-top:8px"></div>
       </div>
       <div id="g-esc" class="hide">
+        <h2><span>✍️ Escala do mês · assinaturas</span><span id="gea-n"></span></h2>
+        <div class="sub">Cada pessoa confere a própria escala do mês no app (Início › Minha escala) e assina com o dedo. Se a escala mudar depois, ela precisa assinar de novo.</div>
+        <div class="filtros"><input type="month" id="gea-mes"><button class="btn sm" id="gea-cob">🔔 Lembrar quem falta</button></div>
+        <div id="gea-lista"></div>
         <div class="sub" style="margin-top:12px">Marque os dias da semana em que cada consultora trabalha. Domingo alternado: informe um domingo em que ela trabalha.</div>
         <div id="ge-lin"></div>
         <button class="btn pri big" id="ge-ok" style="margin-top:10px">Salvar escala</button>
@@ -1511,6 +1520,6 @@ details.card > summary { font-weight:800; }
 <div id="sheet" class="sheet-bg hide"><div class="sheet"><h3 id="sh-t"></h3><div class="sub" id="sh-s"></div><div class="opts" id="sh-o"></div></div></div>
 <div id="toast" class="toast hide"></div>
 
-<script src="app.js?v=e7c1b65cb6"></script>
+<script src="app.js?v=edbfcad400"></script>
 </body>
 </html>
