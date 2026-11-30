@@ -7526,13 +7526,14 @@ function secEspelho_(box, lj) {
     if (r.poucas) { box.append(el('div', 'card', 'Precisa de pelo menos duas lojas com números no mês pra comparar.')); return; }
     const M = r.minha, mel = r.melhor, pct = (x) => Math.round((x || 0) * 100) + '%', t = (x) => rs(x).replace(/,\d\d$/, '');
     box.append(el('div', 'hub-lb', M.loja + ' comparada com a melhor da rede'));
-    const c = el('div', 'card'); const linha = (nome, val, best, fmt) => { if (val == null || !best) return; const row = el('div'); row.style.margin = '0 0 10px';
-      const h = el('div', 'esp-h'); h.append(el('b', '', nome), el('span', '', fmt(val) + '  →  ')); const bb = el('b', '', fmt(best[Object.keys(best).find((k) => k !== 'loja')]) || ''); bb.style.color = 'var(--amora)'; h.lastChild.append(bb); row.append(h);
-      const bar = el('div', 'rs-bar'), i = el('i'); const alvo = best[['conv', 'pa', 'ticket'].find((k) => best[k] != null)]; i.style.width = Math.min(100, Math.round((val / (alvo || val)) * 100)) + '%'; i.style.background = 'var(--amora-l)'; bar.append(i); row.append(bar); c.append(row); };
-    const key = (o) => o ? (o.conv != null ? 'conv' : o.pa != null ? 'pa' : 'ticket') : '';
-    if (M.conv != null && mel.conv) { const row = el('div'); row.style.margin = '0 0 10px'; const h = el('div', 'esp-h'); const sp = el('span'); sp.append(pct(M.conv) + '  →  '); const b = el('b', '', pct(mel.conv.conv)); b.style.color = 'var(--amora)'; sp.append(b); h.append(el('b', '', 'Conversão'), sp); row.append(h); const bar = el('div', 'rs-bar'), i = el('i'); i.style.width = Math.min(100, Math.round(M.conv / mel.conv.conv * 100)) + '%'; i.style.background = 'var(--amora-l)'; bar.append(i); row.append(bar); c.append(row); }
-    if (M.pa != null && mel.pa) { const row = el('div'); row.style.margin = '0 0 10px'; const h = el('div', 'esp-h'); const sp = el('span'); sp.append(dec1cli_(M.pa) + '  →  '); const b = el('b', '', dec1cli_(mel.pa.pa)); b.style.color = 'var(--amora)'; sp.append(b); h.append(el('b', '', 'Peças por venda'), sp); row.append(h); const bar = el('div', 'rs-bar'), i = el('i'); i.style.width = Math.min(100, Math.round(M.pa / mel.pa.pa * 100)) + '%'; i.style.background = 'var(--amora-l)'; bar.append(i); row.append(bar); c.append(row); }
-    if (M.ticket != null && mel.ticket) { const row = el('div'); const h = el('div', 'esp-h'); const sp = el('span'); sp.append(t(M.ticket) + '  →  '); const b = el('b', '', t(mel.ticket.ticket)); b.style.color = 'var(--amora)'; sp.append(b); h.append(el('b', '', 'Ticket médio'), sp); row.append(h); const bar = el('div', 'rs-bar'), i = el('i'); i.style.width = Math.min(100, Math.round(M.ticket / mel.ticket.ticket * 100)) + '%'; i.style.background = 'var(--amora-l)'; bar.append(i); row.append(bar); c.append(row); }
+    const c = el('div', 'card');
+    const barra = (nome, meu, melVal, fmt) => { if (meu == null || melVal == null) return; const row = el('div'); row.style.margin = '0 0 12px';
+      const h = el('div', 'esp-h'); const sp = el('span'); sp.append(fmt(meu) + '  →  '); const bb = el('b', '', fmt(melVal)); bb.style.color = 'var(--amora)'; sp.append(bb); h.append(el('b', '', nome), sp); row.append(h);
+      const bar = el('div', 'esp-bar'), i = el('i'); i.style.width = Math.max(7, Math.min(100, Math.round(meu / melVal * 100))) + '%'; bar.append(i); row.append(bar); c.append(row); };
+    barra('Conversão', M.conv, mel.conv && mel.conv.conv, pct);
+    barra('Peças por venda', M.pa, mel.pa && mel.pa.pa, dec1cli_);
+    barra('Ticket médio', M.ticket, mel.ticket && mel.ticket.ticket, t);
+    c.append(el('div', 'sub', 'A barra cheia é a melhor da rede; o roxo é onde a sua loja está.'));
     box.append(c);
     box.append(el('div', 'hub-lb', 'O que a líder faz diferente')); const d = el('div', 'card'); r.dicas.forEach(([ic, tx]) => { const li = el('div', 'ps-li'); li.append(el('span', '', ic), el('span', '', tx)); d.append(li); }); box.append(d);
   }, (e) => { if (box.isConnected) box.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + ((e && e.message) || e))); });
