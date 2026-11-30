@@ -185,7 +185,7 @@ function abrir() {
   sel.value = loja; $('sel-loja-box').classList.toggle('hide', S.lojas.length < 2);
   prepararFiltros(); botaoAjudaAba(); { let a0 = '', d0 = null, h0 = ''; try { a0 = sessionStorage.getItem('amorata_aba') || ''; d0 = JSON.parse(sessionStorage.getItem('amorata_det') || 'null'); const vt = JSON.parse(localStorage.getItem('amorata_volta') || 'null'); if (vt && Date.now() - vt.t < 15 * 60000 && (!a0 || a0 === vt.a)) { a0 = vt.a; h0 = vt.h || ''; } } catch (e) {} /* o celular fechou o app há pouco: volta na mesma tela */
   if (a0 === 'hub' && h0 && novoNav_()) { try { abrirHub(h0); } catch (e) { mudarAba(chefe() ? 'ini' : 'dia'); } } else { const ok = a0 && a0 !== 'hub' && $('tab-' + a0) && !$('tab-' + a0).classList.contains('hide'); mudarAba(ok ? a0 : (chefe() ? 'ini' : 'dia')); } if (d0 && typeof window[d0.n] === 'function') setTimeout(() => { try { window[d0.n].apply(null, d0.a || []); } catch (e) {} }, 700); }
-  carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCk(); carregarReuniao(); carregarPlano(); setTimeout(desenharPush, 1200); setTimeout(pushResync_, 9000); carregarCmn(); carregarMe(); carregarCart(); clearInterval(timerExtra); timerExtra = setInterval(() => { if (!document.hidden) { carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCmn(); } }, 900000);
+  carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCk(); carregarReuniao(); carregarPlano(); setTimeout(desenharPush, 1200); setTimeout(pushResync_, 9000); carregarCmn(); carregarMe(); carregarCart(); clearInterval(timerExtra); timerExtra = setInterval(() => { if (!document.hidden) { carregarMetaHoje(); carregarVendHoje(); carregarPendencias(); carregarCmn(); } }, 1800000);
   setTimeout(tirarSplash, 400);
   atualizar(); clearInterval(timerPoll); timerPoll = setInterval(() => { if (!document.hidden && (aba === 'fila' || (aba === casaAba_() && !chefe() && ++TICK_AG % 2 === 0))) { atualizarAuto_(); if (S && S.cargo === 'ADMIN' && ++TICK_REDE % 3 === 0) carregarRedeFila(); } }, 5000);
 }
@@ -7545,7 +7545,7 @@ function abrirDsConsumo_() {
   abrirDet('📊 Consumo da API', (b) => { b.append(el('div', 'sub', 'Carregando…'));
     rodar('dsConsumo', [S.token], (r) => { if (!b.isConnected) return; b.replaceChildren();
       const mm = r.mes.slice(5, 7) + '/' + r.mes.slice(0, 4);
-      b.append(el('div', 'sub', 'Créditos usados na API do USE em ' + mm + ' (dia ' + r.dia + ' de ' + r.diasMes + '). A trava de segurança está em ' + r.limite.toLocaleString('pt-BR') + ' por loja (o plano permite 10.000) — ao chegar nela, o app pausa a sincronização daquela loja, então nunca estoura o plano.'));
+      b.append(el('div', 'sub', 'Créditos usados na API do USE em ' + mm + ' (dia ' + r.dia + ' de ' + r.diasMes + '). O plano inclui 10.000 por loja no mês; acima disso vira excedente. O app não pausa nada — ele consome menos esticando os intervalos (estoque e número do dia são atualizados com menos frequência). A referência dos gráficos é ' + r.limite.toLocaleString('pt-BR') + ' por loja.'));
       r.lojas.forEach((l) => { const c = el('div', 'card'); const top = el('div', 'esp-h'); top.append(el('b', '', l.loja), el('b', '', l.usado.toLocaleString('pt-BR') + ' / ' + r.limite.toLocaleString('pt-BR')));
         c.append(top); const bar = el('div', 'esp-bar'), i = el('i'); i.style.width = Math.min(100, l.pct) + '%'; i.style.background = l.pct >= 90 ? 'var(--bad)' : l.pct >= 70 ? 'var(--warn)' : 'var(--ok)'; bar.append(i); c.append(bar);
         const proj = l.projecao; c.append(el('div', 'sub', l.pct + '% usado · no ritmo de agora, fecha o mês em ~' + proj.toLocaleString('pt-BR') + (proj > r.limite ? ' ⚠️ acima do limite' : ' (dentro do limite)'))); b.append(c); });
@@ -7558,6 +7558,6 @@ function abrirDsConsumo_() {
       row.append(inp, sv); ca.append(row);
       const row2 = el('div', 'pv-row'); const inp2 = el('input'); inp2.type = 'number'; inp2.value = r.limite; inp2.min = 100; inp2.style.cssText = 'width:100px'; const sv2 = el('button', 'btn sm', 'Salvar limite'); sv2.type = 'button';
       sv2.addEventListener('click', () => { sv2.disabled = true; rodar('dsBudgetSet', [S.token, inp2.value], (x) => { sv2.disabled = false; toast('Limite: ' + x.limite); }, () => sv2.disabled = false); });
-      ca.append(el('div', 'sub', 'Limite de créditos por loja (trava de segurança):'), row2); b.append(ca);
+      ca.append(el('div', 'sub', 'Referência de créditos por loja (só para os gráficos e alertas — não pausa nada):'), row2); b.append(ca);
     }, (e) => b.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + ((e && e.message) || e)))); });
 }
