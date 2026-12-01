@@ -3953,8 +3953,8 @@ function telaResultados_(v) {
   if (RSV.sec === 'liga') { seg.style.display = 'none'; hd.firstChild.textContent = 'Liga da semana'; hd.lastChild.textContent = 'quem mais pontuou de segunda a domingo'; }
   const lojas = (S.lojas && S.lojas.length ? S.lojas : []), multi = S.cargo === 'ADMIN' || lojas.length > 1;
   if (multi && !vend && RSV.sec !== 'liga') { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat((S.cargo === 'ADMIN' ? LOJAS_TODAS : lojas).map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', RSV.loja === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.loja = k; abrirHub('resultados'); }); ch.append(b); }); v.append(ch); }
-  if (vend) { const sc = el('div', 'rs-chips'); [['geral', 'Meu mês'], ['liga', 'Liga da semana']].forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc); if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); secLiga_(bx); return; } }
-  if (!vend) { const sc = el('div', 'rs-chips'); [['geral', 'Visão geral'], ['termo', 'Termômetro'], ['espelho', 'Loja-espelho'], ['liga', 'Liga da semana'], ['ano', 'Ano passado'], ['perdas', 'Perdas e horários'], ['prod', 'Produtos'], ['pdf', 'Relatório PDF']].filter(([k]) => k !== 'prod' || abaVisivel_('prod')).forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc);
+  if (vend) { const sc = el('div', 'rs-chips'); [['geral', 'Meu mês'], ['relmes', '📄 Meu relatório'], ['liga', 'Liga da semana']].forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc); if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); secLiga_(bx); return; } if (RSV.sec === 'relmes') { const bx = el('div'); v.append(bx); secRelMes_(bx, 'TODAS'); return; } }
+  if (!vend) { const sc = el('div', 'rs-chips'); [['geral', 'Visão geral'], ['relmes', 'Relatório do mês'], ['termo', 'Termômetro'], ['espelho', 'Loja-espelho'], ['liga', 'Liga da semana'], ['ano', 'Ano passado'], ['perdas', 'Perdas e horários'], ['prod', 'Produtos'], ['pdf', 'Relatório PDF']].filter(([k]) => k !== 'prod' || abaVisivel_('prod')).forEach(([k, t]) => { const b = el('button', RSV.sec === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { RSV.sec = k; abrirHub('resultados'); }); sc.append(b); }); v.append(sc);
     if (RSV.sec === 'liga') { const bx = el('div'); v.append(bx); if (S.cargo === 'ADMIN') { const ch = el('div', 'rs-chips'); [['', 'Rede toda']].concat(LOJAS_TODAS.map((l) => [l, l])).forEach(([k, t]) => { const b = el('button', (JOGO.loja || '') === k ? 'on' : '', t); b.type = 'button'; b.addEventListener('click', () => { JOGO.loja = k; if (k) carregarJogo_(() => abrirHub('resultados'), true); else abrirHub('resultados'); }); ch.append(b); }); bx.append(ch); if (!JOGO.loja) { const r2 = el('div'); bx.append(r2); secLigaRede_(r2); return; } } const r3 = el('div'); bx.append(r3); secLiga_(r3); return; }
     if (RSV.sec !== 'geral') { secResultados_(v, RSV.sec, multi, lojas); return; } }
   const corpo = el('div'); corpo.append(el('div', 'hub-lb', 'Carregando…')); v.append(corpo);
@@ -4009,6 +4009,90 @@ function atalhosHoje_(box, tit) {
   const g = el('div', 'atalhos'); L.filter(([k]) => k === 'res' || k === 'sos' || HUB_X[k] || abaVisivel_(k)).slice(0, 6).forEach(([k, t, ic, fn]) => { const b = el('button'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('span', '', t)); b.addEventListener('click', fn); g.append(b); });
   if (g.childElementCount) { box.append(tit('Atalhos'), g); }
 }
+// ---------- 📄 Relatório individual do mês por vendedora (dados de planilha: importação do USE + fila; nenhuma chamada à API do USE) ----------
+const RMS = { mes: '', sel: null };
+function mesChaveRel_(off) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + (off || 0)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function mesNomeRel_(mk) { const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']; return M[+mk.slice(5, 7) - 1] + '/' + mk.slice(2, 4); }
+function diaBR_(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+function rs0_(x) { return rs(x || 0).replace(/,\d\d$/, ''); }
+function secRelMes_(box, lj) {
+  box.replaceChildren();
+  const atual = mesChaveRel_(0), ant = mesChaveRel_(-1); if (!RMS.mes) RMS.mes = ant;
+  const ch = el('div', 'rs-chips');
+  [[mesChaveRel_(-2), mesNomeRel_(mesChaveRel_(-2))], [ant, mesNomeRel_(ant)], [atual, mesNomeRel_(atual) + ' · atual']].forEach(([mk, t]) => {
+    const b = el('button', RMS.mes === mk ? 'on' : '', t); b.type = 'button';
+    b.addEventListener('click', () => { if (RMS.mes === mk) return; RMS.mes = mk; RMS.sel = null; secRelMes_(box, lj); }); ch.append(b);
+  });
+  box.append(ch);
+  const corpo = el('div'); corpo.append(el('div', 'hub-lb', 'Carregando o relatório…')); box.append(corpo);
+  const mesArg = RMS.mes === atual ? 'atual' : RMS.mes;
+  google.script.run.withSuccessHandler((r) => {
+    if (!corpo.isConnected) return; corpo.replaceChildren();
+    if (!r || !r.vendedoras || !r.vendedoras.length) { corpo.append(el('div', 'rs-card rs-sm', 'Ainda sem números deste mês. Aparecem assim que as vendas do USE forem importadas e a fila tiver atendimentos.')); return; }
+    if (r.soEu) { relMesDetalhe_(corpo, r.vendedoras.find((p) => p.eu) || r.vendedoras[0], r); return; }
+    if (RMS.sel) { const p = r.vendedoras.find((x) => (x.usuario && x.usuario === RMS.sel) || x.nome === RMS.sel); if (p) { const volta = el('button', 'btn sm', '‹ Todas as vendedoras'); volta.style.marginBottom = '8px'; volta.addEventListener('click', () => { RMS.sel = null; secRelMes_(box, lj); }); corpo.append(volta); relMesDetalhe_(corpo, p, r); return; } }
+    relMesResumo_(corpo, r); relMesLista_(corpo, r, box, lj);
+  }).withFailureHandler((e) => { if (corpo.isConnected) corpo.replaceChildren(el('div', 'aviso-meta', '⚠️ ' + amigavel(String((e && e.message) || e)))); }).relMes(S.token, mesArg);
+}
+function relMesKpis_(box, pares) { const k = el('div', 'rs-k'); pares.forEach(([a, b]) => { if (b == null) return; const d = el('div'); d.append(el('small', '', a), el('b', '', b)); k.append(d); }); box.append(k); }
+function relMesResumo_(box, r) {
+  const t = r.total || {};
+  box.append(el('div', 'hub-lb', (r.lojas && r.lojas.length > 1 ? 'Rede' : 'Loja') + ' · ' + String(r.titulo).toLowerCase()));
+  relMesKpis_(box, [['Faturamento', rs(t.faturamento)], ['Atendimentos', String(t.atendimentos || 0)], ['Vendas', String(t.vendas || 0)], ['Perdas', String(t.perdas || 0)], ['Conversão', t.conv == null ? '—' : pc(t.conv)], ['Ticket médio', t.ticket == null ? '—' : rs(t.ticket)]]);
+}
+function relMesLista_(box, r, boxPai, lj) {
+  box.append(el('div', 'hub-lb', 'Cada vendedora (toque para ver o relatório)'));
+  const c = el('div', 'rs-card');
+  r.vendedoras.forEach((p) => {
+    const b = el('button', 'rs-p'); b.type = 'button';
+    b.append(el('span', 'nm', '#' + p.rank + ' ' + primeiroNome(p.nome) + (r.lojas.length > 1 ? ' · ' + String(p.loja).slice(0, 3) : '')), el('b', '', rs0_(p.faturamento)), el('b', 'o', p.conv == null ? '—' : pc(p.conv)));
+    b.addEventListener('click', () => { RMS.sel = p.usuario || p.nome; secRelMes_(boxPai, lj); });
+    c.append(b);
+  });
+  box.append(c);
+}
+function relMesDetalhe_(box, p, r) {
+  const hd = el('div', 'hub-hd'); hd.append(el('h2', '', primeiroNome(p.nome)), el('span', 'sub', p.loja + ' · ' + String(r.titulo).toLowerCase() + (r.soEu ? '' : ' · #' + p.rank + ' de ' + r.n))); box.append(hd);
+  relMesKpis_(box, [
+    ['Faturamento', rs(p.faturamento)],
+    ['Atendimentos', p.atendimentos == null ? '—' : String(p.atendimentos)],
+    ['Vendas', String(p.vendas || 0)],
+    ['Perdas', p.perdas == null ? '—' : String(p.perdas)],
+    ['Conversão', p.conv == null ? '—' : pc(p.conv)],
+    ['Ticket médio', p.ticket == null ? '—' : rs(p.ticket)],
+    ['Peças por venda', p.pa == null ? '—' : DEC1.format(p.pa)],
+    p.meta ? ['Meta do mês', rs0_(p.meta) + ' · ' + pcm(p.pctMeta)] : null
+  ].filter(Boolean));
+  if (p.online) box.append(el('div', 'rs-sm', '📱 Online no mês: ' + rs(p.online) + (p.bonus ? ' · bônus ' + rs(p.bonus) : '')));
+  box.append(el('div', 'hub-lb', 'Do atendimento à venda'));
+  const fu = el('div', 'rs-card rs-sm');
+  fu.append(el('div', '', (p.atendimentos || 0) + ' atendimentos na fila → ' + (p.vendasFila != null ? p.vendasFila : p.vendas) + ' viraram venda' + (p.conv != null ? ' (' + pc(p.conv) + ')' : '')));
+  if (p.perdas) fu.append(el('div', '', '❌ ' + p.perdas + ' não compraram' + (p.topPerda ? ' · principal motivo: ' + p.topPerda : '')));
+  if (p.tempo) fu.append(el('div', '', '⏱️ ' + Math.round(p.tempo) + ' min por atendimento, em média'));
+  box.append(fu);
+  if (p.maiorDia || p.menorDia) {
+    box.append(el('div', 'hub-lb', 'Dias de venda'));
+    const d = el('div', 'rs-card rs-sm');
+    if (p.maiorDia) d.append(el('div', '', '🟢 Maior venda: ' + diaBR_(p.maiorDia.dia) + ' · ' + rs(p.maiorDia.valor)));
+    if (p.menorDia && (!p.maiorDia || p.menorDia.dia !== p.maiorDia.dia)) d.append(el('div', '', '🟠 Menor venda: ' + diaBR_(p.menorDia.dia) + ' · ' + rs(p.menorDia.valor)));
+    if (p.mediaDia) d.append(el('div', '', 'Média nos dias com venda: ' + rs(p.mediaDia) + ' · ' + p.diasComVenda + ' dia(s) com venda'));
+    box.append(d);
+    relMesGrafico_(box, p.dias, p.maiorDia, p.menorDia);
+  }
+}
+function relMesGrafico_(box, dias, maior, menor) {
+  if (!dias || !dias.length) return;
+  const mx = dias.reduce((m, d) => Math.max(m, d.valor), 0) || 1;
+  const wrap = el('div', 'rs-card'); const g = el('div'); g.style.cssText = 'display:flex;align-items:flex-end;gap:2px;height:110px';
+  dias.forEach((d) => {
+    const col = el('div'); col.style.cssText = 'flex:1;min-width:4px;height:100%;display:flex;align-items:flex-end';
+    const bar = el('div'); const h = d.valor > 0 ? Math.max(3, Math.round(d.valor / mx * 100)) : 0;
+    const cor = maior && d.dia === maior.dia ? '#1f9d55' : menor && menor.dia === d.dia && d.valor > 0 ? '#e08a00' : '#6e2349';
+    bar.style.cssText = 'width:100%;border-radius:3px 3px 0 0;height:' + h + '%;background:' + cor; bar.title = diaBR_(d.dia) + ': ' + rs(d.valor);
+    col.append(bar); g.append(col);
+  });
+  wrap.append(g); wrap.append(el('div', 'rs-sm', 'Cada barra é um dia do mês · 🟢 maior · 🟠 menor')); box.append(wrap);
+}
 // seções de Resultados: o conteúdo das telas antigas (Relatórios, Produtos) entra aqui, sem abrir outra tela por cima
 function secResultados_(v, sec, multi, lojas) {
   const box = el('div'); v.append(box); const lj = RSV.loja || (multi ? 'TODAS' : lojas[0] || 'TODAS');
@@ -4023,6 +4107,7 @@ function secResultados_(v, sec, multi, lojas) {
   else if (sec === 'ano') secAno_(box, lj);
   else if (sec === 'termo') secTermometro_(box, lj);
   else if (sec === 'espelho') secEspelho_(box, lj);
+  else if (sec === 'relmes') secRelMes_(box, lj);
 }
 // 🎚️ Equipe (gerente/admin) e 👤 Eu (vendedora): botões no topo, a parte escolhida aparece logo abaixo — sem telas por cima nem grade repetida
 const EQS = { sec: 'esc' }, EUS = { sec: 'mural' };
