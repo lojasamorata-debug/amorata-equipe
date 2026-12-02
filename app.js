@@ -3830,7 +3830,7 @@ function hubsDoCargo_() {
     hubs: { vender: { t: 'Vender', s: 'clientes, venda e peças', g: [['Clientes', ['cli', 'cb']], ['Venda', ['pv']], ['Peças', ['estq']]] },
       resultados: { t: 'Resultados', s: 'rede e lojas', g: [['Números', ['rgeral', 'rperdas', 'rprod', 'rpdf', 'meta']], ['Ao vivo', ['filas', 'telao']], ['Fechamento', ['gimp']]] },
       equipe: { t: 'Equipe', s: 'pessoas e comunicação', g: [['Organizar', ['gesc', 'gmet', 'mural', 'avat']], ['Acompanhar', ['gpla', 'pde']], ['Mais', ['geq', 'gtudo']]] },
-      controle: { t: 'Controle', s: 'só a administração vê', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv']], ['Compras', ['forn', 'transf', 'sugcomp']], ['Sistema', ['sd', 'dsapi', 'notif']]] } } };
+      controle: { t: 'Controle', s: 'só a administração vê', g: [['Riscos', ['aud', 'pdesc', 'sac']], ['Dinheiro', ['fin', 'cv']], ['Compras', ['forn', 'transf']], ['Sistema', ['sd', 'dsapi', 'notif']]] } } };
 }
 function abrirHub(k) {
   const H = hubsDoCargo_(); if (!H) return;
