@@ -2182,12 +2182,14 @@ function dossiePd_(cx) {
 }
 // busca de peça no estoque (reaproveita a busca do Estoque)
 function buscaPecaPd_(cx, loja, aoEscolher) {
-  const ln = el('div'); ln.style.cssText = 'display:flex;gap:8px'; const q = el('input'); q.type = 'search'; q.placeholder = '🔎 Nome, referência ou código'; q.style.cssText = 'flex:1;min-width:0'; const go = el('button', 'btn', 'Buscar'); ln.append(q, go);
+  const ln = el('div'); ln.style.cssText = 'display:flex;gap:8px'; const q = el('input'); q.type = 'search'; q.placeholder = '🔎 Nome, referência ou código'; q.style.cssText = 'flex:1;min-width:0'; const cam = el('button', 'btn', '📷'); cam.type = 'button'; cam.title = 'Ler o código de barras pela câmera'; cam.style.flex = 'none'; const go = el('button', 'btn', 'Buscar'); ln.append(q, cam, go);
   const res = el('div'); res.style.cssText = 'display:grid;gap:6px;margin-top:8px'; cx.append(ln, res);
   const busca = () => { const t = q.value.trim(); if (t.length < 2) { toast('Digite pelo menos 2 letras.'); return; } res.replaceChildren(el('div', 'sub', 'Buscando…'));
     rodar('estoqueBuscar', [S.token, t, loja || '', true, 0], (r) => { res.replaceChildren(); if (!r.itens.length) { res.append(el('div', 'sub', 'Nada encontrado.')); return; }
       r.itens.slice(0, 20).forEach((m) => { const x = el('button', 'btn'); x.type = 'button'; x.style.cssText = 'text-align:left;width:100%'; x.append(el('b', '', m.nome), el('div', 'sub', 'Ref ' + m.ref + ' · ' + rs(m.preco) + ' · ' + m.total + ' na loja')); x.addEventListener('click', () => aoEscolher(m, x)); res.append(x); }); }); };
-  go.addEventListener('click', busca); q.addEventListener('keydown', (e) => { if (e.key === 'Enter') busca(); }); setTimeout(() => q.focus(), 50);
+  go.addEventListener('click', busca); q.addEventListener('keydown', (e) => { if (e.key === 'Enter') busca(); });
+  cam.addEventListener('click', () => lerCodigoCamera((cod) => { q.value = cod; busca(); })); // lê o código de barras e já busca a peça
+  setTimeout(() => q.focus(), 50);
 }
 function formPromo_(b) {
   const r = PD.r, sel = [], st = { lojas: LOJAS_TODAS.slice() }; b.replaceChildren(); const volta = el('button', 'btn', '‹ Voltar'); volta.addEventListener('click', () => desenharPd_(b)); b.append(volta, el('h2', '', '🏷️ Nova promoção'));
