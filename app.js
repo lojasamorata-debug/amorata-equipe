@@ -5053,7 +5053,7 @@ function cardHolerites(r) {
   const prev = el('div'); prev.style.marginTop = '8px';
   fi.addEventListener('change', () => { const fs = [...fi.files]; if (fs.length) lerHolerites(fs, mes, prev, pes); });
   const acp = el('button', 'btn sm', '📊 Quem já viu e quem assinou'); acp.style.margin = '4px 0 6px'; acp.addEventListener('click', () => abrirAcompanhamento(mes.value)); c.append(acp);
-  c.append(el('div', 'sub', 'Mês dos documentos'), mes, el('div', 'sub', 'Escolha TODOS os PDFs de uma vez: holerites das lojas, folhas de ponto, bancos de horas (pode ser um PDF por pessoa). O app descobre o tipo de cada arquivo e a dona de cada página, e junta tudo de cada funcionária num documento só — uma assinatura e um crédito na ZapSign.'), fi, prev);
+  c.append(el('div', 'sub', 'Mês dos documentos'), mes, el('div', 'sub', 'Escolha TODOS os PDFs de uma vez: holerites das lojas, folhas de ponto, bancos de horas (pode ser um PDF por pessoa). O app descobre o tipo de cada arquivo e a dona de cada página. Holerite, folha de ponto e banco de horas vão SEPARADOS (holerite + anexos): ela assina tudo de uma vez e cada documento é arquivado na pasta certa do Drive.'), fi, prev);
   [...c.querySelectorAll(':scope > .sub')].slice(1).forEach((x) => { x.style.marginTop = '8px'; });
   return c;
 }
@@ -5123,7 +5123,7 @@ function desenharPrevHol(docs, loja, mesInp, prev, pes, linhas) {
   const grupos = () => { const g = {}; linhas.forEach((l) => { if (l.p) { const x = g[l.p.usuario] = g[l.p.usuario] || { p: l.p, pags: [], tipos: [] }; x.pags.push(l); if (x.tipos.indexOf(l.tipo) < 0) x.tipos.push(l.tipo); } }); return Object.values(g); };
   function resumo() { const g = grupos(), sem = g.filter((x) => !(x.p.nomeCompleto && x.p.email)), soltas = linhas.filter((l) => !l.p).length, so1 = g.filter((x) => x.tipos.length < docs.length).map((x) => primeiroNome(x.p.nome));
     rs2.textContent = g.length + ' funcionária(s) · ' + soltas + ' página(s) sem dono' + (so1.length && docs.length > 1 ? ' · ⚠️ sem todos os documentos: ' + so1.join(', ') : '') + (sem.length ? ' · ⚠️ sem dados para assinar: ' + sem.map((x) => primeiroNome(x.p.nome)).join(', ') : '');
-    env.textContent = '✍️ Enviar ' + (g.length - sem.length) + ' para assinar · ' + mesInp.value.slice(5, 7) + '/' + mesInp.value.slice(0, 4) + ' (1 assinatura por pessoa)'; env.disabled = !(g.length - sem.length); }
+    env.textContent = '✍️ Enviar ' + (g.length - sem.length) + ' para assinar · ' + mesInp.value.slice(5, 7) + '/' + mesInp.value.slice(0, 4) + ' (1 assinatura · documentos separados)'; env.disabled = !(g.length - sem.length); }
   resumo(); mesInp.addEventListener('change', resumo);
   env.addEventListener('click', async () => {
     const g = grupos().filter((x) => x.p.nomeCompleto && x.p.email); if (!g.length) return; env.disabled = true; res.replaceChildren();
@@ -5131,10 +5131,18 @@ function desenharPrevHol(docs, loja, mesInp, prev, pes, linhas) {
       const PL = await carregarPdfLib(), srcs = []; for (const d of docs) srcs.push(await PL.PDFDocument.load(d.by, { ignoreEncryption: true })); const out = [];
       for (let k = 0; k < g.length; k++) {
         const x = g[k]; env.textContent = 'Enviando ' + (k + 1) + ' de ' + g.length + '…';
-        const nd = await PL.PDFDocument.create();
-        for (let a = 0; a < docs.length; a++) { const idx = x.pags.filter((l) => l.a === a).map((l) => l.i); if (!idx.length) continue; const cps = await nd.copyPages(srcs[a], idx); cps.forEach((pg) => nd.addPage(pg)); }
-        const b64 = await nd.saveAsBase64(), tipos = docs.map((d) => d.tipo).filter((t) => x.tipos.indexOf(t) >= 0);
-        await new Promise((ok) => google.script.run.withSuccessHandler(() => { out.push('✅ ' + primeiroNome(x.p.nome) + ' · ' + tipos.join(' + ')); ok(); }).withFailureHandler((e) => { out.push('⚠️ ' + primeiroNome(x.p.nome) + ': ' + ((e && e.message) || 'erro')); ok(); }).rhHoleriteEnviar(S.token, x.p.usuario, mesInp.value, b64, nomeOrigHol(x, docs, mesInp.value), false, tipos));
+        // um PDF por tipo (holerite, ponto, banco de horas): mantém separados para anexar e arquivar em pastas diferentes
+        const porTipo = {}; x.pags.forEach((l) => { (porTipo[l.tipo] = porTipo[l.tipo] || []).push(l); });
+        const ordem = ['Holerite', 'Folha de ponto', 'Banco de horas', 'Férias', 'Outro'], ord = (t) => { const i = ordem.indexOf(t); return i < 0 ? 9 : i; };
+        const tiposOrd = Object.keys(porTipo).sort((a, b) => ord(a) - ord(b)), arquivos = [];
+        for (const tp of tiposOrd) {
+          const nd = await PL.PDFDocument.create();
+          for (let a = 0; a < docs.length; a++) { const idx = porTipo[tp].filter((l) => l.a === a).map((l) => l.i); if (!idx.length) continue; const cps = await nd.copyPages(srcs[a], idx); cps.forEach((pg) => nd.addPage(pg)); }
+          if (!nd.getPageCount()) continue;
+          const b64 = await nd.saveAsBase64();
+          arquivos.push({ tipo: tp, b64: b64, nome: (mesInp.value + '-' + (NOME_TIPO_ARQ[tp] || semAcC(tp)) + '-' + semAcC(x.p.nomeCompleto || x.p.nome)).slice(0, 240) + '.pdf' });
+        }
+        await new Promise((ok) => google.script.run.withSuccessHandler(() => { out.push('✅ ' + primeiroNome(x.p.nome) + ' · ' + tiposOrd.join(' + ')); ok(); }).withFailureHandler((e) => { out.push('⚠️ ' + primeiroNome(x.p.nome) + ': ' + ((e && e.message) || 'erro')); ok(); }).rhLoteEnviar(S.token, x.p.usuario, mesInp.value, arquivos, false));
       }
       res.replaceChildren(el('b', '', 'Resultado')); out.forEach((t2) => res.append(el('div', /^✅/.test(t2) ? 'sub' : 'aviso-meta', t2))); env.textContent = 'Enviado ✅'; toast('Documentos enviados para assinatura ✍️');
     } catch (e) { res.replaceChildren(el('div', 'aviso-meta', 'Erro: ' + (e.message || e))); env.disabled = false; resumo(); }
