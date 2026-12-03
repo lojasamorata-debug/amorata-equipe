@@ -31,8 +31,9 @@ if (HOSPEDADO) {
   const VOO = {}, MEM = {};
   // indicador "Atualizando…" / "Atualizado": a pessoa sempre sabe se ainda está carregando
   let NLEIT = 0, SYNC_T = null; const sync = (d) => { NLEIT = Math.max(0, NLEIT + d); const x = document.getElementById('sync'); if (!x) return; clearTimeout(SYNC_T);
-    if (NLEIT > 0) SYNC_T = setTimeout(() => { x.className = 'on'; x.textContent = 'Atualizando…'; }, 350);
-    else if (x.className === 'on') { x.className = 'on ok'; x.textContent = '✓ Atualizado'; SYNC_T = setTimeout(() => { x.className = ''; }, 1400); } };
+    // só avisa se a carga travar de verdade (passar de 6s); no uso normal não aparece e não pisca "Atualizado"
+    if (NLEIT > 0) SYNC_T = setTimeout(() => { x.className = 'on'; x.textContent = 'Atualizando…'; }, 6000);
+    else { x.className = ''; } };
   window.__syncReset = () => { NLEIT = 0; sync(0); };
   const chamar0 = (fn, args, ok, falha) => {
     if (!LEITURA.test(fn) || !ok) return chamar(fn, args, ok, falha);
