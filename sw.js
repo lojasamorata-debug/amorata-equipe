@@ -1,6 +1,6 @@
 // Amorata Equipe: abre na hora com a cópia guardada e busca a versão nova por trás.
 // Quando a versão nova chega, o app mostra um aviso para atualizar. Sem internet, usa a cópia guardada.
-const CACHE = 'amorata-equipe-v32'; // v7: o código do app saiu do index.html para app.js (abre mais rápido: o celular guarda o código já compilado)
+const CACHE = 'amorata-equipe-v33'; // v7: o código do app saiu do index.html para app.js (abre mais rápido: o celular guarda o código já compilado)
 const ARQS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQS)).catch(() => {})); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -13,18 +13,13 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(e.request).then((c) => c || fetch(e.request).then((r) => { const cp = r.clone(); caches.open(CACHE).then((ca) => ca.put(e.request, cp)); return r; })));
     return;
   }
+  // página: busca primeiro na internet (até 4 s) para o celular sempre abrir na versão nova; sem internet ou lenta, usa a cópia guardada
   const chave = './index.html';
-  e.respondWith(caches.open(CACHE).then((ca) => ca.match(chave).then((guardada) => {
-    const rede = fetch(u.pathname + (u.search || ''), { cache: 'no-cache' }).then((r) => {
-      if (r && r.ok) {
-        const nova = assinatura(r) !== assinatura(guardada);
-        ca.put(chave, r.clone()).then(() => { if (guardada && nova) self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.postMessage({ tipo: 'nova-versao' }))); });
-      }
-      return r;
-    });
-    if (guardada) { e.waitUntil(rede.catch(() => {})); return guardada; }
-    return rede.catch(() => caches.match('./'));
-  })));
+  e.respondWith(caches.open(CACHE).then((ca) => {
+    const rede = fetch(u.pathname + (u.search || ''), { cache: 'no-cache' }).then((r) => { if (r && r.ok) ca.put(chave, r.clone()); return r; });
+    const espera = new Promise((ok) => setTimeout(ok, 4000)).then(() => ca.match(chave));
+    return Promise.race([rede.catch(() => null), espera]).then((r) => r || rede.catch(() => null).then((x) => x || ca.match(chave)).then((x) => x || caches.match('./')));
+  }));
 });
 // notificações (Web Push): mostra o aviso e abre o app ao tocar
 self.addEventListener('push', (e) => {
