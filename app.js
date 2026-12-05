@@ -4884,7 +4884,7 @@ function passosInstalar() {
 }
 // ---------- Meu RH ----------
 let RH = null, RH_SEL = '';
-const RH_IC = { 'Holerite': '💵', 'Folha de ponto': '🕘', 'Banco de horas': '⏱️', 'Férias': '🏖️', 'Contrato': '📝', 'Atestado': '🩺', 'Documento pessoal': '🪪', 'Comunicado': '📢', 'Outro': '📄' };
+const RH_IC = { 'Holerite': '💵', 'Folha de ponto': '🕘', 'Banco de horas': '⏱️', 'Férias': '🏖️', 'Contrato': '📝', 'Atestado': '🩺', 'Documento pessoal': '🪪', 'Escala': '🗓️', 'Comunicado': '📢', 'Outro': '📄' };
 function carregarRHBadge() { if (!S || S.cargo === 'ADMIN') return; google.script.run.withSuccessHandler((r) => { RH = r; const n = $('rh-n'); n.textContent = r.novos; n.classList.toggle('hide', !r.novos); desenharMenu(); }).withFailureHandler(() => {}).rhLista(S.token, ''); }
 function abrirMeuRH() {
   const ant = $('rh'); if (ant) ant.remove();
