@@ -357,12 +357,13 @@ function desenharMe(r) {
   $('me').classList.remove('hide'); const b = $('me-box'); b.replaceChildren();
   const fol = r.dias.slice(0, 7).filter((d) => d.status && d.status !== 'TRABALHA').map((d) => DS2[new Date(d.data + 'T12:00:00').getDay()]);
   $('me-n').textContent = fol.length ? 'folga: ' + fol.join(', ') : '';
-  const g = el('div', 'esc-d'); g.id = 'me-grade';
+  const detAberto = (() => { const d = document.querySelector('[data-esc-det]'); return !!(d && d.isConnected && d.offsetParent); })();
+  const g = el('div', 'esc-d'); if (!detAberto) g.id = 'me-grade';
   r.dias.slice(0, 14).forEach((d, i) => { const dd = new Date(d.data + 'T12:00:00'), c = el('div', (d.status === 'TRABALHA' ? 't' : d.status ? 'f' : '') + (d.feriado ? ' fe' : '') + (i === 0 ? ' h' : '')); c.append(document.createTextNode(DS2[dd.getDay()]), el('b', '', String(dd.getDate())), document.createTextNode(d.feriado ? 'feriado' : d.status === 'TRABALHA' ? 'trabalha' : d.status ? d.status.toLowerCase().replace('folga de feriado', 'folga') : '—')); c.title = d.feriado || ''; g.append(c); });
   b.append(g);
   r.pedidos.forEach((p) => b.append(el('div', 'ped', (p.status === 'PENDENTE' ? '⏳ ' : p.status === 'APROVADA' ? '✅ ' : '❌ ') + 'Troca: folgar ' + isoBR(p.folgar).slice(0, 5) + ', trabalhar ' + isoBR(p.trabalhar).slice(0, 5) + ' · ' + p.status.toLowerCase())));
   const bt2 = el('button', 'btn sm', '🔁 Pedir troca de folga'); bt2.style.marginTop = '10px'; bt2.addEventListener('click', () => pedirTrocaUI(r)); b.append(bt2);
-  const cx = el('div'); cx.id = 'me-ass'; b.append(cx); ME_MES = {}; carregarEscMes_();
+  if (detAberto) return; const cx = el('div'); cx.id = 'me-ass'; b.append(cx); ME_MES = {}; carregarEscMes_();
 }
 // ---------- ✍️ escala do mês: a funcionária confere dia a dia e assina na tela; a gerência acompanha ----------
 const MESES_ = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -413,7 +414,8 @@ function desenharEscMesBox_(r) {
 }
 // estoquista não tem a aba Eu: a escala do mês abre num quadro próprio
 function abrirMinhaEscalaMes_() {
-  abrirDet('🗓️ Minha escala', (b) => { const g = el('div', 'esc-d'); g.id = 'me-grade'; g.append(el('div', 'sub', 'Carregando…')); const cx = el('div'); cx.id = 'me-ass'; b.append(g, cx); ME_MES = {}; carregarEscMes_(); });
+  document.querySelectorAll('#me-grade, #me-ass').forEach((x) => x.removeAttribute('id')); // o cartão escondido do início não pode ficar com os mesmos nomes
+  abrirDet('🗓️ Minha escala', (b) => { b.setAttribute('data-esc-det', '1'); const g = el('div', 'esc-d'); g.id = 'me-grade'; g.append(el('div', 'sub', 'Carregando…')); const cx = el('div'); cx.id = 'me-ass'; b.append(g, cx); ME_MES = {}; carregarEscMes_(); });
 }
 function abrirEscMes_(r) {
   abrirDet('🗓️ Escala de ' + mesNome_(r.mes), (b) => {
