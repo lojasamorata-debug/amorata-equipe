@@ -2639,8 +2639,6 @@ function maisVendidosUI(b) {
 function desenharCards() {
   const box = $('i-cards'); if (!box || !INI) return; const r = INI, R = r.rede; box.replaceChildren();
   const card = (cls, dt, dt2, fn) => { const c = el('div', 'dc ' + (cls || '')), t = el('div', 'dt'); const s1 = el('span', '', dt), q = ajudaQ(dt); if (q) s1.append(q); t.append(s1, el('span', '', dt2 || 'ver ›')); c.append(t); if (fn) c.addEventListener('click', fn); box.append(c); return c; };
-  // 🔥 mais vendidos (administração): ranking por período, usando só o que o app já guardou (não consulta a API) — substituiu o antigo "Peças vendidas no dia" (que puxava 60 dias da API)
-  if (S.cargo === 'ADMIN') { const mvc = card('full', '🔥 Mais vendidos', 'ver ›', () => abrirMaisVendidos()); mvc.append(el('div', 'sm', 'Ranking do que mais saiu nas lojas (hoje, 7 ou 30 dias). Usa o que o app já guardou — não consulta a API.')); }
   const serieTot = r.serie && r.serie.dias.length ? r.serie.dias.map((_, i) => Object.keys(r.serie.lojas).reduce((a, l) => a + (r.serie.lojas[l][i] || 0), 0)) : [];
   const metaDiaTot = r.serie ? Object.keys(r.serie.metaDia).reduce((a, l) => a + (r.serie.metaDia[l] || 0), 0) : 0;
   // 1. resultado do mês
@@ -4099,9 +4097,9 @@ function telaResultados_(v) {
 function atalhosHoje_(box, tit) {
   if (!novoNav_()) return; const v = S.cargo === 'VENDEDORA', a = S.cargo === 'ADMIN';
   const L = v ? [['sos', 'Chamar gerente', 'mural', () => abrirSOS()], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['cli', 'Cliente', 'cli', () => irAba_('cli')], ['estq', 'Estoque', 'est', () => HUB_X.estq[3]()], ['cb', 'Cashback', 'cb', () => irAba_('cb')], ['res', 'Meu mês', 'rel', () => abrirHub('resultados')]]
-    : a ? [['res', 'Resultados', 'rel', () => abrirHub('resultados')], ['filas', 'Filas ao vivo', 'fila', () => HUB_X.filas[3]()], ['aud', 'Auditoria', 'aud', () => irAba_('aud')], ['fin', 'Financeiro', 'fin', () => irAba_('fin')], ['gmet', 'Metas', 'meta', () => HUB_X.gmet[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]]
+    : a ? [['res', 'Resultados', 'rel', () => abrirHub('resultados')], ['mv', 'Mais vendidos', 'est', () => abrirMaisVendidos()], ['filas', 'Filas ao vivo', 'fila', () => HUB_X.filas[3]()], ['aud', 'Auditoria', 'aud', () => irAba_('aud')], ['fin', 'Financeiro', 'fin', () => irAba_('fin')], ['gmet', 'Metas', 'meta', () => HUB_X.gmet[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]]
     : [['res', 'Cada uma', 'rel', () => abrirHub('resultados')], ['reun', 'Reunião', 'gest', () => abrirReuniao()], ['pv', 'Pré-venda', 'pv', () => irAba_('pv')], ['gesc', 'Escala', 'dia', () => HUB_X.gesc[3]()], ['gck', 'Tarefas', 'gest', () => HUB_X.gck[3]()], ['gpla', 'Planos', 'pde', () => HUB_X.gpla[3]()], ['mural', 'Mural', 'mural', () => { EQS.sec = 'mural'; abrirHub('equipe'); }]];
-  const g = el('div', 'atalhos'); L.filter(([k]) => k === 'res' || k === 'sos' || HUB_X[k] || abaVisivel_(k)).slice(0, 6).forEach(([k, t, ic, fn]) => { const b = el('button'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('span', '', t)); b.addEventListener('click', fn); g.append(b); });
+  const g = el('div', 'atalhos'); L.filter(([k]) => k === 'res' || k === 'sos' || k === 'mv' || HUB_X[k] || abaVisivel_(k)).slice(0, a ? 7 : 6).forEach(([k, t, ic, fn]) => { const b = el('button'); b.type = 'button'; const m = el('span', 'mi'); m.append(icoSvg(ic)); b.append(m, el('span', '', t)); b.addEventListener('click', fn); g.append(b); });
   if (g.childElementCount) { box.append(tit('Atalhos'), g); }
 }
 // ---------- 📄 Relatório individual do mês por vendedora (dados de planilha: importação do USE + fila; nenhuma chamada à API do USE) ----------
