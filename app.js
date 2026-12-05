@@ -2639,9 +2639,7 @@ function maisVendidosUI(b) {
 function desenharCards() {
   const box = $('i-cards'); if (!box || !INI) return; const r = INI, R = r.rede; box.replaceChildren();
   const card = (cls, dt, dt2, fn) => { const c = el('div', 'dc ' + (cls || '')), t = el('div', 'dt'); const s1 = el('span', '', dt), q = ajudaQ(dt); if (q) s1.append(q); t.append(s1, el('span', '', dt2 || 'ver ›')); c.append(t); if (fn) c.addEventListener('click', fn); box.append(c); return c; };
-  // 🛍️ peças vendidas no dia (administração): abre a lista geral ou por loja
-  if (S.cargo === 'ADMIN') { const pc = card('full', '🛍️ Peças vendidas no dia', 'ver ›', () => abrirPecasVendidas()); pc.append(el('div', 'sm', 'O que saiu hoje (ou em outro dia), na rede ou por loja: novidades vendendo bem, peças que estavam paradas, campeãs e o que está acabando.')); }
-  // 🔥 mais vendidos (administração): ranking por período, usando só o que o app já guardou (não consulta a API)
+  // 🔥 mais vendidos (administração): ranking por período, usando só o que o app já guardou (não consulta a API) — substituiu o antigo "Peças vendidas no dia" (que puxava 60 dias da API)
   if (S.cargo === 'ADMIN') { const mvc = card('full', '🔥 Mais vendidos', 'ver ›', () => abrirMaisVendidos()); mvc.append(el('div', 'sm', 'Ranking do que mais saiu nas lojas (hoje, 7 ou 30 dias). Usa o que o app já guardou — não consulta a API.')); }
   const serieTot = r.serie && r.serie.dias.length ? r.serie.dias.map((_, i) => Object.keys(r.serie.lojas).reduce((a, l) => a + (r.serie.lojas[l][i] || 0), 0)) : [];
   const metaDiaTot = r.serie ? Object.keys(r.serie.metaDia).reduce((a, l) => a + (r.serie.metaDia[l] || 0), 0) : 0;
