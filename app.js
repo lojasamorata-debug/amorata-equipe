@@ -2613,11 +2613,36 @@ function pecasVendidasUI(b) {
     box.append(el('div', 'nota', 'Como a peça é classificada: Novidade = entrou na loja nos últimos 30 dias e não vendia antes (vendendo bem = 4 ou mais na semana). Estava parada = nenhuma venda nos 60 dias anteriores. Campeã = 6 ou mais na semana. Saída lenta = até 2 vendas em 60 dias. O estoque é o de agora.'));
   }).withFailureHandler((e) => { if (box.isConnected) box.replaceChildren(el('div', 'card', '⚠️ ' + amigavel((e && e.message) || String(e)))); }).pecasVendidas(S.token, PV2.loja, dia === hj ? '' : dia);
 }
+const MV = { loja: 'TODAS', dias: 7 };
+function abrirMaisVendidos() { abrirDet('🔥 Mais vendidos', (b) => maisVendidosUI(b)); }
+function maisVendidosUI(b) {
+  b.replaceChildren();
+  const topo = el('div'); topo.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px';
+  const sl = el('select'); [['TODAS', 'Rede inteira']].concat((S.lojas || []).filter((l) => l !== 'TODAS').map((l) => [l, l])).forEach(([v, t]) => { const o = el('option', '', t); o.value = v; if (v === MV.loja) o.selected = true; sl.append(o); }); sl.addEventListener('change', () => { MV.loja = sl.value; maisVendidosUI(b); });
+  const ch = el('div'); ch.style.cssText = 'display:flex;gap:6px'; [[1, 'Hoje'], [7, '7 dias'], [30, '30 dias']].forEach(([d, t]) => { const x = el('button', 'btn sm' + (MV.dias === d ? ' on' : ''), t); x.addEventListener('click', () => { MV.dias = d; maisVendidosUI(b); }); ch.append(x); });
+  topo.append(sl, ch); b.append(topo);
+  const box = el('div'); box.append(el('div', 'sub', 'Carregando (sem consultar a API — usa o que o app já guardou)…')); b.append(box);
+  google.script.run.withSuccessHandler((r) => { if (!box.isConnected) return; box.replaceChildren();
+    const k = el('div', 'pv-kpi'); [[r.pecas, 'peças'], [rs(r.valor), 'vendido'], [r.modelos, 'modelos']].forEach(([v, t]) => { const d = el('div'); d.append(el('b', '', String(v)), el('span', '', t)); k.append(d); }); box.append(k);
+    if (!r.lista.length) { box.append(el('div', 'card', r.diasOk ? 'Nenhuma venda registrada no período.' : 'Ainda não há dias guardados para esse período. Vai preenchendo conforme o app roda.')); return; }
+    const lst = el('div');
+    r.lista.forEach((x, i) => { const c = el('div', 'card'); c.style.cssText = 'padding:10px 12px;margin-bottom:8px';
+      const h = el('div'); h.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:baseline'; h.append(el('b', '', (i + 1) + 'º ' + x.nome + ' · ref ' + x.ref), el('b', '', x.q + (x.q > 1 ? ' peças' : ' peça'))); c.append(h);
+      const linhas = [rs(x.v) + ' vendido', 'estoque agora: ' + x.estoque];
+      if (r.loja === 'TODAS') linhas.push(Object.keys(x.lojas).map((l) => l + ' ' + x.lojas[l]).join(' · '));
+      if (x.cores.length || x.tams.length) linhas.push([x.cores.join(', '), x.tams.length ? 'tam ' + x.tams.join(', ') : ''].filter(Boolean).join(' · '));
+      linhas.forEach((t) => c.append(el('div', 'sub', t))); lst.append(c); });
+    box.append(lst);
+    box.append(el('div', 'nota', 'Ranking por peças vendidas no período, usando os dias que o app já tem guardados — não consulta a API' + (r.diasFalta ? ' · ' + r.diasOk + ' de ' + (r.diasOk + r.diasFalta) + ' dias disponíveis' : '') + '.'));
+  }).withFailureHandler((e) => { if (box.isConnected) box.replaceChildren(el('div', 'card', '⚠️ ' + amigavel((e && e.message) || String(e)))); }).maisVendidos(S.token, MV.loja, MV.dias);
+}
 function desenharCards() {
   const box = $('i-cards'); if (!box || !INI) return; const r = INI, R = r.rede; box.replaceChildren();
   const card = (cls, dt, dt2, fn) => { const c = el('div', 'dc ' + (cls || '')), t = el('div', 'dt'); const s1 = el('span', '', dt), q = ajudaQ(dt); if (q) s1.append(q); t.append(s1, el('span', '', dt2 || 'ver ›')); c.append(t); if (fn) c.addEventListener('click', fn); box.append(c); return c; };
   // 🛍️ peças vendidas no dia (administração): abre a lista geral ou por loja
   if (S.cargo === 'ADMIN') { const pc = card('full', '🛍️ Peças vendidas no dia', 'ver ›', () => abrirPecasVendidas()); pc.append(el('div', 'sm', 'O que saiu hoje (ou em outro dia), na rede ou por loja: novidades vendendo bem, peças que estavam paradas, campeãs e o que está acabando.')); }
+  // 🔥 mais vendidos (administração): ranking por período, usando só o que o app já guardou (não consulta a API)
+  if (S.cargo === 'ADMIN') { const mvc = card('full', '🔥 Mais vendidos', 'ver ›', () => abrirMaisVendidos()); mvc.append(el('div', 'sm', 'Ranking do que mais saiu nas lojas (hoje, 7 ou 30 dias). Usa o que o app já guardou — não consulta a API.')); }
   const serieTot = r.serie && r.serie.dias.length ? r.serie.dias.map((_, i) => Object.keys(r.serie.lojas).reduce((a, l) => a + (r.serie.lojas[l][i] || 0), 0)) : [];
   const metaDiaTot = r.serie ? Object.keys(r.serie.metaDia).reduce((a, l) => a + (r.serie.metaDia[l] || 0), 0) : 0;
   // 1. resultado do mês
