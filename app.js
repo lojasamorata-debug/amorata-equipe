@@ -372,7 +372,7 @@ function tabelaEscMes_(dias) {
   const t = el('div', 'esc-mes');
   dias.forEach((d) => {
     const dd = new Date(d.data + 'T12:00:00'), tr = d.status === 'TRABALHA', l = el('div', 'esc-ln' + (tr || !d.status ? '' : ' fol'));
-    l.append(el('b', '', isoBR(d.data).slice(0, 5)), el('span', '', DS2[dd.getDay()]), el('span', '', tr ? (d.entrada && d.saida ? d.entrada + ' às ' + d.saida : 'trabalha') : d.status ? d.status.charAt(0) + d.status.slice(1).toLowerCase() : '—'));
+    l.append(el('b', '', isoBR(d.data).slice(0, 5)), el('span', '', DS2[dd.getDay()]), el('span', '', tr ? (d.entrada && d.saida ? d.entrada + ' às ' + d.saida + (d.almoco && d.intervalo ? ' · intervalo ' + d.almoco + ' (' + d.intervalo + ' min)' : '') : 'trabalha') : d.status ? d.status.charAt(0) + d.status.slice(1).toLowerCase() : '—'));
     if (d.feriado) l.append(el('span', 'fe', '🎉 ' + d.feriado));
     t.append(l);
   });
@@ -416,7 +416,7 @@ function abrirEscMes_(r) {
     b.append(tabelaEscMes_(r.dias));
     if (a.status === 'ASSINADA') {
       b.append(el('div', 'motiva', '✅ Você assinou esta escala em ' + a.quando + '.'));
-      if (a.url) { const p = el('button', 'btn big', '📄 Ver o documento assinado'); p.style.cssText = 'width:100%;margin-top:10px'; p.addEventListener('click', () => window.open(a.url, '_blank')); b.append(p); }
+      if (a.url) { const p = el('button', 'btn big', '📄 Ver o documento assinado'); p.style.cssText = 'width:100%;margin-top:10px'; p.addEventListener('click', () => verEscAssinada_(a)); b.append(p); }
       return;
     }
     if (a.status === 'ALTERADA') b.append(el('div', 'aviso-meta', '⚠️ Sua escala mudou depois da assinatura de ' + a.quando + '. Confira de novo e assine.'));
@@ -432,6 +432,12 @@ function abrirEscMes_(r) {
     b.append(ac, ok);
   });
 }
+// abre um PDF que veio do servidor em base64 (baixa no Android, abre no visualizador no iPhone)
+function abrirPdf_(r) {
+  if (!r || !r.b64) return; const bin = atob(r.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' })), a = document.createElement('a'); a.href = url; a.download = r.nome || 'escala.pdf'; a.target = '_blank'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function verEscAssinada_(a) { if (a.id) { toast('Gerando o PDF…'); rodar('baixarEscalaAssinada', [S.token, a.id], abrirPdf_); } else if (a.url) window.open(a.url, '_blank'); }
 let EA_T = 0;
 function carregarEscAss_(forca) {
   const m = $('gea-mes'); if (!m || !S) return; if (!m.value) m.value = mesISO_(new Date().getDate() >= 20 ? 1 : 0);
@@ -447,7 +453,7 @@ function desenharEscAss_(r) {
     tx.append(el('b', '', primeiroNome(p.nome)), el('div', 'sub', a.status === 'ASSINADA' ? '✅ assinou em ' + a.quando : a.status === 'ALTERADA' ? '⚠️ a escala mudou depois da assinatura de ' + a.quando : '⏳ ainda não assinou'));
     const bs = el('div'); bs.style.cssText = 'display:flex;gap:6px;flex-shrink:0';
     const ver = el('button', 'btn sm', 'Ver'); ver.addEventListener('click', () => abrirDet('🗓️ ' + primeiroNome(p.nome) + ' · ' + mesNome_(r.mes), (b) => b.append(tabelaEscMes_(p.dias)))); bs.append(ver);
-    if (a.url) { const pdf = el('button', 'btn sm', '📄'); pdf.title = 'Documento assinado'; pdf.addEventListener('click', () => window.open(a.url, '_blank')); bs.append(pdf); }
+    if (a.url) { const pdf = el('button', 'btn sm', '📄'); pdf.title = 'Documento assinado'; pdf.addEventListener('click', () => verEscAssinada_(a)); bs.append(pdf); }
     c.append(tx, bs); box.append(c);
   });
   $('gea-n').textContent = r.pessoas.length ? (r.pessoas.length - pend) + ' de ' + r.pessoas.length + ' assinaram' : '';
@@ -6965,6 +6971,7 @@ $('gf-ok').addEventListener('click', () => {
 });
 $('gx-ok').addEventListener('click', () => rodar('salvarExcecao', [S.token, $('g-loja').value, $('gx-data').value, $('gx-nome').value, $('gx-st').value], (r) => { EA_T = 0; desenharEscala(r); toast('Exceção salva'); }));
 $('gea-mes').addEventListener('change', () => carregarEscAss_(true));
+$('gea-pdf').addEventListener('click', () => { const b = $('gea-pdf'); b.disabled = true; b.textContent = 'Gerando…'; rodar('gerarPdfEscala', [S.token, $('g-loja').value, $('gea-mes').value], (r) => { b.disabled = false; b.textContent = '📄 Gerar PDF da escala'; abrirPdf_(r); }, () => { b.disabled = false; b.textContent = '📄 Gerar PDF da escala'; }); });
 $('gea-cob').addEventListener('click', () => rodar('cobrarEscala', [S.token, $('g-loja').value, $('gea-mes').value], (n) => toast(n ? 'Aviso enviado para ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' 🔔' : 'Todas já assinaram ✅')));
 // ---------- recados ----------
 let REC_COM = null;
