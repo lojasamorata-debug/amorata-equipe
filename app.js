@@ -384,7 +384,8 @@ const mesAssinar_ = () => mesISO_(new Date().getDate() >= 20 ? 1 : 0);
 function carregarEscMes_() {
   if (!S || S.cargo === 'ADMIN') return;
   const meses = [mesISO_(0)].concat(new Date().getDate() >= 20 ? [mesISO_(1)] : []); if (meses.indexOf(ME_VER) < 0) ME_VER = mesAssinar_();
-  meses.forEach((m) => google.script.run.withSuccessHandler((r) => { if (!r || !r.temEscala) return; ME_MES[r.mes] = r; desenharGradeMes_(); if (r.mes === mesAssinar_()) desenharEscMesBox_(r); }).withFailureHandler(() => {}).minhaEscalaMes(S.token, m));
+  const aviso = (t) => { const g = $('me-grade'); if (g && !Object.keys(ME_MES).length && /Carregando/.test(g.textContent)) { g.replaceChildren(el('div', 'sub', t)); } };
+  meses.forEach((m) => google.script.run.withSuccessHandler((r) => { if (!r || !r.temEscala) { aviso('Sua escala deste mês ainda não foi cadastrada. Fale com a gerência.'); return; } ME_MES[r.mes] = r; desenharGradeMes_(); if (r.mes === mesAssinar_()) desenharEscMesBox_(r); }).withFailureHandler((e) => aviso('Não deu para carregar a escala: ' + (e && e.message ? e.message : 'tente de novo em instantes.'))).minhaEscalaMes(S.token, m));
 }
 // calendário do mês inteiro: dia, folga/feriado ou horário de entrada e saída
 function desenharGradeMes_() {
