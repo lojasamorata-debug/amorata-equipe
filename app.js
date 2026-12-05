@@ -465,6 +465,61 @@ function desenharEscAss_(r) {
     c.append(tx, bs); box.append(c);
   });
   $('gea-n').textContent = r.pessoas.length ? (r.pessoas.length - pend) + ' de ' + r.pessoas.length + ' assinaram' : '';
+  try { desenharGradeEquipe_(r); } catch (e) { console.error(e); }
+}
+// ---------- 5x2: calendário do mês da equipe (folgas que mudam toda semana) ----------
+const LOJAS_5X2 = ['Cerâmica', 'Cruzeiro do Sul'];
+const eh5x2_ = () => LOJAS_5X2.indexOf(($('g-loja') || {}).value) >= 0;
+function modoEscala5x2_() { const on = eh5x2_(); ['ge-sem-txt', 'ge-lin', 'ge-ok'].forEach((id) => { const x = $(id); if (x) x.classList.toggle('hide', on); }); const g = $('ge-grade'); if (g) g.classList.toggle('hide', !on); return on; }
+let GG = null, GG_MUD = {};
+function desenharGradeEquipe_(r) {
+  const box = $('ge-grade'); if (!box || !modoEscala5x2_() || !r || !r.pessoas) return;
+  GG = r; GG_MUD = {}; box.replaceChildren();
+  const h = el('h2'); h.append(el('span', '', '🗓️ Escala de ' + mesNome_(r.mes) + ' · folgas'), el('span', 'sub', '')); box.append(h);
+  box.append(el('div', 'sub', 'Toque no dia para trocar entre trabalha (T) e folga (F). Ajuste o mês inteiro e salve no final. A meta do dia de cada uma é dividida só pelos dias em que ela trabalha.'));
+  if (!r.pessoas.length) { box.append(el('div', 'vazio', 'Ninguém com escala cadastrada nesta loja.')); return; }
+  const dias = r.pessoas[0].dias.map((d) => d.data), WDL = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+  const st = (p, i) => { const k = p.usuario + '|' + dias[i]; return GG_MUD[k] ? GG_MUD[k].status : p.dias[i].status; };
+  const fixo = (d) => !!d.status && d.status !== 'TRABALHA' && d.status !== 'FOLGA';
+  const wrap = el('div', 'gg-wrap'), tb = el('table', 'gg'), th = el('tr'); th.append(el('th', 'nm', ''));
+  dias.forEach((d) => { const w = new Date(d + 'T12:00:00').getDay(), c = el('th', w === 0 ? 'dom' : ''); c.append(document.createTextNode(WDL[w]), el('b', '', String(+d.slice(8)))); th.append(c); }); tb.append(th);
+  const linhas = [];
+  r.pessoas.forEach((p) => {
+    const tr = el('tr'), nm = el('td', 'nm'); nm.append(document.createTextNode(primeiroNome(p.nome))); const sm = el('small'); nm.append(sm); tr.append(nm);
+    const cels = [];
+    p.dias.forEach((d, i) => {
+      const w = new Date(dias[i] + 'T12:00:00').getDay(), td = el('td', 'c' + (w === 0 ? ' dom' : '')), sp = el('span'); td.append(sp); cels.push(td);
+      if (d.feriado) td.title = d.feriado;
+      if (!fixo(d) && d.status) td.addEventListener('click', () => { const k = p.usuario + '|' + dias[i], novo = st(p, i) === 'TRABALHA' ? 'FOLGA' : 'TRABALHA'; if (novo === d.status) delete GG_MUD[k]; else GG_MUD[k] = { data: dias[i], nome: p.nome, status: novo }; pintar(); });
+      tr.append(td);
+    });
+    linhas.push({ p: p, cels: cels, sm: sm }); tb.append(tr);
+  });
+  const cob = el('tr', 'cob'), cn = el('td', 'nm', 'Na loja'); cob.append(cn); const cc = dias.map((d, i) => { const td = el('td', new Date(d + 'T12:00:00').getDay() === 0 ? 'dom' : ''); cob.append(td); return td; }); tb.append(cob);
+  wrap.append(tb); box.append(wrap);
+  box.append(el('div', 'gg-leg', 'T trabalha · F folga · cinza: feriado, atestado ou férias · contorno amarelo: mudança ainda não salva'));
+  const av = el('div', 'gg-av'); box.append(av);
+  const bt = el('button', 'btn pri big', 'Salvar escala do mês'); bt.style.marginTop = '10px'; box.append(bt);
+  function pintar() {
+    linhas.forEach((l) => {
+      l.cels.forEach((td, i) => { const d = l.p.dias[i], s = st(l.p, i), sp = td.firstChild; td.classList.remove('t', 'f', 'x'); td.classList.toggle('mud', !!GG_MUD[l.p.usuario + '|' + dias[i]]);
+        if (fixo(d)) { td.classList.add('x'); sp.textContent = d.status === 'FERIADO' ? '🎉' : d.status.charAt(0); } else if (!s) { sp.textContent = ''; } else { td.classList.add(s === 'TRABALHA' ? 't' : 'f'); sp.textContent = s === 'TRABALHA' ? 'T' : 'F'; } });
+      // folgas por semana (seg a dom), só semanas inteiras dentro do mês
+      const sem = []; let ini = dias.findIndex((d) => new Date(d + 'T12:00:00').getDay() === 1);
+      for (let i = ini; i >= 0 && i + 6 < dias.length; i += 7) { let n = 0, fer = false; for (let j = i; j < i + 7; j++) { if (l.p.dias[j].feriado) fer = true; if (st(l.p, j) !== 'TRABALHA') n++; } sem.push(fer ? '🎉' : n); } // semana com feriado não entra na conferência
+      l.sm.textContent = 'folgas/sem: ' + (sem.join(' ') || '—'); l.sm.className = sem.some((n) => typeof n === 'number' && n !== 2) ? 'mal' : '';
+    });
+    const alertas = [];
+    cc.forEach((td, i) => { const n = linhas.filter((l) => st(l.p, i) === 'TRABALHA').length, dom = new Date(dias[i] + 'T12:00:00').getDay() === 0, fer = linhas.some((l) => l.p.dias[i].feriado);
+      td.textContent = n ? String(n) : '–'; const mal = !dom && !fer && n <= 1; td.className = (dom ? 'dom' : '') + (mal ? ' mal' : '');
+      if (mal) alertas.push(isoBR(dias[i]).slice(0, 5) + ' ' + WD[new Date(dias[i] + 'T12:00:00').getDay()] + ': ' + (n ? 'só 1 pessoa na loja' : 'ninguém para abrir a loja')); });
+    linhas.forEach((l) => { if (/mal/.test(l.sm.className)) alertas.push(primeiroNome(l.p.nome) + ': semana com número de folgas diferente de 2'); });
+    av.replaceChildren(...alertas.slice(0, 8).map((t) => el('div', '', '⚠️ ' + t)));
+    const n = Object.keys(GG_MUD).length; bt.disabled = !n; bt.textContent = n ? 'Salvar escala do mês (' + n + (n === 1 ? ' mudança)' : ' mudanças)') : 'Salvar escala do mês';
+  }
+  bt.addEventListener('click', () => { const ls = Object.values(GG_MUD); if (!ls.length) return; bt.disabled = true; bt.textContent = 'Salvando…';
+    rodar('salvarEscalaMes', [S.token, $('g-loja').value, ls], (r2) => { EA_T = 0; desenharEscAss_(r2); toast('Escala salva 🗓️ Quem já tinha assinado vai assinar de novo.'); rodar('escala', [S.token, $('g-loja').value], desenharEscala); }, () => { pintar(); }); });
+  pintar();
 }
 function pedirTrocaUI(r) {
   $('sh-t').textContent = 'Pedir troca de folga'; $('sh-s').textContent = 'A gerente recebe o pedido e aprova ou não. Se aprovar, sua escala muda sozinha.';
@@ -6928,7 +6983,7 @@ $('gm-ok').addEventListener('click', () => {
 // --- escala ---
 const DS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 function desenharEscala(r) {
-  try { carregarEscAss_(); } catch (e) {}
+  try { modoEscala5x2_(); carregarEscAss_(); } catch (e) {}
   GE = r; const box = $('ge-lin'); box.replaceChildren();
   r.pessoas.forEach((p) => {
     const c = el('div', 'pess-esc'); c.dataset.nome = p.nome; c.append(el('b', '', primeiroNome(p.nome) + (p.novo ? ' · sem escala cadastrada' : '')));
