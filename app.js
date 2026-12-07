@@ -468,7 +468,7 @@ function desenharEscAss_(r) {
   try { desenharGradeEquipe_(r); } catch (e) { console.error(e); }
 }
 // ---------- 5x2: calendário do mês da equipe (folgas que mudam toda semana) ----------
-const LOJAS_5X2 = ['Cerâmica', 'Cruzeiro do Sul', 'Via Verde'];
+const LOJAS_5X2 = ['Cerâmica', 'Cruzeiro do Sul', 'Via Verde', 'Sumaúma'];
 const eh5x2_ = () => LOJAS_5X2.indexOf(($('g-loja') || {}).value) >= 0;
 function modoEscala5x2_() { const on = eh5x2_(); ['ge-sem-txt', 'ge-lin', 'ge-ok'].forEach((id) => { const x = $(id); if (x) x.classList.toggle('hide', on); }); const g = $('ge-grade'); if (g) g.classList.toggle('hide', !on); return on; }
 let GG = null, GG_MUD = {};
