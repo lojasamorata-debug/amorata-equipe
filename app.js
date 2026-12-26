@@ -254,7 +254,7 @@ function abrirFicha(q) {
       const c = el('div', 'card'), hd = el('div'); hd.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:center';
       const nm = el('div'); nm.append(el('b', '', g.nome), el('div', 'sm', g.whatsapp + ' · ' + g.registros.length + (g.registros.length === 1 ? ' registro' : ' registros') + (g.compras ? ' · comprou ' + g.compras + 'x' : '')));
       hd.append(nm);
-      const fone = String(g.whatsapp || '').replace(/\D/g, ''); if (fone.length >= 10) { const wa = el('button', 'btn ok', '💬 WhatsApp'); wa.addEventListener('click', () => window.open('https://wa.me/55' + fone.replace(/^55/, '') + '?text=' + encodeURIComponent('Oi, ' + primeiroNome(g.nome) + '! Tudo bem? Aqui é a ' + primeiroNome(S.nome) + ' da Amorata 💜'), '_blank')); hd.append(wa); }
+      const fone = String(g.whatsapp || '').replace(/\D/g, ''); if (fone.length >= 10) { const wa = el('button', 'btn ok', '💬 WhatsApp'); wa.addEventListener('click', () => window.open('https://wa.me/' + (foneWa_(fone) || ('55' + fone.replace(/^55/, ''))) + '?text=' + encodeURIComponent('Oi, ' + primeiroNome(g.nome) + '! Tudo bem? Aqui é a ' + primeiroNome(S.nome) + ' da Amorata 💜'), '_blank')); hd.append(wa); }
       c.append(hd);
       g.registros.forEach((x) => { const it = el('div'); it.style.cssText = 'margin-top:8px;border-top:1px solid var(--line);padding-top:6px'; it.append(el('div', 'sm', isoBR(x.quando) + ' · ' + x.loja + ' · com ' + x.quem), el('div', '', x.tipo + (x.texto ? ': ' + x.texto : '')), el('div', 'sm', x.status ? 'Situação: ' + x.status.toLowerCase() : '')); c.append(it); });
       b.append(c);
@@ -273,7 +273,7 @@ function desenharCart(r) {
     t.append(el('span', 'cart-tag' + (c.atrasado ? ' atr' : ''), c.atrasado ? 'atrasado · ' + isoBR(c.retorno).slice(0, 5) : c.hoje ? 'hoje' : isoBR(c.retorno).slice(0, 5)));
     d.append(t, el('div', 'sub', (c.motivo === 'Pós-venda' ? '📲 pós-venda' + (c.interesse ? ': ' + c.interesse : '') : (c.interesse || 'sem anotação') + (c.motivo ? ' · ' + c.motivo : ''))));
     const acs = el('div', 'acs');
-    const wa = el('a', 'btn sm wa', '💬 WhatsApp'); wa.href = 'https://wa.me/55' + c.whatsapp + '?text=' + encodeURIComponent(msgWa(c)); wa.target = '_blank'; wa.rel = 'noopener';
+    const wa = el('a', 'btn sm wa', '💬 WhatsApp'); wa.href = 'https://wa.me/' + (foneWa_(c.whatsapp) || ('55' + c.whatsapp)) + '?text=' + encodeURIComponent(msgWa(c)); wa.target = '_blank'; wa.rel = 'noopener';
     const fz = (st, txt, ok) => { const b = el('button', 'btn sm', txt); b.addEventListener('click', () => { b.disabled = true; rodar('concluirRetorno', [S.token, c.id, st, ''], (x) => { toast(ok); desenharCart(x); }, () => { b.disabled = false; }); }); return b; };
     const mais = el('button', 'btn sm', '⋯'); mais.addEventListener('click', () => escolher(c.nome, 'O que aconteceu com esse retorno?', [
       ['🛍️ Voltou e comprou', 'ok', () => { fechar(); rodar('concluirRetorno', [S.token, c.id, 'COMPROU', ''], (x) => { toast('Que demais! Retorno que virou venda 🎉'); desenharCart(x); }); }],
@@ -3389,9 +3389,25 @@ function pvCobrarTap(b, p) {
 function pvTotAcr_(p) { return p.acr ? Math.round(p.total * (100 + p.acr.pct)) / 100 : p.total;
 }
 // voltou da InfinitePay: confere se a pré-venda já ficou paga
+// normaliza telefone BR para o WhatsApp: tira nao-digitos, remove o 55 do pais repetido, valida o DDD, poe o 9 do celular e conserta um digito a mais colado antes do DDD. Retorna null se nao der pra validar.
+function foneWa_(fone) {
+  var DDDS = ' 11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99 ';
+  var okDDD = function (dd) { return DDDS.indexOf(' ' + dd + ' ') >= 0; };
+  var arruma = function (nat) {
+    if (nat.length === 11 && okDDD(nat.slice(0, 2))) return '55' + nat;
+    if (nat.length === 10 && okDDD(nat.slice(0, 2))) { var s = nat.slice(2); if ('6789'.indexOf(s.charAt(0)) >= 0) s = '9' + s; return '55' + nat.slice(0, 2) + s; }
+    return null;
+  };
+  var d = String(fone || '').replace(/\D/g, '');
+  while (d.length >= 12 && d.slice(0, 2) === '55') d = d.slice(2); /* tira o 55 do pais (inclusive repetido) */
+  var r = arruma(d); if (r) return r;
+  if (d.length === 11) { r = arruma(d.slice(1)); if (r) return r; } /* conserta um digito a mais colado antes do DDD: 59781057232 -> 9781057232 */
+  return null;
+}
 // abre o WhatsApp direto no app (no app instalado no iPhone, o wa.me abria uma tela em branco do navegador)
 function abrirWhats(fone, tx) {
-  const n = '55' + String(fone || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''), t0 = Date.now();
+  const n = foneWa_(fone); if (!n) { toast('Numero da cliente parece invalido - confere o DDD no cadastro: ' + (fone || '-')); return; }
+  const t0 = Date.now();
   window.location.href = 'whatsapp://send?phone=' + n + '&text=' + encodeURIComponent(tx);
   setTimeout(() => { if (!document.hidden && Date.now() - t0 < 3000) window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(tx), '_blank'); }, 1500);
 }
